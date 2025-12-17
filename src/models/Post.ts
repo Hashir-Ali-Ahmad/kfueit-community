@@ -6,7 +6,9 @@ export interface IPost extends Document {
   author?: mongoose.Types.ObjectId | null;
   isAnonymous: boolean;
   status: "PENDING" | "APPROVED" | "REJECTED";
-  approvedBy?: mongoose.Types.ObjectId;
+  approvedBy?: mongoose.Types.ObjectId | null;
+  hearts: number;
+  heartedBy: mongoose.Types.ObjectId[];
   createdAt: Date;
 }
 
@@ -27,7 +29,7 @@ const PostSchema = new Schema<IPost>(
     author: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      default: null, // null for anonymous harassment
+      // default: null,
     },
 
     isAnonymous: {
@@ -46,9 +48,37 @@ const PostSchema = new Schema<IPost>(
       ref: "User",
       default: null,
     },
+
+    hearts: {
+      type: Number,
+      default: 0,
+    },
+
+    heartedBy: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   { timestamps: true }
 );
+
+/**
+ * 🔒 Enforce anonymous harassment
+ */
+// PostSchema.pre("validate", function (next) {
+//   if (this.section === "HARASSMENT") {
+//     this.isAnonymous = true;
+//     this.author = null;
+//   } else {
+//     if (!this.author) {
+//       return next(new Error("Author required"));
+//     }
+//     this.isAnonymous = false;
+//   }
+//   next();
+// });
 
 export default mongoose.models.Post ||
   mongoose.model<IPost>("Post", PostSchema);
