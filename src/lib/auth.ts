@@ -1,0 +1,93 @@
+import { NextAuthOptions } from "next-auth";
+import GoogleProvider from "next-auth/providers/google";
+import { connectDB } from "./db";
+import User from "@/models/User";
+
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+  ],
+
+  session: {
+    strategy: "jwt",
+    maxAge: 7 * 24 * 60 * 60, // 7 days
+  },
+
+  callbacks: {
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return false;
+
+      await connectDB();
+
+      const email = user.email!;
+      const domain = email.split("@")[1];
+
+      const existingUser = await User.findOne({ email });
+
+      // 🔹 If user already exists
+      if (existingUser) {
+        // Domain check for non-super-admins
+        // if (
+        //   existingUser.role !== "SUPER_ADMIN" &&
+        //   domain !== "kfueit.edu.pk"
+        // ) {
+        //   return false;
+        // }
+
+        return true;
+      }
+
+      // 🔹 New user → must be university email
+      if (domain !== "kfueit.edu.pk") {
+        return false;
+      }
+
+      // 🔹 Create new regular user
+      await User.create({
+        name: user.name,
+        email,
+        role: "USER",
+      });
+
+      return true;
+    },
+
+    async jwt({ token }) {
+      if (!token.email) return token;
+
+      await connectDB();
+
+      const dbUser = await User.findOne({ email: token.email });
+
+      if (dbUser) {
+        token.id = dbUser._id.toString();
+        token.role = dbUser.role;
+      }
+
+      return token;
+    },
+
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as
+          | "SUPER_ADMIN"
+          | "ADMIN"
+          | "USER";
+      }
+
+      return session;
+    },
+  },
+
+  pages: {
+    signIn: "/login",
+    error: "/login",
+  },
+
+  secret: process.env.NEXTAUTH_SECRET,
+};

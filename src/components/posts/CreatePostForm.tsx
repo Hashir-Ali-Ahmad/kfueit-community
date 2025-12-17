@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+
+export default function CreatePostForm() {
+  const [content, setContent] = useState("");
+  const [category, setCategory] = useState("ANNOUNCEMENT");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, category }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || "Failed to create post");
+        setLoading(false);
+        return;
+      }
+
+      setContent("");
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setError("An error occurred. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="bg-white border rounded-xl p-6 space-y-4">
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      )}
+      <select
+        className="w-full border rounded-md p-2"
+        value={category}
+        onChange={(e) => setCategory(e.target.value)}
+      >
+        <option value="ANNOUNCEMENT">Announcement</option>
+        <option value="LOST_FOUND">Lost & Found</option>
+        <option value="GRIEVANCE">Grievance</option>
+        <option value="HARASSMENT">Harassment</option>
+      </select>
+
+      <textarea
+        className="w-full border rounded-md p-3 min-h-30"
+        maxLength={500}
+        placeholder="Write your post..."
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+      />
+
+      <button
+        disabled={loading}
+        onClick={submit}
+        className="bg-black text-white px-5 py-2 rounded-md"
+      >
+        Submit
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+export interface IUser extends Document {
+  name: string;
+  email: string;
+  role: "SUPER_ADMIN" | "ADMIN" | "USER";
+  gender?: "MALE" | "FEMALE";
+  status: "ACTIVE" | "BLOCKED";
+  createdBy?: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const UserSchema = new Schema<IUser>(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+    },
+
+    role: {
+      type: String,
+      enum: ["SUPER_ADMIN", "ADMIN", "USER"],
+      default: "USER",
+    },
+
+    gender: {
+      type: String,
+      enum: ["MALE", "FEMALE"],
+      required: false, // required only for harassment logic
+    },
+
+    status: {
+      type: String,
+      enum: ["ACTIVE", "BLOCKED"],
+      default: "ACTIVE",
+    },
+
+    // Which Super Admin created this user
+    createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.models.User ||
+  mongoose.model<IUser>("User", UserSchema);
