@@ -1,49 +1,152 @@
 "use client";
 
-import { signOut, useSession } from "next-auth/react";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import PostCard from "@/components/feed/PostCard";
 
-export default function Page() {
-  const { data: session, status } = useSession();
+const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
+const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
-  const [loading, setLoading] = useState(false)
+export default function FeedPage() {
+  const [posts, setPosts] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [section, setSection] = useState("ALL");
+  const [time, setTime] = useState("ALL");
+  const [loading, setLoading] = useState(false);
+  
 
-  const handleSignOut = async ()=>{
-    setLoading(true)
-    try {
-      await signOut()
-      setLoading(false)
-    } catch (error) {
-      setLoading(false)
+  useEffect(() => {
+    async function fetchPosts() {
+      try {
+        setLoading(true);
+        const res = await fetch(
+          `/api/feed?page=${page}&section=${section}&time=${time}`
+        );
+        const data = await res.json();
+        
+        console.log("Feed data:", data);
+        
+        if (data.posts && Array.isArray(data.posts)) {
+          setPosts(data.posts);
+        } else {
+          console.log("No posts in data or not array");
+          setPosts([]);
+        }
+        setTotalPages(data.totalPages || 1);
+      } catch (error) {
+        console.error("Failed to fetch posts:", error);
+        setPosts([]);
+      } finally {
+        setLoading(false);
+      }
     }
-  }
+
+    fetchPosts();
+  }, [page, section, time]);
+
+  
 
   return (
-    <div className="w-full min-h-screen bg-black text-white flex flex-col items-center justify-center">
-      {status === "loading" && (
-        <p className="text-2xl">Loading...</p>
-      )}
+    <div className="mx-auto py-8 px-12">
+      <h1 className="text-3xl font-bold mb-8">Community Feed</h1>
 
-      {status === "authenticated" && (
-        <div className="border-2 flex items-center justify-center flex-col p-10">
-          <div className="relative w-32 h-32 rounded-full border-2 border-white overflow-hidden">
-          {/* <Image src={session.user.image!} fill alt="Profile Picture" className="object-cover"/> */}
-          </div>
-          <p className="mt-5 ">Welcome, {session.user.name}</p>
-          <button onClick={handleSignOut} className="px-4 py-2 rounded bg-blue-500 mt-5 cursor-pointer hover:bg-blue-400">Logout</button>
+      {/* Making Stick at top */}
+      <div className=" sticky top-16 bg-white/80 py-3 w-full lg:flex gap-4">
+
+      
+
+      {/* CATEGORY BUTTONS */}
+      <div className="mb-6">
+        <p className="text-sm font-semibold text-gray-700 mb-3">Category</p>
+        <div className="flex flex-wrap gap-2">
+          {sections.map((s) => (
+            <button
+              key={s}
+              onClick={() => {
+                setPage(1);
+                setSection(s);
+              }}
+              className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                section === s
+                  ? "bg-black text-white shadow-lg"
+                  : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+              }`}
+            >
+              {s.replace("_", " ")}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* TIME BUTTONS */}
+      <div className="mb-8">
+        <p className="text-sm font-semibold text-gray-700 mb-3">Time</p>
+        <div className="flex flex-wrap gap-2">
+          {times.map((t) => (
+            <button
+              key={t}
+              onClick={() => {
+                setPage(1);
+                setTime(t);
+              }}
+              className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
+                time === t
+                  ? "bg-gray-700 text-white shadow-lg"
+                  : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Ending Stick at top */}
+      </div>
+
+      {/* LOADING STATE */}
+      {loading && (
+        <div className="text-center py-12">
+          <p className="text-gray-500">Loading posts...</p>
         </div>
       )}
 
-      {status === "unauthenticated" && (
-        <>
-        <p>You are not logged in</p>
-        <div className="mt-5">
-        <Link href='/register' className="px-4 py-2 inline-block rounded bg-blue-500 mr-3" >Register</Link>
-        <Link href='/login' className="px-4 py-2 inline-block rounded bg-blue-500" >Login</Link>
-          </div> 
-        </>
+      {/* POSTS */}
+      {!loading && posts.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500 text-lg">No posts found</p>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {posts?.map((post) => (
+          <PostCard key={post._id} post={post} />
+        ))}
+      </div>
+
+      {/* PAGINATION */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-4 mt-10">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-4 py-2 rounded-md border bg-white text-black border-gray-300 hover:border-black disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+          >
+            &lt;
+          </button>
+
+          <div className="px-4 py-2 rounded-md border bg-white text-black border-gray-300">
+            {page} / {totalPages}
+          </div>
+
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-4 py-2 rounded-md border bg-white text-black border-gray-300 hover:border-black disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+          >
+            &gt;
+          </button>
+        </div>
       )}
     </div>
   );
