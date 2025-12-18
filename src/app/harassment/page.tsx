@@ -71,9 +71,19 @@ export default function HarassmentPage() {
           <div className="text-center py-12"><p className="text-gray-500">Loading...</p></div>
         )}
 
+         {!loading && posts.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-gray-500 text-lg">No posts yet</p>
+        </div>
+        )}
+
         <div className="space-y-4 mt-6">
           {posts.map((p) => (
-            <PostCard key={p._id} post={p} />
+            <PostCard 
+              key={p._id} 
+              post={p}
+              onDelete={(postId) => setPosts(posts.filter(x => x._id !== postId))}
+            />
           ))}
         </div>
 

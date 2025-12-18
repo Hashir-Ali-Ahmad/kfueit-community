@@ -9,10 +9,15 @@ export async function GET(req: Request) {
     await connectDB();
     const { searchParams } = new URL(req.url);
     const pending = searchParams.get("pending");
+    const status = searchParams.get("status");
 
     const query: Record<string, string> = {};
+    
+    // Support both legacy 'pending' param and new 'status' param
     if (pending === "true") {
       query.status = "PENDING";
+    } else if (status && status !== "ALL") {
+      query.status = status;
     }
 
     const posts = await Post.find(query)

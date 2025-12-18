@@ -15,23 +15,32 @@ interface Post {
 export default function ModerationTable() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
+
+  const statuses: Array<"ALL" | "PENDING" | "APPROVED" | "REJECTED"> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
 
   async function fetchPosts() {
     try {
-      const res = await fetch("/api/posts?pending=true");
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (statusFilter !== "ALL") {
+        params.set("status", statusFilter);
+      }
+      const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
       if (data.data) {
         setPosts(data.data);
       }
     } catch (err) {
       console.error("Failed to fetch posts:", err);
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     fetchPosts();
-  }, []);
+  }, [statusFilter]);
 
   async function handleAction(id: string, action: "APPROVE" | "REJECT" | "DELETE") {
     try {
@@ -77,6 +86,23 @@ export default function ModerationTable() {
 
   return (
     <div className="bg-white border rounded-xl overflow-hidden">
+      {/* Status Filter Buttons */}
+      <div className="p-4 border-b flex gap-2 flex-wrap">
+        {statuses.map((s) => (
+          <button
+            key={s}
+            onClick={() => setStatusFilter(s)}
+            className={`px-4 py-2 rounded-full font-medium transition cursor-pointer ${
+              statusFilter === s
+                ? "bg-gray-900 text-white shadow-lg"
+                : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+            }`}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-100 border-b">
@@ -94,7 +120,7 @@ export default function ModerationTable() {
             {posts.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  No pending posts
+                  No {statusFilter !== "ALL" ? statusFilter.toLowerCase() : ""} posts
                 </td>
               </tr>
             ) : (
@@ -146,14 +172,14 @@ export default function ModerationTable() {
                           <button
                             onClick={() => handleAction(post._id, "REJECT")}
                             disabled={loading}
-                            className="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
+                            className="px-3 py-1 bg-red-600 cursor-pointer text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
                           >
                             Reject
                           </button>
                           <button
                             onClick={() => handleAction(post._id, "DELETE")}
                             disabled={loading}
-                            className="px-3 py-1 bg-gray-600 text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
+                            className="px-3 py-1 cursor-pointer bg-gray-600 text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
                           >
                             Delete
                           </button>
@@ -163,14 +189,14 @@ export default function ModerationTable() {
                           <button
                             onClick={() => handleAction(post._id, "APPROVE")}
                             disabled={loading}
-                            className="px-3 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
+                            className="px-3 py-1 bg-green-600 cursor-pointer text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleAction(post._id, "DELETE")}
                             disabled={loading}
-                            className="px-3 py-1 bg-gray-600 text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
+                            className="px-3 py-1 bg-gray-600 cursor-pointer text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
                           >
                             Delete
                           </button>

@@ -36,6 +36,13 @@ export async function PATCH(
     }
 
     if (action === "DELETE") {
+      // Only SUPER_ADMIN can delete posts
+      if (session.user.role !== "SUPER_ADMIN") {
+        return NextResponse.json(
+          { error: "Only Super Admin can delete posts" },
+          { status: 403 }
+        );
+      }
       await Post.findByIdAndDelete(id);
       return NextResponse.json({ success: true, message: "Post deleted" });
     }

@@ -60,7 +60,7 @@ export default function FeedPage() {
       <h1 className="text-3xl font-bold mb-8">Community Feed</h1>
 
       {/* Making Stick at top */}
-      <div className=" sticky top-16 bg-white/80 py-2 w-full lg:flex gap-4">
+      <div className=" sticky z-50 top-16 bg-white/80 py-2 w-full lg:flex gap-4">
 
       
 
@@ -129,7 +129,11 @@ export default function FeedPage() {
 
       <div className="space-y-4">
         {posts?.map((post) => (
-          <PostCard key={post._id} post={post} />
+          <PostCard 
+            key={post._id} 
+            post={post}
+            onDelete={(postId) => setPosts(posts.filter(p => p._id !== postId))}
+          />
         ))}
       </div>
 
