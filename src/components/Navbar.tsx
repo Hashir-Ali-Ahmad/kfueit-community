@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 interface NavItem {
   label: string;
@@ -14,7 +14,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "📰" },
-  { label: "Create Post", href: "/posts/create", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "✏️" },
+  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "✏️" },
   { label: "Report Harassment", href: "/harassment", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "⚠️" },
   { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: "🛡️" },
   { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: "👑" },
@@ -23,8 +23,13 @@ const navItems: NavItem[] = [
 export default function Navbar() {
   const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const router = useRouter();
   const userRole = (session?.user as any)?.role || "USER";
+  const pathname = usePathname() || "/";
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
 
   const visibleNavItems = navItems.filter((item) => item.roles.includes(userRole));
 
@@ -38,7 +43,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-white/80 border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <nav className="bg-white/80 border-b w-full border-gray-200  fixed top-0 z-50">
       <div className=" mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex justify-between items-center h-16">
           {/* LOGO */}
@@ -54,7 +59,11 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-blue-600 transition duration-200 flex items-center gap-2"
+                className={`px-3 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center gap-2 ${
+                  isActive(item.href)
+                    ? "bg-blue-50 text-blue-600"
+                    : "text-gray-700 hover:bg-gray-100 hover:text-blue-600"
+                }`}
               >
                 {item.icon}
                 {item.label}
@@ -149,7 +158,11 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={handleNavClick}
-                className="block px-4 py-3 rounded-lg text-base font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition duration-200 flex items-center gap-3 border-l-4 border-transparent hover:border-blue-600"
+                className={`block px-4 py-3 text-base font-medium transition duration-200 flex items-center gap-3 border-l-4 ${
+                  isActive(item.href)
+                    ? "text-blue-600 bg-blue-50 border-blue-600"
+                    : "text-gray-700 border-transparent hover:bg-blue-50 hover:text-blue-600 hover:border-blue-600"
+                }`}
               >
                 <span className="text-lg">{item.icon}</span>
                 {item.label}

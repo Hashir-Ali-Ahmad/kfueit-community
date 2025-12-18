@@ -21,7 +21,12 @@ export default function RoleGuard({ allowedRoles, children }: Props) {
     );
   }
 
-  if (!session || !allowedRoles.includes(session.user.role ||" ")) {
+  if (!session) {
+    router.replace("/login");
+    return null;
+  }
+
+  if (!allowedRoles.includes(session.user.role || "")) {
     router.replace("/unauthorized");
     return null;
   }

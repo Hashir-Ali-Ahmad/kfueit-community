@@ -47,11 +47,11 @@ export default function FeedPage() {
   
 
   return (
-    <div className="mx-auto py-8 px-12">
+    <div className="mx-auto py-8 px-12 mt-16">
       <h1 className="text-3xl font-bold mb-8">Community Feed</h1>
 
       {/* Making Stick at top */}
-      <div className=" sticky top-16 bg-white/80 py-3 w-full lg:flex gap-4">
+      <div className=" sticky top-16 bg-white/80 py-2 w-full lg:flex gap-4">
 
       
 

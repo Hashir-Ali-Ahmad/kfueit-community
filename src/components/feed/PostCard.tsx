@@ -91,7 +91,7 @@ export default function PostCard({ post }: Props) {
         <button
           onClick={toggleHeart}
           disabled={isLoading || isChecking}
-          className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition ${
+          className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition cursor-pointer ${
             liked
               ? "bg-red-100 text-red-600"
               : "bg-gray-100 text-gray-600 hover:bg-gray-200"
