@@ -7,6 +7,7 @@ export default function CreatePostForm() {
   const [category, setCategory] = useState("ANNOUNCEMENT");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const MAX_LENGTH = 1500;
 
   async function submit() {
     setLoading(true);
@@ -55,12 +56,24 @@ export default function CreatePostForm() {
       </select>
 
       <textarea
-        className="w-full border rounded-md p-3 min-h-30"
-        maxLength={500}
+        className="w-full border rounded-md p-3 resize-none min-h-30"
+        maxLength={MAX_LENGTH}
         placeholder="Write your post..."
         value={content}
         onChange={(e) => setContent(e.target.value)}
       />
+
+      <div className="flex justify-between items-center">
+        <div />
+        <div
+          className={`text-sm ${
+            MAX_LENGTH - content.length <= 50 ? "text-red-600" : "text-gray-500"
+          }`
+          }
+        >
+          Remaining characters: {MAX_LENGTH - content.length}
+        </div>
+      </div>
 
       <button
         disabled={loading}

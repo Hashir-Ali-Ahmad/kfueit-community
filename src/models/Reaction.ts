@@ -1,36 +1,32 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IReaction extends Document {
-  post: mongoose.Types.ObjectId;
   user: mongoose.Types.ObjectId;
-  type: "HEART";
+  post: mongoose.Types.ObjectId;
+  createdAt: Date;
 }
 
 const ReactionSchema = new Schema<IReaction>(
   {
-    post: {
-      type: Schema.Types.ObjectId,
-      ref: "Post",
-      required: true,
-    },
-
     user: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
-    type: {
-      type: String,
-      enum: ["HEART"],
-      default: "HEART",
+    post: {
+      type: Schema.Types.ObjectId,
+      ref: "Post",
+      required: true,
     },
   },
   { timestamps: true }
 );
 
-// Prevent multiple hearts by same user
-ReactionSchema.index({ post: 1, user: 1 }, { unique: true });
+/**
+ * One heart per user per post (ENFORCED)
+ */
+ReactionSchema.index({ user: 1, post: 1 }, { unique: true });
 
 export default mongoose.models.Reaction ||
   mongoose.model<IReaction>("Reaction", ReactionSchema);

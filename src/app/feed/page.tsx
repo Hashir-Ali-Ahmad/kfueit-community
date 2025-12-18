@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PostCard from "@/components/feed/PostCard";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
@@ -49,6 +50,11 @@ export default function FeedPage() {
     <div className="max-w-5xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Community Feed</h1>
 
+      {/* Making Stick at top */}
+      <div className=" sticky top-2 bg-white/80 py-3">
+
+      
+
       {/* CATEGORY BUTTONS */}
       <div className="mb-6">
         <p className="text-sm font-semibold text-gray-700 mb-3">Category</p>
@@ -60,7 +66,7 @@ export default function FeedPage() {
                 setPage(1);
                 setSection(s);
               }}
-              className={`px-4 py-2 rounded-full font-medium transition-all ${
+              className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
                 section === s
                   ? "bg-black text-white shadow-lg"
                   : "bg-gray-200 text-gray-800 hover:bg-gray-300"
@@ -83,9 +89,9 @@ export default function FeedPage() {
                 setPage(1);
                 setTime(t);
               }}
-              className={`px-4 py-2 rounded-full font-medium transition-all ${
+              className={`px-4 py-2 rounded-full font-medium transition-all cursor-pointer ${
                 time === t
-                  ? "bg-blue-600 text-white shadow-lg"
+                  ? "bg-gray-700 text-white shadow-lg"
                   : "bg-gray-200 text-gray-800 hover:bg-gray-300"
               }`}
             >
@@ -93,6 +99,9 @@ export default function FeedPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Ending Stick at top */}
       </div>
 
       {/* LOADING STATE */}
@@ -111,68 +120,32 @@ export default function FeedPage() {
 
       <div className="space-y-4">
         {posts?.map((post) => (
-          <div
-            key={post._id}
-            className="border rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition-shadow"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div>
-                <span className="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">
-                  {post.section.replace("_", " ")}
-                </span>
-              </div>
-              <span className="text-sm text-gray-500">
-                {new Date(post.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric"
-                })}
-              </span>
-            </div>
-
-            <p className="text-gray-800 leading-relaxed text-lg">{post.content}</p>
-
-            <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
-              <div className="flex-1">
-                {post.author ? (
-                  <div>
-                    <p className="text-sm text-gray-700">
-                      by <span className="font-semibold text-gray-900">{post.author.name}</span>
-                    </p>
-                    <a
-                      href={`mailto:${post.author.email}`}
-                      className="text-sm text-blue-600 hover:text-blue-800 hover:underline break-all"
-                    >
-                      {post.author.email}
-                    </a>
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-600 italic">Anonymous</p>
-                )}
-              </div>
-
-              {/* Likes removed per request */}
-            </div>
-          </div>
+          <PostCard key={post._id} post={post} />
         ))}
       </div>
 
       {/* PAGINATION */}
       {totalPages > 1 && (
-        <div className="flex justify-center gap-2 mt-10">
-          {Array.from({ length: totalPages }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setPage(i + 1)}
-              className={`px-4 py-2 rounded-md border transition-all ${
-                page === i + 1
-                  ? "bg-black text-white border-black"
-                  : "bg-white text-black border-gray-300 hover:border-black"
-              }`}
-            >
-              {i + 1}
-            </button>
-          ))}
+        <div className="flex items-center justify-center gap-4 mt-10">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-4 py-2 rounded-md border bg-white text-black border-gray-300 hover:border-black disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+          >
+            &lt;
+          </button>
+
+          <div className="px-4 py-2 rounded-md border bg-white text-black border-gray-300">
+            {page} / {totalPages}
+          </div>
+
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-4 py-2 rounded-md border bg-white text-black border-gray-300 hover:border-black disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+          >
+            &gt;
+          </button>
         </div>
       )}
     </div>

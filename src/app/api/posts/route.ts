@@ -42,8 +42,8 @@ export async function POST(req: Request) {
 
     const { content, category } = await req.json();
 
-    if (!content || content.length > 500) {
-      return NextResponse.json({ message: "Invalid content" }, { status: 400 });
+    if (!content || content.length > 1500) {
+      return NextResponse.json({ message: "Max Length 1500 Characters" }, { status: 400 });
     }
 
     const user = await User.findById(session.user.id);

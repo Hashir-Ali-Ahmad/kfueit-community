@@ -1,6 +1,9 @@
 import { getServerSession } from "next-auth";
-import {authOptions} from "./auth"; // adjust path if needed
+import { authOptions } from "./auth";
 
 export async function getAuthSession() {
   return await getServerSession(authOptions);
 }
+
+// Alias for convenience
+export const getSession = getAuthSession;
