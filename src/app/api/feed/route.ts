@@ -24,6 +24,12 @@ export async function GET(req: NextRequest) {
       filter.section = section;
     }
 
+    // Optionally exclude harassment from results (used by public feed)
+    const excludeHarassment = searchParams.get("excludeHarassment") === "true";
+    if (excludeHarassment) {
+      filter.section = { $ne: "HARASSMENT" };
+    }
+
     // TIME FILTER
     if (time && time !== "ALL") {
       const now = new Date();

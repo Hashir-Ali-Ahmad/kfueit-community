@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import PostCard from "@/components/feed/PostCard";
 
-const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
+const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
 export default function FeedPage() {
@@ -19,9 +19,18 @@ export default function FeedPage() {
     async function fetchPosts() {
       try {
         setLoading(true);
-        const res = await fetch(
-          `/api/feed?page=${page}&section=${section}&time=${time}`
-        );
+        const params = new URLSearchParams();
+        params.set("page", String(page));
+        params.set("time", time);
+        // If a specific section is selected, send it. If ALL, exclude harassment from public feed.
+        if (section && section !== "ALL") {
+          params.set("section", section);
+        } else {
+          params.set("section", "ALL");
+          params.set("excludeHarassment", "true");
+        }
+
+        const res = await fetch(`/api/feed?${params.toString()}`);
         const data = await res.json();
         
         console.log("Feed data:", data);
