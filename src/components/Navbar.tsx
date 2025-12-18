@@ -16,7 +16,7 @@ const navItems: NavItem[] = [
   { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "📰" },
   { label: "Create Post", href: "/posts/create", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "✏️" },
   { label: "Report Harassment", href: "/harassment", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "⚠️" },
-  { label: "Moderation", href: "/admin/moderation", roles: ["ADMIN", "SUPER_ADMIN"], icon: "🛡️" },
+  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: "🛡️" },
   { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: "👑" },
 ];
 
