@@ -49,22 +49,22 @@ export async function POST(req: Request) {
     const user = await User.findById(session.user.id);
 
     // 🚨 HARASSMENT RULE
-    if (category === "HARASSMENT") {
-      if (user.gender !== "FEMALE") {
-        return NextResponse.json(
-          { message: "Only female users allowed" },
-          { status: 403 }
-        );
-      }
+    // if (category === "HARASSMENT") {
+    //   if (user.gender !== "FEMALE") {
+    //     return NextResponse.json(
+    //       { message: "Only female users allowed" },
+    //       { status: 403 }
+    //     );
+    //   }
 
-      const post = await Post.create({
-        content,
-        section: category,
-        isAnonymous: true,
-      });
+    //   const post = await Post.create({
+    //     content,
+    //     section: category,
+    //     isAnonymous: true,
+    //   });
 
-      return NextResponse.json({ success: true, data: post });
-    }
+    //   return NextResponse.json({ success: true, data: post });
+    // }
 
     // NORMAL POSTS
     const post = await Post.create({

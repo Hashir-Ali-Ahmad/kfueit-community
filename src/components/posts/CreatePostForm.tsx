@@ -38,25 +38,26 @@ export default function CreatePostForm() {
   }
 
   return (
-    <div className="bg-white border rounded-xl p-6 space-y-4">
+    <div className="bg-white border rounded p-6 space-y-4">
       {error && (
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
           {error}
         </div>
       )}
+      <label htmlFor="" className="text-md font-semibold inline-block">Choose Post Category</label>
       <select
-        className="w-full border rounded-md p-2"
+        className="w-full border outline-none rounded p-2"
         value={category}
         onChange={(e) => setCategory(e.target.value)}
       >
-        <option value="ANNOUNCEMENT">Announcement</option>
         <option value="LOST_FOUND">Lost & Found</option>
+        <option value="ANNOUNCEMENT">Announcement</option>
         <option value="GRIEVANCE">Grievance</option>
         <option value="HARASSMENT">Harassment</option>
       </select>
 
       <textarea
-        className="w-full border rounded-md p-3 resize-none min-h-30"
+        className="w-full border rounded p-3 resize-none min-h-30"
         maxLength={MAX_LENGTH}
         placeholder="Write your post..."
         value={content}
@@ -78,7 +79,7 @@ export default function CreatePostForm() {
       <button
         disabled={loading}
         onClick={submit}
-        className="bg-black text-white px-5 py-2 rounded-md"
+        className="bg-black text-white px-5 py-2 rounded-md cursor-pointer"
       >
         Submit
       </button>

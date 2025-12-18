@@ -129,14 +129,14 @@ export default function ModerationTable() {
                           <button
                             onClick={() => handleAction(post._id, "APPROVE")}
                             disabled={loading}
-                            className="px-3 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
+                            className="px-3 py-1 cursor-pointer bg-green-600 text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleAction(post._id, "REJECT")}
                             disabled={loading}
-                            className="px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
+                            className="px-3 py-1 cursor-pointer bg-red-600 text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
                           >
                             Reject
                           </button>

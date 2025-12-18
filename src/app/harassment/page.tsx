@@ -3,7 +3,7 @@ import RoleGuard from "@/components/RoleGuard";
 export default function HarassmentPage() {
   return (
     <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
-      <div className="p-8">
+      <div className="p-8 pt-20">
         <h1 className="text-2xl font-semibold text-gray-800">
           Harassment Complaints
         </h1>

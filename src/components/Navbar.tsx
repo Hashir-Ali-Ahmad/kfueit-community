@@ -15,7 +15,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "📰" },
   { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "✏️" },
-  { label: "Report Harassment", href: "/harassment", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "⚠️" },
+  { label: "Harassment Complaints", href: "/harassment", roles: ["ADMIN", "SUPER_ADMIN"], icon: "⚠️" },
   { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: "🛡️" },
   { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: "👑" },
 ];
@@ -43,11 +43,11 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-white/80 border-b w-full border-gray-200  fixed top-0 z-50">
+    <nav className="bg-white/80 border-b w-full border-blue-900  fixed top-0 z-50">
       <div className=" mx-auto px-4 sm:px-6 lg:px-12">
         <div className="flex justify-between items-center h-16">
           {/* LOGO */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl text-gray-900 hover:text-blue-600 transition">
+          <Link href="/" className="flex items-center gap-2 font-bold text-xl text-blue-900 hover:text-blue-950 transition">
             <span className="text-2xl">🎓</span>
             <span className="hidden sm:inline"> Community</span>
             <span className="sm:hidden">Community</span>
@@ -61,8 +61,8 @@ export default function Navbar() {
                 href={item.href}
                 className={`px-3 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center gap-2 ${
                   isActive(item.href)
-                    ? "bg-blue-50 text-blue-600"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-blue-600"
+                    ? "bg-blue-50 text-blue-900"
+                    : "text-gray-700 hover:bg-gray-100 hover:text-blue-900"
                 }`}
               >
                 {item.icon}
@@ -81,7 +81,7 @@ export default function Navbar() {
                 </div>
                 <button
                   onClick={handleSignOut}
-                  className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-medium transition duration-200"
+                  className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 cursor-pointer text-white font-medium transition duration-200"
                 >
                   Logout
                 </button>
@@ -89,7 +89,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium transition duration-200"
+                className="px-4 py-2 rounded-md bg-blue-900 hover:bg-blue-950 text-white font-medium transition duration-200"
               >
                 Login
               </Link>
@@ -160,8 +160,8 @@ export default function Navbar() {
                 onClick={handleNavClick}
                 className={`block px-4 py-3 text-base font-medium transition duration-200 flex items-center gap-3 border-l-4 ${
                   isActive(item.href)
-                    ? "text-blue-600 bg-blue-50 border-blue-600"
-                    : "text-gray-700 border-transparent hover:bg-blue-50 hover:text-blue-600 hover:border-blue-600"
+                    ? "text-blue-900 bg-blue-50 border-blue-900"
+                    : "text-gray-700 border-transparent hover:bg-blue-50 hover:text-blue-900 hover:border-blue-900"
                 }`}
               >
                 <span className="text-lg">{item.icon}</span>
@@ -192,7 +192,7 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={handleNavClick}
-                className="block w-full px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-center transition duration-200"
+                className="block w-full px-4 py-3 rounded-lg bg-blue-900 hover:bg-blue-700 text-white font-medium text-center transition duration-200"
               >
                 Login
               </Link>
