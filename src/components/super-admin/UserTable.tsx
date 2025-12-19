@@ -13,6 +13,7 @@ export default function UserTable() {
 
   const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "SUPER_ADMIN"];
 
+  useEffect(() => {
   async function fetchUsers() {
     setLoading(true);
     try {
@@ -30,7 +31,6 @@ export default function UserTable() {
     }
   }
 
-  useEffect(() => {
     fetchUsers();
   }, [search, roleFilter]);
 
@@ -59,7 +59,7 @@ export default function UserTable() {
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2"
           />
         </div>
 
@@ -73,9 +73,9 @@ export default function UserTable() {
               <button
                 key={role}
                 onClick={() => setRoleFilter(role)}
-                className={`px-3 md:px-4 py-2 rounded-full text-sm font-medium transition ${
+                className={`px-3 md:px-4 py-2 cursor-pointer rounded-full text-sm font-medium transition ${
                   roleFilter === role
-                    ? "bg-blue-600 text-white shadow-lg"
+                    ? "bg-gray-900 text-white shadow-lg"
                     : "bg-gray-200 text-gray-800 hover:bg-gray-300"
                 }`}
               >

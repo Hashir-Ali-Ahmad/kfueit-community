@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function CreateUserForm() {
   const [form, setForm] = useState({
@@ -8,11 +9,14 @@ export default function CreateUserForm() {
     email: "",
     role: "USER",
   });
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   async function handleSubmit(e: any) {
     e.preventDefault();
 
     try {
+      setLoading(true);
       const res = await fetch("/api/super-admin/users", {
         method: "POST",
         headers: {
@@ -25,26 +29,32 @@ export default function CreateUserForm() {
 
       if (!res.ok) {
         alert(json.message || "Failed to create user");
+        setLoading(false);
         return;
       }
 
+      // Reset form
       setForm({ name: "", email: "", role: "USER" });
-      location.reload();
+      setLoading(false);
+      
+      // Redirect to super-admin page
+      router.push("/super-admin");
     } catch (err) {
       console.error("Error creating user:", err);
       alert("Error creating user");
+      setLoading(false);
     }
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg border p-4 md:p-6 bg-white shadow-sm space-y-4"
+      className="rounded-lg border p-4 md:p-6 bg-white shadow-sm space-y-4 "
     >
-      <h2 className="text-lg md:text-xl font-semibold">Create User</h2>
+      <h2 className="text-lg md:text-xl font-semibold">Create New User</h2>
 
       <input
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2"
         placeholder="Full Name"
         value={form.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -52,7 +62,7 @@ export default function CreateUserForm() {
       />
 
       <input
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2"
         type="email"
         placeholder="Email"
         value={form.email}
@@ -61,7 +71,7 @@ export default function CreateUserForm() {
       />
 
       <select
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2 "
         value={form.role}
         onChange={(e) => setForm({ ...form, role: e.target.value })}
       >
@@ -70,9 +80,22 @@ export default function CreateUserForm() {
         <option value="SUPER_ADMIN">Super Admin</option>
       </select>
 
-      <button className="w-full md:w-auto bg-black text-white px-4 md:px-6 py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base">
-        Create User
-      </button>
+      <div className="flex gap-3 pt-2">
+        <button 
+          type="submit" 
+          disabled={loading}
+          className="bg-black text-white px-4 md:px-6 cursor-pointer py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {loading ? "Creating..." : "Create User"}
+        </button>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="px-4 md:px-6 py-2 md:py-2.5 rounded cursor-pointer font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 transition text-sm md:text-base"
+        >
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }
