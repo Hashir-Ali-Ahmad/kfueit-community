@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TrashIcon } from "@heroicons/react/24/outline";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import { toast } from "sonner";
 
 const ROLES = ["USER", "ADMIN", "SUPER_ADMIN"];
 
@@ -34,13 +35,13 @@ export default function UserRow({
       const json = await res.json();
 
       if (!res.ok) {
-        alert(json.message || "Failed to update user");
+        toast.error(json.message || "Failed to update user");
         return false;
       }
 
       if (!json.data) {
         console.error("Invalid API response", json);
-        alert("Invalid response from server");
+        toast.error("Invalid response from server");
         return false;
       }
 
@@ -48,7 +49,7 @@ export default function UserRow({
       return true;
     } catch (err) {
       console.error("Error updating user:", err);
-      alert("Error updating user");
+      toast.error("Error updating user");
       return false;
     }
   }
@@ -68,16 +69,17 @@ export default function UserRow({
       setDeleteModal(false);
 
       if (!res.ok) {
-        alert(json.message || "Failed to delete user");
+        toast.error(json.message || "Failed to delete user");
         setDeleting(false);
         return;
       }
 
       onDelete(user._id);
       setDeleting(false);
+      toast.success(`User ${user.name} deleted successfully`);
     } catch (err) {
       console.error("Error deleting user:", err);
-      alert("Error deleting user");
+      toast.error("Error deleting user");
       setDeleting(false);
     }
   }
@@ -176,12 +178,12 @@ export default function UserRow({
           if (!roleToSet) return;
           setUpdatingRole(true);
           const ok = await updateUser({ role: roleToSet });
+          if (ok) {
+            toast.success(`Role changed to ${roleToSet}`);
+          }
           setUpdatingRole(false);
           setRoleModal(false);
           setRoleToSet(null);
-          if (!ok) {
-            // updateUser already shows alert
-          }
         }}
         onCancel={() => {
           setRoleModal(false);

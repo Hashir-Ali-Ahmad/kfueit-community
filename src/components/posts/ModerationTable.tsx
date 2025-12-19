@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import ConfirmationModal from "@/components/ConfirmationModal";
 
 interface Post {
   _id: string;
@@ -20,6 +22,9 @@ export default function ModerationTable() {
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("ALL");
+  const [actionModal, setActionModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{postId: string; action: "APPROVE" | "REJECT" | "DELETE"; post?: Post} | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
   const categories: Array<CategoryFilter> = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
@@ -41,6 +46,7 @@ export default function ModerationTable() {
       }
     } catch (err) {
       console.error("Failed to fetch posts:", err);
+      toast.error("Failed to fetch posts");
     } finally {
       setLoading(false);
     }
@@ -50,10 +56,19 @@ export default function ModerationTable() {
     fetchPosts();
   }, [statusFilter, categoryFilter]);
 
-  async function handleAction(id: string, action: "APPROVE" | "REJECT" | "DELETE") {
+  function openActionModal(postId: string, action: "APPROVE" | "REJECT" | "DELETE", post?: Post) {
+    setPendingAction({ postId, action, post });
+    setActionModal(true);
+  }
+
+  async function confirmAction() {
+    if (!pendingAction) return;
+
+    const { postId, action, post } = pendingAction;
+
     try {
-      setLoading(true);
-      const res = await fetch(`/api/posts/${id}`, {
+      setActionLoading(true);
+      const res = await fetch(`/api/posts/${postId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
@@ -62,23 +77,43 @@ export default function ModerationTable() {
       if (!res.ok) {
         const data = await res.json();
         console.error("Failed to update post:", data.error || data.message);
-        alert(`Error: ${data.error || data.message}`);
-        setLoading(false);
+        
+        // Improve error message for Harassment posts when admin tries to approve/delete
+        let errorMsg = data.error || data.message;
+        if (data.message === "Forbidden" && post?.section === "HARASSMENT") {
+          errorMsg = "Only Super Admins can approve or delete Harassment posts";
+        }
+        
+        toast.error(errorMsg);
+        setActionLoading(false);
+        setActionModal(false);
         return;
+      }
+
+      // Show success toast
+      if (action === "APPROVE") {
+        toast.success("Post approved successfully");
+      } else if (action === "REJECT") {
+        toast.error("Post rejected");
+      } else if (action === "DELETE") {
+        toast.success("Post deleted successfully");
       }
 
       // Remove from list if deleted
       if (action === "DELETE") {
-        setPosts((p) => p.filter((x) => x._id !== id));
+        setPosts((p) => p.filter((x) => x._id !== postId));
       } else {
         // Refresh the list
         await fetchPosts();
       }
-      setLoading(false);
+      setActionLoading(false);
+      setActionModal(false);
+      setPendingAction(null);
     } catch (error) {
       console.error("Action error:", error);
-      alert("An error occurred");
-      setLoading(false);
+      toast.error("An error occurred");
+      setActionLoading(false);
+      setActionModal(false);
     }
   }
 
@@ -93,7 +128,8 @@ export default function ModerationTable() {
   };
 
   return (
-    <div className="bg-white border rounded-xl overflow-hidden">
+    <>
+      <div className="bg-white border rounded-xl overflow-hidden">
       {/* Status and Category Filter Buttons */}
       <div className="p-4 border-b sm:flex sm:gap-4">
         <div className="mb-4">
@@ -185,14 +221,14 @@ export default function ModerationTable() {
                       {post.status === "PENDING" ? (
                         <>
                           <button
-                            onClick={() => handleAction(post._id, "APPROVE")}
+                            onClick={() => openActionModal(post._id, "APPROVE", post)}
                             disabled={loading}
                             className="px-3 py-1 cursor-pointer bg-green-600 text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
                           >
                             Approve
                           </button>
                           <button
-                            onClick={() => handleAction(post._id, "REJECT")}
+                            onClick={() => openActionModal(post._id, "REJECT", post)}
                             disabled={loading}
                             className="px-3 py-1 cursor-pointer bg-red-600 text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
                           >
@@ -202,14 +238,14 @@ export default function ModerationTable() {
                       ) : post.status === "APPROVED" ? (
                         <>
                           <button
-                            onClick={() => handleAction(post._id, "REJECT")}
+                            onClick={() => openActionModal(post._id, "REJECT", post)}
                             disabled={loading}
                             className="px-3 py-1 bg-red-600 cursor-pointer text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
                           >
                             Reject
                           </button>
                           <button
-                            onClick={() => handleAction(post._id, "DELETE")}
+                            onClick={() => openActionModal(post._id, "DELETE", post)}
                             disabled={loading}
                             className="px-3 py-1 cursor-pointer bg-gray-600 text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
                           >
@@ -219,14 +255,14 @@ export default function ModerationTable() {
                       ) : post.status === "REJECTED" ? (
                         <>
                           <button
-                            onClick={() => handleAction(post._id, "APPROVE")}
+                            onClick={() => openActionModal(post._id, "APPROVE", post)}
                             disabled={loading}
                             className="px-3 py-1 bg-green-600 cursor-pointer text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
                           >
                             Approve
                           </button>
                           <button
-                            onClick={() => handleAction(post._id, "DELETE")}
+                            onClick={() => openActionModal(post._id, "DELETE", post)}
                             disabled={loading}
                             className="px-3 py-1 bg-gray-600 cursor-pointer text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
                           >
@@ -243,5 +279,36 @@ export default function ModerationTable() {
         </table>
       </div>
     </div>
+
+    {/* Confirmation Modal for Post Actions */}
+    {actionModal && pendingAction && (
+      <ConfirmationModal
+        isOpen={actionModal}
+        title={
+          pendingAction.action === "APPROVE"
+            ? "Approve Post?"
+            : pendingAction.action === "REJECT"
+            ? "Reject Post?"
+            : "Delete Post?"
+        }
+        message={
+          pendingAction.action === "APPROVE"
+            ? "This post will be approved and become visible to all users."
+            : pendingAction.action === "REJECT"
+            ? "This post will be rejected and not shown to users."
+            : "This post will be permanently deleted. This action cannot be undone."
+        }
+        isDangerous={pendingAction.action === "DELETE"}
+        confirmText={pendingAction.action === "DELETE" ? "Delete" : "Confirm"}
+        cancelText="Cancel"
+        onConfirm={confirmAction}
+        onCancel={() => {
+          setActionModal(false);
+          setPendingAction(null);
+        }}
+        isLoading={actionLoading}
+      />
+    )}
+    </>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function CreateUserForm() {
   const [form, setForm] = useState({
@@ -28,20 +29,26 @@ export default function CreateUserForm() {
       const json = await res.json();
 
       if (!res.ok) {
-        alert(json.message || "Failed to create user");
+        const errorMsg = json.message || "Failed to create user";
+        toast.error(errorMsg);
         setLoading(false);
         return;
       }
 
       // Reset form
+      const userName = form.name;
       setForm({ name: "", email: "", role: "USER" });
       setLoading(false);
       
+      toast.success(`User ${userName} created successfully!`);
+      
       // Redirect to super-admin page
-      router.push("/super-admin");
+      setTimeout(() => {
+        router.push("/super-admin");
+      }, 500);
     } catch (err) {
       console.error("Error creating user:", err);
-      alert("Error creating user");
+      toast.error("Error creating user");
       setLoading(false);
     }
   }

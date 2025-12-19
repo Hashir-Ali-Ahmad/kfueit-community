@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function CreatePostForm() {
   const [content, setContent] = useState("");
-  const [category, setCategory] = useState("ANNOUNCEMENT");
+  const [category, setCategory] = useState("LOST_FOUND");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
   const MAX_LENGTH = 1500;
 
   async function submit() {
@@ -23,16 +26,27 @@ export default function CreatePostForm() {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "Failed to create post");
+        const errorMsg = data.message || "Failed to create post";
+        setError(errorMsg);
+        toast.error(errorMsg);
         setLoading(false);
         return;
       }
 
       setContent("");
       setLoading(false);
+      toast.success("Post created successfully!");
+      toast.info("Post sent to admin for approval");
+      
+      // Redirect to home page
+      setTimeout(() => {
+        router.push("/");
+      }, 500);
     } catch (error) {
       console.error(error);
-      setError("An error occurred. Please try again.");
+      const errorMsg = "An error occurred. Please try again.";
+      setError(errorMsg);
+      toast.error(errorMsg);
       setLoading(false);
     }
   }
@@ -79,9 +93,9 @@ export default function CreatePostForm() {
       <button
         disabled={loading}
         onClick={submit}
-        className="bg-black text-white px-5 py-2 rounded-md cursor-pointer"
+        className="bg-black text-white px-5 py-2 rounded-md cursor-pointer hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
       >
-        Submit
+        {loading ? "Creating..." : "Submit"}
       </button>
     </div>
   );

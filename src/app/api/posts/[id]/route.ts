@@ -25,7 +25,7 @@ export async function PATCH(
         post.section === "HARASSMENT") &&
       session.user.role !== "SUPER_ADMIN"
     ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: "Only Super Admins can approve or delete this post" }, { status: 403 });
     }
 
     if (

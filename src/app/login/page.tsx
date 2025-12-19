@@ -3,6 +3,7 @@ import { signIn, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect } from 'react'
 import { FcGoogle } from "react-icons/fc";
+import { toast } from "sonner";
 import { MdEmail, MdCheckCircle, MdDescription, MdNotifications, MdHandshake } from "react-icons/md";
 import { GiShield } from "react-icons/gi";
 
@@ -13,6 +14,7 @@ const Login = () => {
   // Redirect to home if already logged in
   useEffect(() => {
     if (status === "authenticated" && session?.user) {
+      toast.success("Logged in successfully");
       router.replace("/");
     }
   }, [session, status, router]);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,6 +36,7 @@ export default function Navbar() {
 
   const handleSignOut = async () => {
     setMobileMenuOpen(false);
+    toast.success("Logged out");
     await signOut({ redirect: true, callbackUrl: "/login" });
   };
 

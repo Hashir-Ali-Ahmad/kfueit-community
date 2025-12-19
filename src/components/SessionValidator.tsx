@@ -3,6 +3,7 @@
 import { useSession, signOut } from "next-auth/react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function SessionValidator() {
   const { data: session, status } = useSession();
@@ -16,6 +17,7 @@ export default function SessionValidator() {
 
     // If session is invalid (missing id), logout the user
     if (status === "authenticated" && !session?.user?.id) {
+      toast.error("Your account is no longer active. You have been logged out.");
       signOut({ callbackUrl: "/login" });
       return;
     }
@@ -26,6 +28,7 @@ export default function SessionValidator() {
         const res = await fetch("/api/auth/verify");
         if (!res.ok) {
           // User no longer exists or is blocked
+          toast.error("Your account was removed or blocked. You have been logged out.");
           await signOut({ callbackUrl: "/login" });
         }
       } catch (err) {
