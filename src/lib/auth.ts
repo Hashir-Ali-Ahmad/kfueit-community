@@ -41,9 +41,15 @@ export const authOptions: NextAuthOptions = {
         return true;
       }
 
-      // 🔹 New user → must be university email
+      // 🔹 New user → must be university email and local part must start with 'cosc'
+      // const localPart = email.split("@")[0] || "";
+      // if (domain !== "kfueit.edu.pk" || !localPart.toLowerCase().startsWith("cosc")) {
+      //   throw new Error("Only cosc*********@kfueit.edu.pk accounts are allowed");
+      // }
+
+      // 🔹 New user → must be university email only
       if (domain !== "kfueit.edu.pk") {
-        return false;
+        throw new Error("Only @kfueit.edu.pk accounts are allowed");
       }
 
       // 🔹 Create new regular user

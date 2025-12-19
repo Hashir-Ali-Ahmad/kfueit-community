@@ -1,6 +1,6 @@
 'use client'
 import { signIn, useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect } from 'react'
 import { FcGoogle } from "react-icons/fc";
 import { toast } from "sonner";
@@ -10,6 +10,15 @@ import { GiShield } from "react-icons/gi";
 const Login = () => {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Show error toast if authentication failed
+  useEffect(() => {
+    const error = searchParams.get('error');
+    if (error) {
+      toast.error(error);
+    }
+  }, [searchParams]);
 
   // Redirect to home if already logged in
   useEffect(() => {
