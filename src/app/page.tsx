@@ -81,7 +81,7 @@ export default function FeedPage() {
                   : "bg-gray-200 text-gray-800 hover:bg-gray-300"
               }`}
             >
-              {s.replace("_", " ")}
+              {formatLabel(s)}
             </button>
           ))}
         </div>
@@ -163,4 +163,12 @@ export default function FeedPage() {
       )}
     </div>
   );
+}
+
+function formatLabel(val: string | undefined) {
+  if (!val) return "";
+  if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
+  if (val === "LOST_FOUND") return "LOST & FOUND";
+  if (val === "ANNOUNCEMENT") return "ANNOUNCEMENTS";
+  return val.replace(/_/g, " ");
 }

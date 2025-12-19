@@ -127,6 +127,13 @@ export default function ModerationTable() {
     });
   };
 
+  function formatLabel(val: string | undefined) {
+    if (!val) return "";
+    if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
+    if (val === "LOST_FOUND") return "LOST & FOUND";
+    return val.replace(/_/g, " ");
+  }
+
   return (
     <>
       <div className="bg-white border rounded-xl overflow-hidden">
@@ -164,7 +171,7 @@ export default function ModerationTable() {
                     : "bg-gray-200 text-gray-800 hover:bg-gray-300"
                 }`}
               >
-                {c.replace("_", " ")}
+                {formatLabel(c)}
               </button>
             ))}
           </div>
@@ -196,7 +203,7 @@ export default function ModerationTable() {
                 <tr key={post._id} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-3 text-sm">{post.authorName || "Anonymous"}</td>
                   <td className="px-4 py-3 text-sm">{post.authorEmail || "N/A"}</td>
-                  <td className="px-4 py-3 text-sm font-medium">{post.section}</td>
+                  <td className="px-4 py-3 text-sm font-medium">{formatLabel(post.section)}</td>
                   <td className="px-4 py-3 text-sm">
                     <p className="max-w-xs truncate text-gray-600">{post.content}</p>
                   </td>

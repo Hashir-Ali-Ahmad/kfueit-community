@@ -118,6 +118,13 @@ export default function PostCard({ post, onDelete }: Props) {
     setIsDeleting(false);
   }
 
+  function formatLabel(val: string | undefined) {
+    if (!val) return "";
+    if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
+    if (val === "LOST_FOUND") return "LOST & FOUND";
+    return val.replace(/_/g, " ");
+  }
+
   return (
     <div className="rounded-xl border bg-white p-4 shadow-sm space-y-3 relative">
       {/* Confirmation Modal */}
@@ -162,7 +169,7 @@ export default function PostCard({ post, onDelete }: Props) {
 
       {/* Section badge */}
       <div className="text-xs inline-block px-2 py-1 bg-blue-100 text-blue-700 rounded">
-        {post.section}
+        {formatLabel(post.section)}
       </div>
 
       {/* Heart button and contact */}
