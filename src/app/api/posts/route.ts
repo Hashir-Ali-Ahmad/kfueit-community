@@ -59,6 +59,14 @@ export async function POST(req: Request) {
 
     const user = await User.findById(session.user.id);
 
+    // Only admins and super-admins can create announcement posts
+    if (category === "ANNOUNCEMENT" && session.user.role === "USER") {
+      return NextResponse.json(
+        { message: "Only admins can create announcement posts" },
+        { status: 403 }
+      );
+    }
+
     // 🚨 HARASSMENT RULE
     // if (category === "HARASSMENT") {
     //   if (user.gender !== "FEMALE") {

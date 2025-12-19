@@ -4,7 +4,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
-export default function CreatePostForm() {
+interface Props {
+  allowAnnouncement?: boolean;
+}
+
+export default function CreatePostForm({ allowAnnouncement = true }: Props) {
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("LOST_FOUND");
   const [loading, setLoading] = useState(false);
@@ -15,6 +19,15 @@ export default function CreatePostForm() {
   async function submit() {
     setLoading(true);
     setError(null);
+    
+    // Client-side guard: prevent regular users from creating announcements
+    if (category === "ANNOUNCEMENT" && !allowAnnouncement) {
+      const errorMsg = "Only admins can create announcement posts";
+      setError(errorMsg);
+      toast.error(errorMsg);
+      setLoading(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/posts", {
@@ -65,7 +78,7 @@ export default function CreatePostForm() {
         onChange={(e) => setCategory(e.target.value)}
       >
         <option value="LOST_FOUND">Lost & Found</option>
-        <option value="ANNOUNCEMENT">Announcement</option>
+        {allowAnnouncement && <option value="ANNOUNCEMENT">Announcement</option>}
         <option value="GRIEVANCE">Grievance</option>
         <option value="HARASSMENT">Harassment</option>
       </select>

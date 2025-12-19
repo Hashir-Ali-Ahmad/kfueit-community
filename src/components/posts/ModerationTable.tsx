@@ -293,7 +293,9 @@ export default function ModerationTable() {
         }
         message={
           pendingAction.action === "APPROVE"
-            ? "This post will be approved and become visible to all users."
+            ? pendingAction.post?.section === "HARASSMENT"
+              ? "This post will be approved and become visible to all admins."
+              : "This post will be approved and become visible to all users."
             : pendingAction.action === "REJECT"
             ? "This post will be rejected and not shown to users."
             : "This post will be permanently deleted. This action cannot be undone."
