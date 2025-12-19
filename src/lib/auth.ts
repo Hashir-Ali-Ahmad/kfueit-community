@@ -63,15 +63,28 @@ export const authOptions: NextAuthOptions = {
 
       const dbUser = await User.findOne({ email: token.email });
 
-      if (dbUser) {
-        token.id = dbUser._id.toString();
-        token.role = dbUser.role;
+      // 🔹 If user doesn't exist in DB (was deleted), invalidate the token
+      if (!dbUser) {
+        return {};
       }
+
+      // 🔹 Check if user is blocked
+      if (dbUser.status === "BLOCKED") {
+        return {};
+      }
+
+      token.id = dbUser._id.toString();
+      token.role = dbUser.role;
 
       return token;
     },
 
     async session({ session, token }) {
+      // 🔹 If token is invalid (user was deleted/blocked), return null session
+      if (!token.id) {
+        return null as any;
+      }
+
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as

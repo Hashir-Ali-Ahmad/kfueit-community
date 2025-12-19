@@ -3,13 +3,32 @@ import User from "@/models/User";
 import { requireSuperAdmin } from "@/lib/requireSuperAdmin";
 import { success, error } from "@/lib/apiResponse";
 
-// GET — List users
-export async function GET() {
+// GET — List users with search and role filter
+export async function GET(req: Request) {
   try {
     await requireSuperAdmin();
     await connectDB();
 
-    const users = await User.find()
+    const { searchParams } = new URL(req.url);
+    const search = searchParams.get("search");
+    const role = searchParams.get("role");
+
+    const query: any = {};
+
+    // Search by name or email
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    // Filter by role
+    if (role && role !== "ALL") {
+      query.role = role;
+    }
+
+    const users = await User.find(query)
       .select("-__v")
       .sort({ createdAt: -1 })
       .populate("createdBy", "name email");

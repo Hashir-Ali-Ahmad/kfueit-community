@@ -1,5 +1,7 @@
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
+import Post from "@/models/Post";
+import Reaction from "@/models/Reaction";
 import { requireSuperAdmin } from "@/lib/requireSuperAdmin";
 import { success, error } from "@/lib/apiResponse";
 
@@ -35,6 +37,38 @@ export async function PATCH(
     return success(user);
   } catch (err: any) {
     console.error("PATCH error:", err);
+    return error(err.message || "Unauthorized", 401);
+  }
+}
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireSuperAdmin();
+    await connectDB();
+
+    const { id } = await params;
+
+    // Check if user exists
+    const user = await User.findById(id);
+    if (!user) {
+      return error("User not found", 404);
+    }
+
+    // Delete all posts by this user
+    await Post.deleteMany({ author: id });
+
+    // Delete all reactions by this user
+    await Reaction.deleteMany({ userId: id });
+
+    // Delete the user
+    await User.findByIdAndDelete(id);
+
+    return success({ message: "User and all associated data deleted successfully" });
+  } catch (err: any) {
+    console.error("DELETE error:", err);
     return error(err.message || "Unauthorized", 401);
   }
 }

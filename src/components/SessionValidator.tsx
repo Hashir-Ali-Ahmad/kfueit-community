@@ -1,0 +1,41 @@
+"use client";
+
+import { useSession, signOut } from "next-auth/react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function SessionValidator() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    // If no session after loading, user was logged out
+    if (status === "unauthenticated") {
+      return;
+    }
+
+    // If session is invalid (missing id), logout the user
+    if (status === "authenticated" && !session?.user?.id) {
+      signOut({ callbackUrl: "/login" });
+      return;
+    }
+
+    // Optional: Periodically verify user still exists (every 5 minutes)
+    const verifyUser = async () => {
+      try {
+        const res = await fetch("/api/auth/verify");
+        if (!res.ok) {
+          // User no longer exists or is blocked
+          await signOut({ callbackUrl: "/login" });
+        }
+      } catch (err) {
+        console.error("Session verification failed:", err);
+      }
+    };
+
+    const interval = setInterval(verifyUser, 5 * 60 * 1000); // Every 5 minutes
+    return () => clearInterval(interval);
+  }, [session, status]);
+
+  return null;
+}
