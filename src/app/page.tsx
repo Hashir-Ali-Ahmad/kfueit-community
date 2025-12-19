@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import PostCard from "@/components/feed/PostCard";
 
-const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE"];
+const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
 export default function FeedPage() {

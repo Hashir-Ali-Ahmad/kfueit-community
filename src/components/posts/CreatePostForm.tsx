@@ -79,7 +79,7 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
       >
         <option value="LOST_FOUND">Lost & Found</option>
         {allowAnnouncement && <option value="ANNOUNCEMENT">Announcement</option>}
-        <option value="GRIEVANCE">Grievance</option>
+        <option value="HELP_AND_SUPPORT">Help & Support</option>
         <option value="HARASSMENT">Harassment</option>
       </select>
 

@@ -9,7 +9,7 @@ export default function SubmitPage() {
         </h1>
 
         <p className="mt-2 text-gray-600">
-          Submit announcements, lost & found items, or grievances.
+          Submit announcements, lost & found items, or Help & Support.
           All posts require admin approval before becoming public.
         </p>
 

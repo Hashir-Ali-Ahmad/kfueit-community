@@ -29,7 +29,7 @@ export async function PATCH(
     }
 
     if (
-      ["LOST_FOUND", "GRIEVANCE"].includes(post.section) &&
+      ["LOST_FOUND", "HELP_AND_SUPPORT"].includes(post.section) &&
       !["ADMIN", "SUPER_ADMIN"].includes(session.user.role!)
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

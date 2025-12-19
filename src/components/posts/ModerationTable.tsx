@@ -15,7 +15,7 @@ interface Post {
 }
 
 type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
-type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "GRIEVANCE" | "HARASSMENT";
+type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT";
 
 export default function ModerationTable() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -27,7 +27,7 @@ export default function ModerationTable() {
   const [actionLoading, setActionLoading] = useState(false);
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
-  const categories: Array<CategoryFilter> = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
+  const categories: Array<CategoryFilter> = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"];
 
   async function fetchPosts() {
     try {

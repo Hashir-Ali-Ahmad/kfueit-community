@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IPost extends Document {
-  section: "ANNOUNCEMENT" | "LOST_FOUND" | "GRIEVANCE" | "HARASSMENT";
+  section: "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT";
   content: string;
   author?: mongoose.Types.ObjectId | null;
   isAnonymous: boolean;
@@ -18,7 +18,7 @@ const PostSchema = new Schema<IPost>(
   {
     section: {
       type: String,
-      enum: ["ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"],
+      enum: ["ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"],
       required: true,
     },
 
