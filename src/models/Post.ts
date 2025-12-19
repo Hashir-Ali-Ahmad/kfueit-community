@@ -7,6 +7,7 @@ export interface IPost extends Document {
   isAnonymous: boolean;
   status: "PENDING" | "APPROVED" | "REJECTED";
   approvedBy?: mongoose.Types.ObjectId | null;
+  approvedAt?: Date | null;
   heartCount: number;
   // hearts: number;
   // heartedBy: mongoose.Types.ObjectId[];
@@ -47,6 +48,11 @@ const PostSchema = new Schema<IPost>(
     approvedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
+      default: null,
+    },
+
+    approvedAt: {
+      type: Date,
       default: null,
     },
 

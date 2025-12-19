@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
     }
 
     const posts = await Post.find(filter)
-      .sort({ createdAt: -1 })
+      .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate("author", "name email role")

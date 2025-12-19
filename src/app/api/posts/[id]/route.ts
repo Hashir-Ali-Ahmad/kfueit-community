@@ -49,6 +49,12 @@ export async function PATCH(
 
     post.status = action === "APPROVE" ? "APPROVED" : "REJECTED";
     post.approvedBy = session.user.id;
+    
+    if (action === "APPROVE") {
+      post.approvedAt = new Date();
+    } else if (action === "REJECT") {
+      post.approvedAt = null;
+    }
 
     await post.save();
 
