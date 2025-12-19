@@ -10,6 +10,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const pending = searchParams.get("pending");
     const status = searchParams.get("status");
+    const section = searchParams.get("section");
 
     const query: Record<string, string> = {};
     
@@ -18,6 +19,11 @@ export async function GET(req: Request) {
       query.status = "PENDING";
     } else if (status && status !== "ALL") {
       query.status = status;
+    }
+
+    // Add section filter for category
+    if (section && section !== "ALL") {
+      query.section = section;
     }
 
     const posts = await Post.find(query)

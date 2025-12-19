@@ -12,12 +12,17 @@ interface Post {
   status: "PENDING" | "APPROVED" | "REJECTED";
 }
 
+type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
+type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "GRIEVANCE" | "HARASSMENT";
+
 export default function ModerationTable() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("ALL");
 
-  const statuses: Array<"ALL" | "PENDING" | "APPROVED" | "REJECTED"> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
+  const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
+  const categories: Array<CategoryFilter> = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "GRIEVANCE", "HARASSMENT"];
 
   async function fetchPosts() {
     try {
@@ -25,6 +30,9 @@ export default function ModerationTable() {
       const params = new URLSearchParams();
       if (statusFilter !== "ALL") {
         params.set("status", statusFilter);
+      }
+      if (categoryFilter !== "ALL") {
+        params.set("section", categoryFilter);
       }
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
@@ -40,7 +48,7 @@ export default function ModerationTable() {
 
   useEffect(() => {
     fetchPosts();
-  }, [statusFilter]);
+  }, [statusFilter, categoryFilter]);
 
   async function handleAction(id: string, action: "APPROVE" | "REJECT" | "DELETE") {
     try {
@@ -86,21 +94,45 @@ export default function ModerationTable() {
 
   return (
     <div className="bg-white border rounded-xl overflow-hidden">
-      {/* Status Filter Buttons */}
-      <div className="p-4 border-b flex gap-2 flex-wrap">
-        {statuses.map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-4 py-2 rounded-full font-medium transition cursor-pointer ${
-              statusFilter === s
-                ? "bg-gray-900 text-white shadow-lg"
-                : "bg-gray-200 text-gray-800 hover:bg-gray-300"
-            }`}
-          >
-            {s}
-          </button>
-        ))}
+      {/* Status and Category Filter Buttons */}
+      <div className="p-4 border-b sm:flex sm:gap-4">
+        <div className="mb-4">
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">Status</h3>
+          <div className="flex gap-2 flex-wrap">
+            {statuses.map((s) => (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={`px-4 py-2 rounded-full font-medium text-sm transition cursor-pointer ${
+                  statusFilter === s
+                    ? "bg-gray-900 text-white shadow-lg"
+                    : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-gray-700 mb-2">Category</h3>
+          <div className="flex gap-2 flex-wrap">
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategoryFilter(c)}
+                className={`px-4 py-2 rounded-full font-medium transition cursor-pointer text-sm ${
+                  categoryFilter === c
+                    ? "bg-gray-900 text-white shadow-lg"
+                    : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                }`}
+              >
+                {c.replace("_", " ")}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="overflow-x-auto">
