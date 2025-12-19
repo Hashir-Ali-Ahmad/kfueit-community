@@ -17,6 +17,9 @@ export default function UserRow({
 }) {
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [roleModal, setRoleModal] = useState(false);
+  const [roleToSet, setRoleToSet] = useState<string | null>(null);
+  const [updatingRole, setUpdatingRole] = useState(false);
 
   async function updateUser(data: any) {
     try {
@@ -32,19 +35,21 @@ export default function UserRow({
 
       if (!res.ok) {
         alert(json.message || "Failed to update user");
-        return;
+        return false;
       }
 
       if (!json.data) {
         console.error("Invalid API response", json);
         alert("Invalid response from server");
-        return;
+        return false;
       }
 
       onUpdate(json.data);
+      return true;
     } catch (err) {
       console.error("Error updating user:", err);
       alert("Error updating user");
+      return false;
     }
   }
 
@@ -94,7 +99,11 @@ export default function UserRow({
             {ROLES.map((role) => (
               <button
                 key={role}
-                onClick={() => updateUser({ role })}
+                onClick={() => {
+                  if (user.role === role) return;
+                  setRoleToSet(role);
+                  setRoleModal(true);
+                }}
                 className={`px-2 md:px-3 py-1 cursor-pointer rounded-full text-xs font-semibold transition
                   ${
                     user.role === role
@@ -152,6 +161,32 @@ export default function UserRow({
         isLoading={deleting}
         onConfirm={deleteUserHandler}
         onCancel={() => setDeleteModal(false)}
+      />
+
+      {/* Role Change Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={roleModal}
+        title="Change User Role"
+        message={`Change role of ${user.name} to ${roleToSet}?`}
+        confirmText="Change Role"
+        cancelText="Cancel"
+        isDangerous={false}
+        isLoading={updatingRole}
+        onConfirm={async () => {
+          if (!roleToSet) return;
+          setUpdatingRole(true);
+          const ok = await updateUser({ role: roleToSet });
+          setUpdatingRole(false);
+          setRoleModal(false);
+          setRoleToSet(null);
+          if (!ok) {
+            // updateUser already shows alert
+          }
+        }}
+        onCancel={() => {
+          setRoleModal(false);
+          setRoleToSet(null);
+        }}
       />
     </>
   );

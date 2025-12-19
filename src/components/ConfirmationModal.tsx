@@ -40,7 +40,7 @@ export default function ConfirmationModal({
         {/* Close button */}
         <button
           onClick={onCancel}
-          className="absolute top-4 right-4 p-1 hover:bg-gray-100 rounded-lg transition"
+          className="absolute top-4 right-4 cursor-pointer p-1 hover:bg-gray-100 rounded-lg transition"
         >
           <X size={20} className="text-gray-500" />
         </button>
@@ -66,7 +66,7 @@ export default function ConfirmationModal({
             className={`px-4 py-2 cursor-pointer rounded-lg font-medium text-white transition disabled:opacity-50 disabled:cursor-not-allowed ${
               isDangerous
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-blue-600 hover:bg-blue-700"
+                : "bg-green-600 hover:bg-green-700"
             }`}
           >
             {isLoading ? "Loading..." : confirmText}
