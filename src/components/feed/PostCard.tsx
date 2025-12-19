@@ -188,8 +188,8 @@ export default function PostCard({ post, onDelete }: Props) {
           {count}
         </button>
 
-        {/* Author email mailto */}
-        {post.author?.email && !post.isAnonymous && (
+        {/* Author email mailto (hide for announcements) */}
+        {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && (
           <a
             href={`mailto:${post.author.email}`}
             className="text-xs text-blue-600 hover:underline ml-auto"
