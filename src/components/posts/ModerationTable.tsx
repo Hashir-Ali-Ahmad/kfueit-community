@@ -14,6 +14,7 @@ interface Post {
   authorEmail: string;
   createdAt: string;
   status: "PENDING" | "APPROVED" | "REJECTED";
+  isPinned?: boolean;
 }
 
 type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
@@ -39,7 +40,6 @@ export default function ModerationTable() {
       : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"];
 
   const isAdmin = session?.user.role === "ADMIN";
-  const isSuperAdmin = session?.user.role === "SUPER_ADMIN";
 
   async function fetchPosts() {
     try {
@@ -246,10 +246,11 @@ export default function ModerationTable() {
                     <div className="flex gap-2 flex-wrap">
                       <button
                         onClick={() => router.push(`/admin/${post._id}`)}
-                        className="px-3 py-1 cursor-pointer bg-gray-700 text-white rounded text-xs"
+                        className="px-3 py-1 cursor-pointer bg-gray-700 text-white rounded text-xs hover:bg-gray-800"
                       >
                         View
                       </button>
+
                       {post.status === "PENDING" ? (
                         <>
                           <button

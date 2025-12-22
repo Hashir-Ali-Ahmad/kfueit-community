@@ -9,6 +9,7 @@ export interface IPost extends Document {
   approvedBy?: mongoose.Types.ObjectId | null;
   approvedAt?: Date | null;
   heartCount: number;
+  isPinned: boolean;
   // hearts: number;
   // heartedBy: mongoose.Types.ObjectId[];
   createdAt: Date;
@@ -59,6 +60,11 @@ const PostSchema = new Schema<IPost>(
     heartCount: {
       type: Number,
       default: 0, // 🔴 NEW
+    },
+
+    isPinned: {
+      type: Boolean,
+      default: false,
     },
 
     // hearts: {

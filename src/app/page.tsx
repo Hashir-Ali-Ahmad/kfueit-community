@@ -13,7 +13,7 @@ export default function FeedPage() {
   const [section, setSection] = useState("ALL");
   const [time, setTime] = useState("ALL");
   const [loading, setLoading] = useState(false);
-  
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     async function fetchPosts() {
@@ -22,21 +22,28 @@ export default function FeedPage() {
         const params = new URLSearchParams();
         params.set("page", String(page));
         params.set("time", time);
+        
         // If a specific section is selected, send it. If ALL, exclude harassment from public feed.
         if (section && section !== "ALL") {
           params.set("section", section);
+          console.log(`[FeedPage] Fetching posts with section=${section}`);
         } else {
           params.set("section", "ALL");
           params.set("excludeHarassment", "true");
+          console.log(`[FeedPage] Fetching posts with ALL sections (excluding harassment)`);
         }
 
-        const res = await fetch(`/api/feed?${params.toString()}`);
+        const url = `/api/feed?${params.toString()}`;
+        console.log(`[FeedPage] Request URL: ${url}`);
+        
+        const res = await fetch(url);
         const data = await res.json();
         
         console.log("Feed data:", data);
         
         if (data.posts && Array.isArray(data.posts)) {
           setPosts(data.posts);
+          console.log(`[FeedPage] Set ${data.posts.length} posts`);
         } else {
           console.log("No posts in data or not array");
           setPosts([]);
@@ -51,7 +58,7 @@ export default function FeedPage() {
     }
 
     fetchPosts();
-  }, [page, section, time]);
+  }, [page, section, time, refreshKey]);
 
   
 
@@ -133,6 +140,10 @@ export default function FeedPage() {
             key={post._id} 
             post={post}
             onDelete={(postId) => setPosts(posts.filter(p => p._id !== postId))}
+            onPin={() => {
+              // Refresh posts by incrementing refreshKey
+              setRefreshKey(k => k + 1);
+            }}
           />
         ))}
       </div>

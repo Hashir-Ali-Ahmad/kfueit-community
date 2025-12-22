@@ -1,17 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Trash2 } from "lucide-react";
+import { Heart, Trash2, Pin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 import ConfirmationModal from "@/components/ConfirmationModal";
 
 interface Props {
   post: any;
   onDelete?: (postId: string) => void;
+  onPin?: (postId: string) => void;
 }
 
-export default function PostCard({ post, onDelete }: Props) {
+export default function PostCard({ post, onDelete, onPin }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
   const [liked, setLiked] = useState(false);
@@ -19,10 +21,13 @@ export default function PostCard({ post, onDelete }: Props) {
   const [isLoading, setIsLoading] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isPinning, setIsPinning] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN";
+  const isAdmin = session?.user?.role === "ADMIN";
+  const canPin = (isSuperAdmin || isAdmin) && post.status === "APPROVED";
 
   // Check if user has already liked this post
   useEffect(() => {
@@ -118,6 +123,45 @@ export default function PostCard({ post, onDelete }: Props) {
     setIsDeleting(false);
   }
 
+  async function handlePin() {
+    try {
+      setIsPinning(true);
+      const action = post.isPinned ? "UNPIN" : "PIN";
+      console.log(`Attempting to ${action} post ${post._id}`);
+      
+      const res = await fetch(`/api/posts/${post._id}/pin`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+
+      console.log(`Pin API response status: ${res.status}`);
+      
+      if (!res.ok) {
+        const data = await res.json();
+        console.error("Pin error response:", data);
+        toast.error(data.error || "Failed to pin post");
+        setIsPinning(false);
+        return;
+      }
+
+      const data = await res.json();
+      console.log(`Pin API response:`, data);
+      
+      toast.success(action === "PIN" ? "Post pinned" : "Post unpinned");
+      
+      // Notify parent to refresh the feed
+      if (onPin) {
+        onPin(post._id);
+      }
+    } catch (error) {
+      console.error("Pin error:", error);
+      toast.error("Failed to pin post");
+    } finally {
+      setIsPinning(false);
+    }
+  }
+
   function formatLabel(val: string | undefined) {
     if (!val) return "";
     if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
@@ -144,17 +188,36 @@ export default function PostCard({ post, onDelete }: Props) {
         onCancel={cancelDelete}
       />
 
-      {/* Delete button - top right, SUPER_ADMIN only */}
-      {isSuperAdmin && (
-        <button
-          onClick={handleDeleteClick}
-          disabled={isDeleting}
-          className="absolute cursor-pointer top-4 right-4 p-2 text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Delete post"
-        >
-          <Trash2 size={18} />
-        </button>
-      )}
+      {/* Compact action buttons - top-right */}
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        {isSuperAdmin && (
+          <button
+            onClick={handleDeleteClick}
+            disabled={isDeleting}
+            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Delete post"
+          >
+            <Trash2 size={18} />
+          </button>
+        )}
+
+        {(canPin || post.isPinned) && (
+          <button
+            onClick={canPin ? handlePin : undefined}
+            disabled={!canPin || isPinning}
+            className={`p-2 rounded-lg transition ${
+              canPin
+                ? post.isPinned
+                  ? "text-blue-600 bg-blue-50 hover:bg-blue-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  : "text-purple-600 hover:bg-purple-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                : "text-gray-400 cursor-not-allowed"
+            }`}
+            title={canPin ? (post.isPinned ? "Unpin post" : "Pin post") : "Post is pinned"}
+          >
+            <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
+          </button>
+        )}
+      </div>
 
       {/* Author info */}
       <div className="text-xs text-gray-500">

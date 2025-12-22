@@ -14,23 +14,26 @@ export async function GET(req: NextRequest) {
 
     const section = searchParams.get("section");
     const time = searchParams.get("time");
+    const excludeHarassment = searchParams.get("excludeHarassment") === "true";
+
+    console.log(`[Feed API] Fetching page=${page}, section=${section}, time=${time}, excludeHarassment=${excludeHarassment}`);
 
     const filter: Record<string, any> = {
       status: "APPROVED",
     };
 
     // SECTION FILTER
-    if (section && section !== "ALL") {
-      filter.section = section;
-    }
-
-    // Optionally exclude harassment from results (used by public feed)
-    const excludeHarassment = searchParams.get("excludeHarassment") === "true";
     if (excludeHarassment) {
+      // When excluding harassment, show all sections except HARASSMENT
       filter.section = { $ne: "HARASSMENT" };
+      console.log(`[Feed API] Excluding harassment - filter.section = { $ne: "HARASSMENT" }`);
+    } else if (section && section !== "ALL") {
+      // When a specific section is selected, show only that section
+      filter.section = section;
+      console.log(`[Feed API] Filtering by section ${section}`);
     }
 
-    // TIME FILTER
+    // TIME FILTER - Use approvedAt instead of createdAt
     if (time && time !== "ALL") {
       const now = new Date();
       let fromDate: Date | null = null;
@@ -51,18 +54,21 @@ export async function GET(req: NextRequest) {
       }
 
       if (fromDate) {
-        filter.createdAt = { $gte: fromDate };
+        filter.approvedAt = { $gte: fromDate };
       }
     }
 
     const posts = await Post.find(filter)
-      .sort({ updatedAt: -1 })
+      .sort({ isPinned: -1, approvedAt: -1, updatedAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate("author", "name email role")
       .lean();
 
     const totalPosts = await Post.countDocuments(filter);
+
+    console.log(`[Feed API] Fetched ${posts.length} posts (${totalPosts} total matching filter), totalPages=${Math.ceil(totalPosts / limit)}`);
+    console.log(`[Feed API] Posts sections: ${posts.map(p => p.section).join(", ")}`);
 
     return NextResponse.json({
       posts,
