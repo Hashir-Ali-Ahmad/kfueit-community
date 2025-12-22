@@ -5,20 +5,33 @@ import { useSession, signOut } from "next-auth/react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  Newspaper,
+  PenSquare,
+  AlertTriangle,
+  Shield,
+  Crown,
+  LogOut,
+  Menu,
+  X,
+  User,
+  GraduationCap,
+  LogIn
+} from "lucide-react";
 
 interface NavItem {
   label: string;
   href: string;
   roles: string[];
-  icon?: string;
+  icon: React.ElementType;
 }
 
 const navItems: NavItem[] = [
-  { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "📰" },
-  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: "✏️" },
-  { label: "Harassment Complaints", href: "/harassment", roles: ["ADMIN", "SUPER_ADMIN"], icon: "⚠️" },
-  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: "🛡️" },
-  { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: "👑" },
+  { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: Newspaper },
+  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: PenSquare },
+  { label: "Harassment Complaints", href: "/harassment", roles: ["ADMIN", "SUPER_ADMIN"], icon: AlertTriangle },
+  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: Shield },
+  { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: Crown },
 ];
 
 export default function Navbar() {
@@ -45,55 +58,81 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-white/80 border-b w-full border-blue-900  fixed top-0 z-50">
-      <div className=" mx-auto px-4 sm:px-6 lg:px-12">
-        <div className="flex justify-between items-center h-16">
+    <nav className="bg-white border-b border-slate-200 fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300">
+      <div className="max-w-7xl mx-auto px-4 h-full">
+        <div className="flex justify-between items-center h-full">
           {/* LOGO */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl text-blue-900 hover:text-blue-950 transition">
-            <span className="text-2xl">🎓</span>
-            <span className="hidden sm:inline"> Community</span>
-            <span className="sm:hidden">Community</span>
+          <Link href="/" className="flex items-center gap-2 group relative z-50">
+            <div className="p-1.5 bg-blue-600 rounded-lg text-white group-hover:bg-blue-700 transition-colors shadow-sm">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-lg text-slate-800 leading-tight group-hover:text-blue-700 transition-colors">
+                KFUEIT
+              </span>
+              <span className="text-[10px] font-medium text-slate-500 tracking-wider uppercase group-hover:text-blue-600 transition-colors">
+                Community
+              </span>
+            </div>
           </Link>
 
           {/* DESKTOP MENU */}
           <div className="hidden md:flex items-center gap-1">
-            {visibleNavItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition duration-200 flex items-center gap-2 ${
-                  isActive(item.href)
-                    ? "bg-blue-50 text-blue-900"
-                    : "text-gray-700 hover:bg-gray-100 hover:text-blue-900"
-                }`}
-              >
-                {item.icon}
-                {item.label}
-              </Link>
-            ))}
+            {visibleNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`
+                    px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-2 border
+                    ${
+                      active
+                        ? "bg-blue-50 text-blue-700 border-blue-200 shadow-sm"
+                        : "text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900"
+                    }
+                  `}
+                >
+                  <Icon className={`w-4 h-4 ${active ? "text-blue-600" : "text-slate-500"}`} />
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
 
           {/* USER SECTION - DESKTOP */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-4 pl-4 border-l border-slate-200">
             {session ? (
-              <>
-                <div className="flex items-center gap-2 px-3 py-2 bg-gray-100 rounded-md">
-                  <span className="text-sm text-gray-700">👤 {session.user?.name || "User"}</span>
-                  <span className="text-xs bg-gray-600 text-white px-2 py-1 rounded-full font-semibold">{userRole}</span>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 border border-blue-200">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div className="flex flex-col items-start text-sm">
+                    <span className="font-semibold text-slate-800 leading-none">
+                      {session.user?.name || "User"}
+                    </span>
+                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 font-medium mt-1">
+                      {userRole}
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={handleSignOut}
-                  className="px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 cursor-pointer text-white font-medium transition duration-200"
+                  className="p-2 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  title="Logout"
                 >
-                  Logout
+                  <LogOut className="w-5 h-5" />
                 </button>
-              </>
+              </div>
             ) : (
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-md bg-blue-900 hover:bg-blue-950 text-white font-medium transition duration-200"
+                className="flex items-center gap-2 px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-medium transition-all shadow-md shadow-blue-200 hover:shadow-blue-300"
               >
-                Login
+                <LogIn className="w-4 h-4" />
+                <span>Login</span>
               </Link>
             )}
           </div>
@@ -101,104 +140,91 @@ export default function Navbar() {
           {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-100 focus:outline-none transition"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors relative z-50"
             aria-label="Toggle menu"
           >
-            <svg
-              className={`h-6 w-6 transition-transform ${mobileMenuOpen ? "rotate-90" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* MOBILE MENU DRAWER OVERLAY */}
-      {mobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm md:hidden z-30" 
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* MOBILE MENU DRAWER */}
+      {/* MOBILE MENU FULL SCREEN DRAWER */}
       <div
-        className={`fixed top-0 left-0 bottom-0 w-full sm:w-80 bg-white/80 backdrop-blur-xl border-r border-white/20 shadow-2xl transform transition-all duration-300 ease-in-out md:hidden z-40 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-0 bg-white transform transition-all duration-300 ease-in-out md:hidden z-40 ${
+          mobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         }`}
       >
-        <div className="flex flex-col h-full overflow-hidden">
-
-          {/* MOBILE DRAWER HEADER (logo + close) */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-            <Link href="/" className="flex items-center gap-2 font-bold text-lg text-gray-900">
-              <span className="text-2xl">🎓</span>
-              <span className="sm:inline">Community</span>
-            </Link>
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close menu"
-              className="p-2 rounded-md hover:bg-gray-100 transition"
-            >
-              <svg className="h-6 w-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+        <div className="flex flex-col h-full pt-20 px-6">
+          {/* USER INFO MOBILE */}
+          {session && (
+            <div className="mb-8 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 border border-blue-200 text-xl font-bold">
+                  {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
+                </div>
+                <div>
+                  <p className="font-bold text-slate-900 text-lg">{session.user?.name || "User"}</p>
+                  <p className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-1">
+                    {userRole}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* NAVIGATION ITEMS */}
-          <div className="flex-1 overflow-y-auto px-2 py-4 space-y-1">
-            {visibleNavItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={handleNavClick}
-                className={`block px-4 py-3 text-base font-medium transition duration-200 flex items-center gap-3 border-l-4 ${
-                  isActive(item.href)
-                    ? "text-blue-900 bg-blue-50 border-blue-900"
-                    : "text-gray-700 border-transparent hover:bg-blue-50 hover:text-blue-900 hover:border-blue-900"
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                {item.label}
-              </Link>
-            ))}
+          <div className="flex-1 space-y-2">
+            {visibleNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={handleNavClick}
+                  className={`
+                    flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-200
+                    ${
+                      active
+                        ? "bg-blue-600 text-white shadow-lg shadow-blue-100"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }
+                  `}
+                >
+                  <Icon className={`w-6 h-6 ${active ? "text-white" : "text-slate-400"}`} />
+                  <span className="font-bold text-lg">{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
 
-          {/* USER SECTION - MOBILE */}
-          <div className="p-4 space-y-3 border-t border-gray-200">
+          {/* FOOTER ACTIONS */}
+          <div className="py-8 space-y-4">
             {session ? (
-              <>
-                <div className="flex items-center gap-3 px-4 py-3 bg-gray-100 rounded-lg">
-                  <span className="text-xl">👤</span>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-gray-900">{session.user?.name || "User"}</p>
-                    <p className="text-xs text-blue-600 font-semibold">{userRole}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={handleSignOut}
-                  className="w-full px-4 py-3 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition duration-200 flex items-center justify-center gap-2"
-                >
-                   Logout
-                </button>
-              </>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-red-50 text-red-600 font-bold hover:bg-red-100 transition-colors"
+              >
+                <LogOut className="w-6 h-6" />
+                Sign Out
+              </button>
             ) : (
               <Link
                 href="/login"
                 onClick={handleNavClick}
-                className="block w-full px-4 py-3 rounded-lg bg-blue-900 hover:bg-blue-700 text-white font-medium text-center transition duration-200"
+                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-xl shadow-blue-200"
               >
-                Login
+                <LogIn className="w-6 h-6" />
+                Login to Community
               </Link>
             )}
+            <p className="text-center text-slate-400 text-sm font-medium">
+              KFUEIT Community v0.1.0
+            </p>
           </div>
         </div>
       </div>
