@@ -17,13 +17,20 @@ export async function GET(req: NextRequest) {
 
     const section = searchParams.get("section");
     const time = searchParams.get("time");
+    const search = searchParams.get("search"); // 🔍 NEW
     const excludeHarassment = searchParams.get("excludeHarassment") === "true";
 
-    console.log(`[Feed API] Fetching page=${page}, section=${section}, time=${time}, excludeHarassment=${excludeHarassment}`);
+    console.log(`[Feed API] Fetching page=${page}, section=${section}, time=${time}, excludeHarassment=${excludeHarassment}, search=${search}`);
 
     const filter: Record<string, any> = {
       status: "APPROVED",
     };
+
+    // SEARCH FILTER
+    if (search) {
+      filter.content = { $regex: search, $options: "i" }; // Case-insensitive search
+      console.log(`[Feed API] Searching for "${search}"`);
+    }
 
     // SECTION FILTER
     if (excludeHarassment) {

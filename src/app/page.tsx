@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { RefreshCw, Grid, Clock } from "lucide-react";
+import { RefreshCw, Grid, Clock, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"];
@@ -16,25 +16,41 @@ function FeedContent() {
   const page = Number(searchParams.get("page")) || 1;
   const section = searchParams.get("section") || "ALL";
   const time = searchParams.get("time") || "ALL";
+  const search = searchParams.get("search") || "";
 
   const [posts, setPosts] = useState<any[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [searchInput, setSearchInput] = useState(search);
+
+  // Sync search input with URL param (e.g. on back/forward)
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
 
   // Helper to update URL
-  const updateFilters = (newParams: Partial<{ page: number; section: string; time: string }>) => {
+  const updateFilters = (newParams: Partial<{ page: number; section: string; time: string; search: string }>) => {
       const params = new URLSearchParams(searchParams.toString());
       if (newParams.page) params.set("page", String(newParams.page));
       if (newParams.section) params.set("section", newParams.section);
       if (newParams.time) params.set("time", newParams.time);
+      if (newParams.search !== undefined) {
+        if (newParams.search) params.set("search", newParams.search);
+        else params.delete("search");
+      }
       
-      // Reset page to 1 if filters change (section or time), unless page is explicitly set
-      if ((newParams.section || newParams.time) && !newParams.page) {
+      // Reset page to 1 if filters change (section or time or search), unless page is explicitly set
+      if ((newParams.section || newParams.time || newParams.search !== undefined) && !newParams.page) {
           params.set("page", "1");
       }
 
       router.push(`/?${params.toString()}`);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateFilters({ search: searchInput, page: 1 });
   };
 
   useEffect(() => {
@@ -49,6 +65,7 @@ function FeedContent() {
         const params = new URLSearchParams();
         params.set("page", String(page));
         params.set("time", time);
+        if (search) params.set("search", search);
         
         // If a specific section is selected, send it. If ALL, exclude harassment from public feed.
         if (section && section !== "ALL") {
@@ -85,7 +102,7 @@ function FeedContent() {
     }
 
     fetchPosts();
-  }, [page, section, time, refreshKey]);
+  }, [page, section, time, search, refreshKey]);
 
   
 
@@ -111,6 +128,47 @@ function FeedContent() {
         {/* SIDEBAR FILTERS - Sticky on Desktop */}
         <div className="lg:col-span-1 space-y-8">
           <div className="sticky top-24 space-y-8">
+            {/* SEARCH */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <Search className="w-4 h-4 text-slate-400" />
+                Search
+              </h3>
+              <form onSubmit={handleSearchSubmit}>
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Search posts..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    className={`w-full pl-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all ${
+                      searchInput ? "pr-20" : "pr-10"
+                    }`}
+                  />
+                  
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchInput("");
+                        updateFilters({ search: "", page: 1 });
+                      }}
+                      className="absolute right-12 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+
+                  <button 
+                    type="submit"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Search size={16} />
+                  </button>
+                </div>
+              </form>
+            </div>
+
             {/* CATEGORY FILTER */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
