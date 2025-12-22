@@ -10,7 +10,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireSuperAdmin();
+    const session = await requireSuperAdmin();
     await connectDB();
 
     const { id } = await params;
@@ -18,6 +18,11 @@ export async function PATCH(
     const { role, status } = body;
 
     console.log("Updating user:", id, { role, status });
+
+    // 🔒 Prevent super-admin from changing their own role
+    if (role && session.user.id === id) {
+      return error("You cannot change your own role", 403);
+    }
 
     const updateData: any = {};
     if (role) updateData.role = role;

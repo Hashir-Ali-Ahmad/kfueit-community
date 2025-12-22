@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import ConfirmationModal from "@/components/ConfirmationModal";
 
 interface Post {
@@ -18,6 +20,8 @@ type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
 type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT";
 
 export default function ModerationTable() {
+  const router = useRouter();
+  const { data: session } = useSession();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
@@ -27,7 +31,15 @@ export default function ModerationTable() {
   const [actionLoading, setActionLoading] = useState(false);
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
-  const categories: Array<CategoryFilter> = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"];
+  
+  // For admins, exclude HARASSMENT from available categories but include ANNOUNCEMENT
+  const categories: Array<CategoryFilter> = 
+    session?.user.role === "ADMIN"
+      ? ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"]
+      : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"];
+
+  const isAdmin = session?.user.role === "ADMIN";
+  const isSuperAdmin = session?.user.role === "SUPER_ADMIN";
 
   async function fetchPosts() {
     try {
@@ -39,10 +51,16 @@ export default function ModerationTable() {
       if (categoryFilter !== "ALL") {
         params.set("section", categoryFilter);
       }
+      // For admins, exclude harassment posts entirely
+      if (isAdmin && !params.has("section")) {
+        params.set("excludeSection", "HARASSMENT");
+      }
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
       if (data.data) {
-        setPosts(data.data);
+        // Additional safety filter for admins to ensure no harassment posts slip through
+        const filtered = isAdmin ? data.data.filter((p: Post) => p.section !== "HARASSMENT") : data.data;
+        setPosts(filtered);
       }
     } catch (err) {
       console.error("Failed to fetch posts:", err);
@@ -54,6 +72,7 @@ export default function ModerationTable() {
 
   useEffect(() => {
     fetchPosts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, categoryFilter]);
 
   function openActionModal(postId: string, action: "APPROVE" | "REJECT" | "DELETE", post?: Post) {
@@ -224,7 +243,13 @@ export default function ModerationTable() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 flex-wrap">
+                      <button
+                        onClick={() => router.push(`/admin/${post._id}`)}
+                        className="px-3 py-1 cursor-pointer bg-gray-700 text-white rounded text-xs"
+                      >
+                        View
+                      </button>
                       {post.status === "PENDING" ? (
                         <>
                           <button

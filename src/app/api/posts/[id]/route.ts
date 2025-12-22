@@ -3,6 +3,59 @@ import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
 import { requireAuth } from "@/lib/reqAuth";
 
+export async function GET(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    await connectDB();
+    const session = await requireAuth();
+
+    const { id } = await params;
+
+    const post = await Post.findById(id)
+      .populate("author", "name email")
+      .lean();
+
+    if (!post) {
+      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+    }
+
+    // 🔒 PERMISSION RULES
+    // Super admins can access all posts
+    if (session.user.role === "SUPER_ADMIN") {
+      const mappedPost = {
+        ...post,
+        authorName: post.author?.name || "Anonymous",
+        authorEmail: post.author?.email || "N/A",
+      };
+      return NextResponse.json({ data: mappedPost });
+    }
+
+    // Admins can only access HELP_AND_SUPPORT and LOST_FOUND posts
+    if (
+      session.user.role === "ADMIN" &&
+      (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND")
+    ) {
+      const mappedPost = {
+        ...post,
+        authorName: post.author?.name || "Anonymous",
+        authorEmail: post.author?.email || "N/A",
+      };
+      return NextResponse.json({ data: mappedPost });
+    }
+
+    // All other cases are forbidden
+    return NextResponse.json(
+      { error: "You don't have permission to view this post" },
+      { status: 403 }
+    );
+  } catch (error) {
+    console.error("Post fetch error:", error);
+    return NextResponse.json({ message: "Server error" }, { status: 500 });
+  }
+}
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }

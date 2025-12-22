@@ -15,12 +15,14 @@ export default function SuperAdminPage() {
               Manage users, assign roles, and control permissions
             </p>
           </div>
-          <Link
-            href="/super-admin/create"
-            className="inline-flex items-center cursor-pointer justify-center bg-black text-white px-4 md:px-6 py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base"
-          >
-            + Create New User
-          </Link>
+          <div className="flex gap-3">
+            <Link
+              href="/super-admin/create"
+              className="inline-flex items-center cursor-pointer justify-center bg-black text-white px-4 md:px-6 py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base"
+            >
+              + Create New User
+            </Link>
+          </div>
         </div>
 
         <UserTable />
