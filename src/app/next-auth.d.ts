@@ -15,6 +15,8 @@ declare module "next-auth" {
         user: {
             id?: string;
             role?: "SUPER_ADMIN" | "ADMIN" | "USER";
+            email?: string | null;
+            name?: string | null;
         };
     }
 }

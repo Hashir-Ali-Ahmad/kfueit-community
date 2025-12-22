@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import User from "@/models/userModel";
+import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 

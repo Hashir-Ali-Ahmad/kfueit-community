@@ -16,10 +16,9 @@ interface Props {
 export default function PostCard({ post, onDelete, onPin }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
-  const [liked, setLiked] = useState(false);
-  const [count, setCount] = useState(post.heartCount || 0);
+  const [liked, setLiked] = useState(!!post.isLiked);
+  const [count, setCount] = useState<number>(post.heartCount || 0);
   const [isLoading, setIsLoading] = useState(false);
-  const [isChecking, setIsChecking] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPinning, setIsPinning] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -37,27 +36,8 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
     ? post.content 
     : post.content.substring(0, contentThreshold) + "...";
 
-  // Check if user has already liked this post
-  useEffect(() => {
-    async function checkLike() {
-      try {
-        const res = await fetch(`/api/reactions?postId=${post._id}`);
-        if (res.ok) {
-          const data = await res.json();
-          setLiked(data.liked || false);
-        }
-      } catch (error) {
-        console.error("Error checking like status:", error);
-      } finally {
-        setIsChecking(false);
-      }
-    }
-
-    checkLike();
-  }, [post._id]);
-
   async function toggleHeart() {
-    if (isLoading || isChecking) return;
+    if (isLoading) return;
 
     setIsLoading(true);
     try {
@@ -271,7 +251,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
       <div className="flex items-center justify-between pt-4 border-t border-slate-50">
         <button
           onClick={toggleHeart}
-          disabled={isLoading || isChecking}
+          disabled={isLoading}
           className={`group flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
             liked
               ? "bg-red-50 text-red-600"

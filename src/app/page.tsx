@@ -1,20 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import PostCard from "@/components/feed/PostCard";
 import { RefreshCw, Grid, Clock } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
-export default function FeedPage() {
+function FeedContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Derived state from URL
+  const page = Number(searchParams.get("page")) || 1;
+  const section = searchParams.get("section") || "ALL";
+  const time = searchParams.get("time") || "ALL";
+
   const [posts, setPosts] = useState<any[]>([]);
-  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [section, setSection] = useState("ALL");
-  const [time, setTime] = useState("ALL");
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Helper to update URL
+  const updateFilters = (newParams: Partial<{ page: number; section: string; time: string }>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (newParams.page) params.set("page", String(newParams.page));
+      if (newParams.section) params.set("section", newParams.section);
+      if (newParams.time) params.set("time", newParams.time);
+      
+      // Reset page to 1 if filters change (section or time), unless page is explicitly set
+      if ((newParams.section || newParams.time) && !newParams.page) {
+          params.set("page", "1");
+      }
+
+      router.push(`/?${params.toString()}`);
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -100,10 +121,7 @@ export default function FeedPage() {
                 {sections.map((s) => (
                   <button
                     key={s}
-                    onClick={() => {
-                      setPage(1);
-                      setSection(s);
-                    }}
+                    onClick={() => updateFilters({ section: s, page: 1 })}
                     className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
                       section === s
                         ? "bg-slate-900 text-white shadow-md shadow-slate-200"
@@ -126,10 +144,7 @@ export default function FeedPage() {
                 {times.map((t) => (
                   <button
                     key={t}
-                    onClick={() => {
-                      setPage(1);
-                      setTime(t);
-                    }}
+                    onClick={() => updateFilters({ time: t, page: 1 })}
                     className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 border cursor-pointer ${
                       time === t
                         ? "bg-slate-900 text-white border-slate-900"
@@ -183,7 +198,7 @@ export default function FeedPage() {
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-4 mt-12 mb-8">
               <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => updateFilters({ page: Math.max(1, page - 1) })}
                 disabled={page === 1}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
@@ -195,7 +210,7 @@ export default function FeedPage() {
               </div>
 
               <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => updateFilters({ page: Math.min(totalPages, page + 1) })}
                 disabled={page === totalPages}
                 className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
@@ -216,4 +231,16 @@ function formatLabel(val: string | undefined) {
   if (val === "LOST_FOUND") return "LOST & FOUND";
   if (val === "ANNOUNCEMENT") return "ANNOUNCEMENTS";
   return val.replace(/_/g, " ");
+}
+
+export default function FeedPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+      </div>
+    }>
+      <FeedContent />
+    </Suspense>
+  );
 }

@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
+import Reaction from "@/models/Reaction";
+import { getAuthSession } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
   try {
     await connectDB();
+    const session = await getAuthSession();
 
     const { searchParams } = new URL(req.url);
 
@@ -65,13 +68,35 @@ export async function GET(req: NextRequest) {
       .populate("author", "name email role")
       .lean();
 
+    // Check likes for current user
+    let postsWithLikes = posts;
+    if (session?.user?.id) {
+      const postIds = posts.map((p) => p._id);
+      const userReactions = await Reaction.find({
+        user: session.user.id,
+        post: { $in: postIds },
+      }).select("post");
+
+      const likedPostIds = new Set(userReactions.map((r) => r.post.toString()));
+
+      postsWithLikes = posts.map((post) => ({
+        ...post,
+        isLiked: likedPostIds.has(post._id.toString()),
+      }));
+    } else {
+      postsWithLikes = posts.map((post) => ({
+        ...post,
+        isLiked: false,
+      }));
+    }
+
     const totalPosts = await Post.countDocuments(filter);
 
     console.log(`[Feed API] Fetched ${posts.length} posts (${totalPosts} total matching filter), totalPages=${Math.ceil(totalPosts / limit)}`);
     console.log(`[Feed API] Posts sections: ${posts.map(p => p.section).join(", ")}`);
 
     return NextResponse.json({
-      posts,
+      posts: postsWithLikes,
       currentPage: page,
       totalPages: Math.ceil(totalPosts / limit),
     });

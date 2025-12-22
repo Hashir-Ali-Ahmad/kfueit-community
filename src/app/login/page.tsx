@@ -1,7 +1,7 @@
 'use client'
 import { signIn, useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect } from 'react'
+import React, { useEffect, Suspense } from 'react'
 import { toast } from "sonner";
 import { 
   ShieldCheck, 
@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 
-const Login = () => {
+const LoginForm = () => {
   const { data: session, status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -156,6 +156,19 @@ const Login = () => {
         </div>
       </div>
     </div>
+  )
+}
+
+const Login = () => {
+  return (
+    <Suspense fallback={
+      <div className='min-h-screen flex flex-col items-center justify-center bg-slate-50 gap-4'>
+        <div className="w-12 h-12 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+        <div className="text-slate-500 font-medium animate-pulse">Loading...</div>
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   )
 }
 
