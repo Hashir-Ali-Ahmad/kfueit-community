@@ -24,10 +24,18 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [isPinning, setIsPinning] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN";
   const isAdmin = session?.user?.role === "ADMIN";
   const canPin = (isSuperAdmin || isAdmin) && post.status === "APPROVED";
+
+  const displayName = post.author?.name ? post.author.name.split(" ")[0] : "Anonymous";
+  const contentThreshold = 250;
+  const isLongContent = post.content?.length > contentThreshold;
+  const displayContent = isExpanded || !isLongContent 
+    ? post.content 
+    : post.content.substring(0, contentThreshold) + "...";
 
   // Check if user has already liked this post
   useEffect(() => {
@@ -170,7 +178,14 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   }
 
   return (
-    <div className="rounded-xl border bg-white p-4 shadow-sm space-y-3 relative">
+    <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative overflow-hidden">
+      {post.isPinned && (
+        <div className="absolute top-0 right-0 bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
+          <Pin size={12} fill="currentColor" />
+          Pinned
+        </div>
+      )}
+
       {/* Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteModal}
@@ -188,74 +203,94 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         onCancel={cancelDelete}
       />
 
-      {/* Compact action buttons - top-right */}
-      <div className="absolute top-4 right-4 flex items-center gap-2">
-        {isSuperAdmin && (
+      {/* Header */}
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex flex-col">
+          <h3 className="font-bold text-slate-900 leading-tight flex items-center gap-2">
+            {displayName}
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase border ${
+              post.section === "ANNOUNCEMENT" ? "bg-purple-50 text-purple-700 border-purple-100" :
+              post.section === "LOST_FOUND" ? "bg-orange-50 text-orange-700 border-orange-100" :
+              post.section === "HELP_AND_SUPPORT" ? "bg-green-50 text-green-700 border-green-100" :
+              "bg-slate-50 text-slate-600 border-slate-100"
+            }`}>
+              {formatLabel(post.section)}
+            </span>
+          </h3>
+          <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+            <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
+          </div>
+        </div>
+
+        {/* Action Menu (Top Right) */}
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          {(canPin || (isSuperAdmin && post.isPinned)) && (
+             <button
+              onClick={canPin ? handlePin : undefined}
+              disabled={!canPin || isPinning}
+              className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                post.isPinned
+                  ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
+                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+              }`}
+              title={post.isPinned ? "Unpin Post" : "Pin Post"}
+            >
+              <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
+            </button>
+          )}
+          
+          {isSuperAdmin && (
+            <button
+              onClick={handleDeleteClick}
+              disabled={isDeleting}
+              className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+              title="Delete Post"
+            >
+              <Trash2 size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="mb-5">
+        <p className="text-slate-700 text-base leading-relaxed whitespace-pre-wrap">
+          {displayContent}
+        </p>
+        {isLongContent && (
           <button
-            onClick={handleDeleteClick}
-            disabled={isDeleting}
-            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Delete post"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-blue-600 text-sm font-bold mt-2 hover:text-blue-700 transition-colors cursor-pointer"
           >
-            <Trash2 size={18} />
+            {isExpanded ? "Show Less" : "Read More"}
           </button>
         )}
-
-        {(canPin || post.isPinned) && (
-          <button
-            onClick={canPin ? handlePin : undefined}
-            disabled={!canPin || isPinning}
-            className={`p-2 rounded-lg transition ${
-              canPin
-                ? post.isPinned
-                  ? "text-blue-600 bg-blue-50 hover:bg-blue-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  : "text-purple-600 hover:bg-purple-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                : "text-gray-400 cursor-not-allowed"
-            }`}
-            title={canPin ? (post.isPinned ? "Unpin post" : "Pin post") : "Post is pinned"}
-          >
-            <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
-          </button>
-        )}
       </div>
 
-      {/* Author info */}
-      <div className="text-xs text-gray-500">
-        {post.author?.name || "Anonymous"} •{" "}
-        {post.createdAt
-          ? new Date(post.createdAt).toLocaleDateString()
-          : "Unknown date"}
-      </div>
-
-      {/* Post content */}
-      <p className="text-sm text-gray-700">{post.content}</p>
-
-      {/* Section badge */}
-      <div className="text-xs inline-block px-2 py-1 bg-blue-100 text-blue-700 rounded">
-        {formatLabel(post.section)}
-      </div>
-
-      {/* Heart button and contact */}
-      <div className="flex items-center gap-2 pt-2">
+      {/* Footer / Actions */}
+      <div className="flex items-center justify-between pt-4 border-t border-slate-50">
         <button
           onClick={toggleHeart}
           disabled={isLoading || isChecking}
-          className={`flex items-center gap-1 text-sm px-3 py-1 rounded-full transition cursor-pointer ${
+          className={`group flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
             liked
-              ? "bg-red-100 text-red-600"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-          } disabled:opacity-50 disabled:cursor-not-allowed`}
-          title={isChecking ? "Loading..." : ""}
+              ? "bg-red-50 text-red-600"
+              : "text-slate-500 hover:bg-slate-50 hover:text-red-500"
+          }`}
         >
-          <Heart size={16} fill={liked ? "currentColor" : "none"} />
-          {count}
+          <Heart 
+            size={18} 
+            className={`transition-transform duration-300 ${liked ? "scale-110 fill-current" : "group-hover:scale-110"}`} 
+            fill={liked ? "currentColor" : "none"} 
+          />
+          <span className="font-semibold text-sm">{count}</span>
         </button>
 
-        {/* Author email mailto (hide for announcements) */}
-        {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && (
+         {/* Author email mailto (hide for announcements) */}
+         {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && (
           <a
             href={`mailto:${post.author.email}`}
-            className="text-xs text-blue-600 hover:underline ml-auto"
+            className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
           >
             Contact Author
           </a>
