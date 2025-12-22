@@ -15,6 +15,14 @@ export default function SessionValidator() {
       return;
     }
 
+    // Show welcome toast if just logged in
+    if (status === "authenticated" && sessionStorage.getItem('justLoggedIn')) {
+      toast.success("Welcome back!", {
+        description: `Logged in as ${session?.user?.name}`,
+      });
+      sessionStorage.removeItem('justLoggedIn');
+    }
+
     // If session is invalid (missing id), logout the user
     if (status === "authenticated" && !session?.user?.id) {
       toast.error("Your account is no longer active. You have been logged out.");

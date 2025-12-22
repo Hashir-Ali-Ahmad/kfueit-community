@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Grid, Clock } from "lucide-react";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
@@ -69,16 +69,17 @@ export default function FeedPage() {
   
 
   return (
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 mt-16 min-h-screen bg-slate-50">
+    <div className="bg-slate-50">
+    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 pt-24 min-h-screen">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">Community Feed</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight">Community Feed</h1>
           <p className="text-slate-500 mt-2 text-lg">Stay updated with the latest news and discussions.</p>
         </div>
         <button
           onClick={() => setRefreshKey((prev) => prev + 1)}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-wait"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:text-gray-900 transition-all shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-wait"
         >
           <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
           {loading ? "Refreshing..." : "Refresh Feed"}
@@ -92,7 +93,7 @@ export default function FeedPage() {
             {/* CATEGORY FILTER */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <span className="w-1 h-4 bg-blue-600 rounded-full"></span>
+                <Grid className="w-4 h-4 text-slate-400" />
                 Categories
               </h3>
               <div className="flex flex-col gap-2">
@@ -105,7 +106,7 @@ export default function FeedPage() {
                     }}
                     className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
                       section === s
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-200"
+                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }`}
                   >
@@ -118,7 +119,7 @@ export default function FeedPage() {
             {/* TIME FILTER */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                 <span className="w-1 h-4 bg-blue-600 rounded-full"></span>
+                 <Clock className="w-4 h-4 text-slate-400" />
                 Time Period
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -147,10 +148,10 @@ export default function FeedPage() {
         <div className="lg:col-span-3">
           {/* LOADING STATE */}
           {loading && (
-            <div className="flex flex-col items-center justify-center py-20 space-y-4">
-              <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
-              <p className="text-slate-500 font-medium">Loading community posts...</p>
-            </div>
+          <div className="flex flex-col items-center justify-center py-20 gap-4">
+            <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+            <p className="text-slate-500 font-medium animate-pulse">Loading Feed...</p>
+          </div>
           )}
 
           {/* EMPTY STATE */}
@@ -184,7 +185,7 @@ export default function FeedPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 &lt;
               </button>
@@ -196,7 +197,7 @@ export default function FeedPage() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 &gt;
               </button>
@@ -204,6 +205,7 @@ export default function FeedPage() {
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 }

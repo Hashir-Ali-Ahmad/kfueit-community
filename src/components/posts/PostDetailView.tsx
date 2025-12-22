@@ -5,6 +5,17 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { useSession } from "next-auth/react";
+import { 
+  User, 
+  Clock, 
+  Mail, 
+  Tag, 
+  ArrowLeft, 
+  CheckCircle, 
+  XCircle, 
+  Trash2, 
+  AlertTriangle 
+} from "lucide-react";
 
 interface Post {
   _id: string;
@@ -125,20 +136,10 @@ export default function PostDetailView({ postId }: { postId: string }) {
         toast.success("Post rejected");
       } else if (pendingAction === "DELETE") {
         toast.success("Post deleted successfully");
-        setTimeout(() => router.push("/admin"), 1000);
-        return;
       }
 
-      // Refresh post data
-      const fetchRes = await fetch(`/api/posts/${post._id}`);
-      const fetchData = await fetchRes.json();
-      if (fetchData.data) {
-        setPost(fetchData.data);
-      }
-
-      setActionLoading(false);
-      setActionModal(false);
-      setPendingAction(null);
+      router.push("/admin")
+      
     } catch (error) {
       console.error("Action error:", error);
       toast.error("An error occurred");
@@ -160,38 +161,48 @@ export default function PostDetailView({ postId }: { postId: string }) {
   const formatLabel = (val: string) => {
     if (val === "HELP_AND_SUPPORT") return "Help & Support";
     if (val === "LOST_FOUND") return "Lost & Found";
-    return val.replace(/_/g, " ");
+    if (val === "ANNOUNCEMENT") return "Announcement";
+    if (val === "HARASSMENT") return "Harassment";
+    return val;
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case "PENDING":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-yellow-50 text-yellow-700 border-yellow-200";
       case "APPROVED":
-        return "bg-green-100 text-green-800";
+        return "bg-green-50 text-green-700 border-green-200";
       case "REJECTED":
-        return "bg-red-100 text-red-800";
+        return "bg-red-50 text-red-700 border-red-200";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-slate-100 text-slate-700 border-slate-200";
     }
   };
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="text-gray-500">Loading post details...</div>
+      <div className="max-w-4xl mx-auto px-4 pt-24 pb-12">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-12 flex flex-col items-center justify-center gap-4">
+          <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+          <p className="text-slate-500 font-medium">Loading post details...</p>
+        </div>
       </div>
     );
   }
 
   if (!post) {
     return (
-      <div className="text-center text-gray-500">
-        <p>Post not found</p>
+      <div className="flex flex-col items-center justify-center py-20">
+        <div className="p-4 bg-slate-100 rounded-full mb-4">
+          <AlertTriangle className="w-8 h-8 text-slate-400" />
+        </div>
+        <h3 className="text-lg font-bold text-slate-900 mb-2">Post Not Found</h3>
+        <p className="text-slate-500 mb-6">The post you are looking for does not exist or has been removed.</p>
         <button
           onClick={() => router.push("/admin")}
-          className="mt-4 px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+          className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 cursor-pointer text-white rounded-xl hover:bg-slate-800 transition-colors font-medium"
         >
+          <ArrowLeft className="w-4 h-4" />
           Back to Moderation
         </button>
       </div>
@@ -200,12 +211,17 @@ export default function PostDetailView({ postId }: { postId: string }) {
 
   if (!canAccess()) {
     return (
-      <div className="text-center text-red-600">
-        <p>You don&rsquo;t have permission to view this post</p>
+      <div className="flex flex-col items-center justify-center py-20">
+        <div className="p-4 bg-red-50 rounded-full mb-4">
+          <AlertTriangle className="w-8 h-8 text-red-500" />
+        </div>
+        <h3 className="text-lg font-bold text-slate-900 mb-2">Access Denied</h3>
+        <p className="text-slate-500 mb-6">You don&rsquo;t have permission to view this post.</p>
         <button
           onClick={() => router.push("/admin")}
-          className="mt-4 px-4 py-2 bg-black text-white rounded hover:bg-gray-800"
+          className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-colors font-medium"
         >
+          <ArrowLeft className="w-4 h-4" />
           Back to Moderation
         </button>
       </div>
@@ -213,138 +229,175 @@ export default function PostDetailView({ postId }: { postId: string }) {
   }
 
   return (
-    <>
-      <div className="bg-white border rounded-lg shadow-sm overflow-hidden">
+    <div className="space-y-6">
+      {/* Back Button */}
+      <div>
+        <button
+          onClick={() => router.push("/admin")}
+          className="flex items-center gap-2 text-slate-500 hover:text-slate-900 cursor-pointer transition-colors font-medium group"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          Back to Moderation
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         {/* Header */}
-        <div className="border-b p-6 bg-gray-50">
-          <div className="flex items-start justify-between gap-4">
+        <div className="border-b border-slate-100 p-6 sm:p-8 bg-slate-50/50">
+          <div className="flex flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-gray-800 mb-2">Post Details</h1>
-              <p className="text-gray-600 text-sm">
-                {post.isAnonymous ? "Anonymous Post" : `By ${post.authorName}`}
-              </p>
+              <div className="flex items-center gap-3 mb-2">
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Post Details</h1>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(post.status)}`}>
+                  {post.status.charAt(0) + post.status.slice(1).toLowerCase()}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-slate-500 text-sm">
+                <span className="font-mono text-xs bg-slate-200 px-1.5 py-0.5 rounded">ID: {post._id.slice(-6)}</span>
+              </div>
             </div>
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(post.status)}`}>
-              {post.status}
-            </span>
+            
+            {(canApprove() || canDelete()) && (
+              <div className="flex gap-2">
+                {canDelete() && (
+                  <button
+                    onClick={() => {
+                      setPendingAction("DELETE");
+                      setActionModal(true);
+                    }}
+                    disabled={actionLoading}
+                    className="p-2.5 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-xl transition-colors"
+                    title="Delete Post"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* Post Info */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase">Category</p>
-              <p className="text-sm font-medium text-gray-800 mt-1">{formatLabel(post.section)}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase">Posted</p>
-              <p className="text-sm font-medium text-gray-800 mt-1">{formatDate(post.createdAt)}</p>
-            </div>
-            {!post.isAnonymous && (
+        <div className="p-6 sm:p-8 space-y-8">
+          {/* Metadata Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-blue-50 rounded-lg text-blue-600 shrink-0">
+                <Tag className="w-5 h-5" />
+              </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase">Email</p>
-                <p className="text-sm font-medium text-gray-800 mt-1">{post.authorEmail}</p>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Category</p>
+                <p className="text-sm font-semibold text-slate-900">{formatLabel(post.section)}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-purple-50 rounded-lg text-purple-600 shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Posted On</p>
+                <p className="text-sm font-semibold text-slate-900">{formatDate(post.createdAt)}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-orange-50 rounded-lg text-orange-600 shrink-0">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Author</p>
+                <p className="text-sm font-semibold text-slate-900">
+                  {post.isAnonymous ? "Anonymous User" : post.authorName}
+                </p>
+              </div>
+            </div>
+
+            {!post.isAnonymous && (
+              <div className="flex items-start gap-3 sm:col-span-2 lg:col-span-1">
+                <div className="p-2 bg-slate-100 rounded-lg text-slate-600 shrink-0">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div className="overflow-hidden">
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Email</p>
+                  <p className="text-sm font-semibold text-slate-900 truncate" title={post.authorEmail}>{post.authorEmail}</p>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Divider */}
-          <div className="border-t" />
+          <div className="h-px bg-slate-100" />
 
           {/* Post Content */}
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Content</p>
-            <div className="bg-gray-50 border rounded p-4">
-              <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">{post.content}</p>
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Post Content</h3>
+            <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
+              <p className="text-slate-700 whitespace-pre-wrap leading-7 text-base">
+                {post.content}
+              </p>
             </div>
           </div>
 
-          {/* Actions */}
+          {/* Action Bar */}
           {(canApprove() || canDelete()) && (
-            <>
-              <div className="border-t pt-6">
-                <p className="text-xs font-semibold text-gray-500 uppercase mb-3">Actions</p>
-                <div className="flex gap-3 flex-wrap">
-                  {post.status === "PENDING" && canApprove() && (
-                    <>
-                      <button
-                        onClick={() => {
-                          setPendingAction("APPROVE");
-                          setActionModal(true);
-                        }}
-                        disabled={actionLoading}
-                        className="px-4 py-2 cursor-pointer bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 text-sm font-medium"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => {
-                          setPendingAction("REJECT");
-                          setActionModal(true);
-                        }}
-                        disabled={actionLoading}
-                        className="px-4 py-2 cursor-pointer bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 text-sm font-medium"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
+            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+              {post.status === "PENDING" && canApprove() && (
+                <>
+                  <button
+                    onClick={() => {
+                      setPendingAction("APPROVE");
+                      setActionModal(true);
+                    }}
+                    disabled={actionLoading}
+                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-green-200 cursor-pointer disabled:opacity-50 hover:-translate-y-0.5"
+                  >
+                    <CheckCircle className="w-5 h-5" />
+                    Approve Post
+                  </button>
+                  <button
+                    onClick={() => {
+                      setPendingAction("REJECT");
+                      setActionModal(true);
+                    }}
+                    disabled={actionLoading}
+                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 hover:border-red-200 rounded-xl font-bold transition-all cursor-pointer disabled:opacity-50 hover:-translate-y-0.5"
+                  >
+                    <XCircle className="w-5 h-5" />
+                    Reject Post
+                  </button>
+                </>
+              )}
 
-                  {post.status === "APPROVED" && canApprove() && (
-                    <button
-                      onClick={() => {
-                        setPendingAction("REJECT");
-                        setActionModal(true);
-                      }}
-                      disabled={actionLoading}
-                      className="px-4 py-2 cursor-pointer bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 text-sm font-medium"
-                    >
-                      Reject
-                    </button>
-                  )}
+              {post.status === "APPROVED" && canApprove() && (
+                <button
+                  onClick={() => {
+                    setPendingAction("REJECT");
+                    setActionModal(true);
+                  }}
+                  disabled={actionLoading}
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 hover:border-red-200 rounded-xl font-bold transition-all cursor-pointer disabled:opacity-50 hover:-translate-y-0.5"
+                >
+                  <XCircle className="w-5 h-5" />
+                  Reject Post
+                </button>
+              )}
 
-                  {post.status === "REJECTED" && canApprove() && (
-                    <button
-                      onClick={() => {
-                        setPendingAction("APPROVE");
-                        setActionModal(true);
-                      }}
-                      disabled={actionLoading}
-                      className="px-4 py-2 cursor-pointer bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 text-sm font-medium"
-                    >
-                      Approve
-                    </button>
-                  )}
-
-                  {canDelete() && (
-                    <button
-                      onClick={() => {
-                        setPendingAction("DELETE");
-                        setActionModal(true);
-                      }}
-                      disabled={actionLoading}
-                      className="px-4 py-2 cursor-pointer bg-gray-600 text-white rounded hover:bg-gray-700 disabled:opacity-50 text-sm font-medium"
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </div>
-            </>
+              {post.status === "REJECTED" && canApprove() && (
+                <button
+                  onClick={() => {
+                    setPendingAction("APPROVE");
+                    setActionModal(true);
+                  }}
+                  disabled={actionLoading}
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-green-200 cursor-pointer disabled:opacity-50 hover:-translate-y-0.5"
+                >
+                  <CheckCircle className="w-5 h-5" />
+                  Re-Approve Post
+                </button>
+              )}
+            </div>
           )}
         </div>
-      </div>
-
-      {/* Back Button */}
-      <div className="mt-6">
-        <button
-          onClick={() => router.push("/admin")}
-          className="px-4 py-2 border rounded text-gray-700 hover:bg-gray-50 text-sm font-medium"
-        >
-          ← Back to Moderation
-        </button>
       </div>
 
       {/* Confirmation Modal */}
@@ -376,6 +429,6 @@ export default function PostDetailView({ postId }: { postId: string }) {
           isLoading={actionLoading}
         />
       )}
-    </>
+    </div>
   );
 }

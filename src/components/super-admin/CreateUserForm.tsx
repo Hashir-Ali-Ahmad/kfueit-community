@@ -3,6 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { 
+  User, 
+  Mail, 
+  Shield, 
+  Loader2, 
+  UserPlus,
+  CheckCircle2
+} from "lucide-react";
+
+const ROLES = [
+  { id: "USER", label: "Regular User", description: "Standard community access", icon: User },
+  { id: "ADMIN", label: "Admin", description: "Moderate posts & content", icon: Shield },
+  { id: "SUPER_ADMIN", label: "Super Admin", description: "Full system control", icon: Shield },
+];
 
 export default function CreateUserForm() {
   const [form, setForm] = useState({
@@ -13,8 +27,13 @@ export default function CreateUserForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  async function handleSubmit(e: any) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    if (!form.name.trim() || !form.email.trim()) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -35,14 +54,9 @@ export default function CreateUserForm() {
         return;
       }
 
-      // Reset form
       const userName = form.name;
-      setForm({ name: "", email: "", role: "USER" });
-      setLoading(false);
-      
       toast.success(`User ${userName} created successfully!`);
       
-      // Redirect to super-admin page
       setTimeout(() => {
         router.push("/super-admin");
       }, 500);
@@ -54,55 +68,114 @@ export default function CreateUserForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-lg border p-4 md:p-6 bg-white shadow-sm space-y-4 "
-    >
-      <h2 className="text-lg md:text-xl font-semibold">Create New User</h2>
+    <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+      <form onSubmit={handleSubmit}>
+        {/* User Info Section */}
+        <div className="p-6 sm:p-8 border-b border-slate-50 space-y-6">
+          <label className="block text-sm font-bold text-slate-900 tracking-tight uppercase">
+            User Details
+          </label>
+          
+          <div className="grid gap-6">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-500 ml-1">Full Name</label>
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="e.g. John Doe"
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  required
+                />
+                <User className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+              </div>
+            </div>
 
-      <input
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2"
-        placeholder="Full Name"
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-        required
-      />
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-500 ml-1">University Email</label>
+              <div className="relative">
+                <input
+                  type="email"
+                  placeholder="e.g. user@kfueit.edu.pk"
+                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  required
+                />
+                <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <input
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2"
-        type="email"
-        placeholder="Email"
-        value={form.email}
-        onChange={(e) => setForm({ ...form, email: e.target.value })}
-        required
-      />
+        {/* Role Selection Section */}
+        <div className="p-6 sm:p-8 border-b border-slate-50">
+          <label className="block text-sm font-bold text-slate-900 mb-4 tracking-tight uppercase">
+            Assign Role
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {ROLES.map((role) => {
+              const Icon = role.icon;
+              const isSelected = form.role === role.id;
+              return (
+                <button
+                  type="button"
+                  key={role.id}
+                  onClick={() => setForm({ ...form, role: role.id })}
+                  className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group cursor-pointer ${
+                    isSelected
+                      ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100"
+                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`}>
+                    <Icon size={20} />
+                  </div>
+                  <div>
+                    <span className={`font-bold block text-sm ${isSelected ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"}`}>
+                      {role.label}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-medium">{role.description}</span>
+                  </div>
+                  {isSelected && (
+                    <CheckCircle2 className="w-4 h-4 text-slate-900 absolute top-4 right-4" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      <select
-        className="w-full border p-2 md:p-3 rounded text-sm md:text-base focus:outline-none focus:ring-2 "
-        value={form.role}
-        onChange={(e) => setForm({ ...form, role: e.target.value })}
-      >
-        <option value="USER">User</option>
-        <option value="ADMIN">Admin</option>
-        <option value="SUPER_ADMIN">Super Admin</option>
-      </select>
-
-      <div className="flex gap-3 pt-2">
-        <button 
-          type="submit" 
-          disabled={loading}
-          className="bg-black text-white px-4 md:px-6 cursor-pointer py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {loading ? "Creating..." : "Create User"}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-4 md:px-6 py-2 md:py-2.5 rounded cursor-pointer font-medium border border-gray-300 text-gray-700 hover:bg-gray-50 transition text-sm md:text-base"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+        {/* Footer Actions */}
+        <div className="p-6 sm:p-8 flex items-center justify-end gap-4 bg-slate-50/50">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            disabled={loading}
+            className="px-6 py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading || !form.name.trim() || !form.email.trim()}
+            className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                <span>Creating...</span>
+              </>
+            ) : (
+              <>
+                <span>Create User</span>
+                <UserPlus size={18} />
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

@@ -2,6 +2,7 @@
 import RoleGuard from "@/components/RoleGuard";
 import { useEffect, useState } from "react";
 import PostCard from "@/components/feed/PostCard";
+import { AlertTriangle, Clock, RefreshCw } from "lucide-react";
 
 export default function HarassmentPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -9,6 +10,7 @@ export default function HarassmentPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [time, setTime] = useState("ALL");
   const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
@@ -35,68 +37,121 @@ export default function HarassmentPage() {
     }
 
     fetchHarassment();
-  }, [page, time]);
+  }, [page, time, refreshKey]);
 
   return (
     <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
-      <div className="p-8 pt-20">
-        <h1 className="text-2xl font-semibold text-gray-800">Harassment Complaints</h1>
+      <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header Section */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2.5 bg-red-100 text-red-600 rounded-xl">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-bold sm:font-extrabold text-slate-900 tracking-tight">
+                  Harassment Complaints
+                </h1>
+              </div>
+              <p className="text-slate-500 text-lg max-w-2xl leading-relaxed">
+                Review and manage anonymous harassment reports submitted by students. <br /> 
+                Strict confidentiality is required.
+              </p>
+            </div>
 
-        <p className="mt-2 text-gray-600 max-w-2xl">
-          Review anonymous harassment complaints submitted by students.
-        </p>
+            <button
+              onClick={() => setRefreshKey(prev => prev + 1)}
+              disabled={loading}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm cursor-pointer disabled:opacity-70"
+            >
+              <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+              {loading ? "Refreshing..." : "Refresh List"}
+            </button>
+          </div>
 
-        {/* Filters */}
-        <div className="mt-6 flex items-center gap-4">
-          <div>
-            <p className="text-sm font-semibold text-gray-700 mb-2">Time</p>
-            <div className="flex gap-2">
-              {times.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => { setPage(1); setTime(t); }}
-                  className={`px-3 py-1 rounded-full cursor-pointer text-sm font-medium ${
-                    time === t ? "bg-gray-700 text-white" : "bg-gray-200 text-gray-800"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            {/* Filters Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 sticky top-24">
+                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-slate-400" />
+                  Time Period
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {times.map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => { setPage(1); setTime(t); }}
+                      className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 border cursor-pointer ${
+                        time === t
+                          ? "bg-slate-900 text-white border-slate-900 shadow-md shadow-slate-900/20"
+                          : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Complaints List */}
+            <div className="lg:col-span-3">
+              {loading && (
+                <div className="flex flex-col items-center justify-center py-20 space-y-4">
+                  <div className="w-10 h-10 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
+                  <p className="text-slate-500 font-medium">Loading complaints...</p>
+                </div>
+              )}
+
+              {!loading && posts.length === 0 && (
+                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
+                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <AlertTriangle className="w-8 h-8 text-slate-300" />
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">No complaints found</h3>
+                  <p className="text-slate-500 mt-1">
+                    There are no harassment reports for this time period.
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-6">
+                {posts.map((p) => (
+                  <PostCard 
+                    key={p._id} 
+                    post={p}
+                    onDelete={(postId) => setPosts(posts.filter(x => x._id !== postId))}
+                  />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-12">
+                  <button 
+                    onClick={() => setPage((c) => Math.max(1, c - 1))} 
+                    disabled={page === 1} 
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  >
+                    &lt;
+                  </button>
+                  <div className="px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-sm text-sm">
+                    Page {page} of {totalPages}
+                  </div>
+                  <button 
+                    onClick={() => setPage((c) => Math.min(totalPages, c + 1))} 
+                    disabled={page === totalPages} 
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  >
+                    &gt;
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
-
-        {/* Loading */}
-        {loading && (
-          <div className="text-center py-12"><p className="text-gray-500">Loading...</p></div>
-        )}
-
-         {!loading && posts.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-lg">No posts yet</p>
-        </div>
-        )}
-
-        <div className="space-y-4 mt-6">
-          {posts.map((p) => (
-            <PostCard 
-              key={p._id} 
-              post={p}
-              onDelete={(postId) => setPosts(posts.filter(x => x._id !== postId))}
-            />
-          ))}
-        </div>
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-4 mt-10">
-            <button onClick={() => setPage((c) => Math.max(1, c - 1))} disabled={page === 1} className="px-3 py-1 rounded border">
-              &lt;
-            </button>
-            <div className="px-4 py-2 rounded border">{page} / {totalPages}</div>
-            <button onClick={() => setPage((c) => Math.min(totalPages, c + 1))} disabled={page === totalPages} className="px-3 py-1 rounded border">&gt;</button>
-          </div>
-        )}
       </div>
     </RoleGuard>
   );

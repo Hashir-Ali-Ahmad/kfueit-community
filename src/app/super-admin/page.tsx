@@ -1,31 +1,33 @@
 import RoleGuard from "@/components/RoleGuard";
 import UserTable from "@/components/super-admin/UserTable";
 import Link from "next/link";
+import { UserPlus } from "lucide-react";
 
 export default function SuperAdminPage() {
   return (
     <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
-      <div className="p-4 md:p-8 space-y-6 md:space-y-8 mt-16">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
+            <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900">
               Super Admin Dashboard
             </h1>
-            <p className="text-gray-600 text-sm md:text-base mt-1">
+            <p className="text-slate-500 text-sm sm:text-lg mt-1">
               Manage users, assign roles, and control permissions
             </p>
           </div>
-          <div className="flex gap-3">
-            <Link
-              href="/super-admin/create"
-              className="inline-flex items-center cursor-pointer justify-center bg-black text-white px-4 md:px-6 py-2 md:py-2.5 rounded font-medium hover:bg-gray-800 transition text-sm md:text-base"
-            >
-              + Create New User
-            </Link>
-          </div>
+          <Link
+            href="/super-admin/create"
+            className="inline-flex items-center gap-2 justify-center bg-slate-900 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-slate-800 transition-all shadow-sm hover:shadow-md text-sm"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>Create New User</span>
+          </Link>
         </div>
 
-        <UserTable />
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <UserTable />
+        </div>
       </div>
     </RoleGuard>
   );

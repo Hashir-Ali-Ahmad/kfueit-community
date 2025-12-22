@@ -30,6 +30,11 @@ export const authOptions: NextAuthOptions = {
 
       // 🔹 If user already exists
       if (existingUser) {
+        // 🔹 Check if user is blocked
+        if (existingUser.status === "BLOCKED") {
+          throw new Error("Your account is blocked kindly contact Admin");
+        }
+        
         // Domain check for non-super-admins
         // if (
         //   existingUser.role !== "SUPER_ADMIN" &&

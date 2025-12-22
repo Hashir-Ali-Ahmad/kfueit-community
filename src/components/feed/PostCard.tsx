@@ -180,7 +180,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   return (
     <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative overflow-hidden">
       {post.isPinned && (
-        <div className="absolute top-0 right-0 bg-blue-50 text-blue-600 text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
+        <div className="absolute top-0 right-0 bg-blue-50 text-black text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
           <Pin size={12} fill="currentColor" />
           Pinned
         </div>
@@ -230,7 +230,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
               disabled={!canPin || isPinning}
               className={`p-2 rounded-lg transition-colors cursor-pointer ${
                 post.isPinned
-                  ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
+                  ? "text-gray-800 bg-gray-50 hover:bg-gray-100"
                   : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
               }`}
               title={post.isPinned ? "Unpin Post" : "Pin Post"}
@@ -260,7 +260,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         {isLongContent && (
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-blue-600 text-sm font-bold mt-2 hover:text-blue-700 transition-colors cursor-pointer"
+            className="text-gray-850 text-sm font-bold mt-2 hover:text-gray-950 transition-colors cursor-pointer"
           >
             {isExpanded ? "Show Less" : "Read More"}
           </button>
@@ -290,7 +290,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
          {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && (
           <a
             href={`mailto:${post.author.email}`}
-            className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
+            className="text-xs font-medium text-gray-700 hover:text-gray-800 hover:underline flex items-center gap-1"
           >
             Contact Author
           </a>

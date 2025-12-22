@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TrashIcon } from "@heroicons/react/24/outline";
+import { Trash2, Ban, CheckCircle } from "lucide-react";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { toast } from "sonner";
 
@@ -84,20 +84,22 @@ export default function UserRow({
     }
   }
 
+  function formatRole(role: string) {
+    return role.replace("_", " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+  }
+
   return (
     <>
-      <tr className="border-t hover:bg-gray-50 text-xs md:text-sm">
-        <td className="px-2 md:px-4 py-3 font-medium text-gray-800">
-          {user.name}
+      <tr className="hover:bg-slate-50/50 transition-colors duration-150">
+        <td className="px-6 py-4 whitespace-nowrap">
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold text-slate-900">{user.name}</span>
+            <span className="text-xs text-slate-500">{user.email}</span>
+          </div>
         </td>
 
-        <td className="px-2 md:px-4 py-3 text-gray-600 hidden sm:table-cell">
-          {user.email}
-        </td>
-
-        {/* ROLE BUTTONS */}
-        <td className="px-2 md:px-4 py-3">
-          <div className="flex gap-1 md:gap-2 flex-wrap">
+        <td className="px-6 py-4 whitespace-nowrap">
+          <div className="flex gap-1.5 flex-wrap">
             {ROLES.map((role) => (
               <button
                 key={role}
@@ -106,49 +108,63 @@ export default function UserRow({
                   setRoleToSet(role);
                   setRoleModal(true);
                 }}
-                className={`px-2 md:px-3 py-1 cursor-pointer rounded-full text-xs font-semibold transition
-                  ${
-                    user.role === role
-                      ? "bg-green-600 text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                  }
-                `}
+                disabled={user.role === role}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
+                  user.role === role
+                    ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
+                    : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
+                }`}
               >
-                {role.replace("_", " ")}
+                {formatRole(role)}
               </button>
             ))}
           </div>
         </td>
 
-        {/* STATUS */}
-        <td className="px-2 md:px-4 py-3 hidden md:table-cell">
-          <button
-            onClick={() =>
-              updateUser({
-                status: user.status === "ACTIVE" ? "BLOCKED" : "ACTIVE",
-              })
-            }
-            className={`font-semibold text-sm ${
-              user.status === "ACTIVE" ? "text-green-600" : "text-red-600"
-            }`}
-          >
-            {user.status}
-          </button>
+        <td className="px-6 py-4 whitespace-nowrap">
+           <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                user.status === "ACTIVE"
+                  ? "bg-green-50 text-green-700 border-green-200"
+                  : "bg-red-50 text-red-700 border-red-200"
+              }`}
+            >
+              {user.status}
+            </span>
         </td>
 
-        <td className="px-2 md:px-4 py-3 text-gray-600 hidden lg:table-cell">
-          {user.createdBy?.name || "-"}
+        <td className="px-6 py-4 whitespace-nowrap hidden lg:table-cell">
+           <span className="text-sm text-slate-600">
+             {user.createdBy?.name || "-"}
+           </span>
         </td>
 
-        {/* DELETE BUTTON */}
-        <td className="px-2 md:px-4 py-3 text-center">
-          <button
-            onClick={() => setDeleteModal(true)}
-            className="inline-flex items-center cursor-pointer justify-center p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
-            title="Delete user"
-          >
-            <TrashIcon className="w-4 h-4 md:w-5 md:h-5" />
-          </button>
+        <td className="px-6 py-4 whitespace-nowrap text-right">
+          <div className="flex justify-start items-center gap-2">
+            <button
+              onClick={() =>
+                updateUser({
+                  status: user.status === "ACTIVE" ? "BLOCKED" : "ACTIVE",
+                })
+              }
+              className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                  user.status === "ACTIVE" 
+                  ? "text-slate-400 hover:text-red-600 hover:bg-red-50" 
+                  : "text-slate-400 hover:text-green-600 hover:bg-green-50"
+              }`}
+              title={user.status === "ACTIVE" ? "Block User" : "Activate User"}
+            >
+              {user.status === "ACTIVE" ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+            </button>
+            
+            <button
+              onClick={() => setDeleteModal(true)}
+              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              title="Delete User"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
         </td>
       </tr>
 
@@ -157,7 +173,7 @@ export default function UserRow({
         isOpen={deleteModal}
         title="Delete User"
         message={`Are you sure you want to delete ${user.name}? This will remove the user account and all their associated data (posts, reactions, etc.). This action cannot be undone.`}
-        confirmText="Delete"
+        confirmText="Delete User"
         cancelText="Cancel"
         isDangerous={true}
         isLoading={deleting}
@@ -169,8 +185,8 @@ export default function UserRow({
       <ConfirmationModal
         isOpen={roleModal}
         title="Change User Role"
-        message={`Change role of ${user.name} to ${roleToSet}?`}
-        confirmText="Change Role"
+        message={`Are you sure you want to change ${user.name}'s role to ${formatRole(roleToSet || "")}?`}
+        confirmText="Update Role"
         cancelText="Cancel"
         isDangerous={false}
         isLoading={updatingRole}
@@ -179,7 +195,7 @@ export default function UserRow({
           setUpdatingRole(true);
           const ok = await updateUser({ role: roleToSet });
           if (ok) {
-            toast.success(`Role changed to ${roleToSet}`);
+            toast.success(`Role updated successfully`);
           }
           setUpdatingRole(false);
           setRoleModal(false);

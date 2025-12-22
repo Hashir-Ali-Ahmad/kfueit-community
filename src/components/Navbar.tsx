@@ -15,7 +15,6 @@ import {
   Menu,
   X,
   User,
-  GraduationCap,
   LogIn
 } from "lucide-react";
 
@@ -63,14 +62,16 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-full">
           {/* LOGO */}
           <Link href="/" className="flex items-center gap-2 group relative z-50">
-            <div className="p-1.5 bg-blue-600 rounded-lg text-white group-hover:bg-blue-700 transition-colors shadow-sm">
-              <GraduationCap className="w-5 h-5" />
+            <div className="p-1.5 bg-slate-900 rounded-lg text-white group-hover:bg-black transition-colors shadow-sm">
+              <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
+                <path d="M10 8V24M10 16L22 8M10 16L22 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-lg text-slate-800 leading-tight group-hover:text-blue-700 transition-colors">
+              <span className="font-bold text-lg text-slate-800 leading-tight group-hover:text-black transition-colors">
                 KFUEIT
               </span>
-              <span className="text-[10px] font-medium text-slate-500 tracking-wider uppercase group-hover:text-blue-600 transition-colors">
+              <span className="text-[10px] font-medium text-slate-500 tracking-wider uppercase group-hover:text-black transition-colors">
                 Community
               </span>
             </div>
@@ -89,12 +90,12 @@ export default function Navbar() {
                     px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-2 border
                     ${
                       active
-                        ? "bg-blue-50 text-blue-700 border-blue-200 shadow-sm"
+                        ? "bg-slate-100 text-slate-900 border-slate-200 shadow-sm"
                         : "text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900"
                     }
                   `}
                 >
-                  <Icon className={`w-4 h-4 ${active ? "text-blue-600" : "text-slate-500"}`} />
+                  <Icon className={`w-4 h-4 ${active ? "text-slate-900" : "text-slate-500"}`} />
                   {item.label}
                 </Link>
               );
@@ -106,7 +107,7 @@ export default function Navbar() {
             {session ? (
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 border border-blue-200">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200">
                     <User className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col items-start text-sm">
@@ -129,7 +130,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-2 px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-medium transition-all shadow-md shadow-blue-200 hover:shadow-blue-300"
+                className="flex items-center gap-2 px-5 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-medium transition-all shadow-md shadow-slate-200 hover:shadow-slate-300"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Login</span>
@@ -163,12 +164,12 @@ export default function Navbar() {
           {session && (
             <div className="mb-8 p-4 bg-slate-50 rounded-2xl border border-slate-100">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 border border-blue-200 text-xl font-bold">
+                <div className="w-12 h-12 rounded-full bg-black/15 flex items-center justify-center text-black-600 border border-black-200 text-xl font-bold">
                   {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 text-lg">{session.user?.name || "User"}</p>
-                  <p className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-1">
+                  <p className="text-xs font-semibold text-black bg-blackpx-2 py-0.5 rounded-full inline-block mt-1">
                     {userRole}
                   </p>
                 </div>
@@ -190,7 +191,7 @@ export default function Navbar() {
                     flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-200
                     ${
                       active
-                        ? "bg-blue-600 text-white shadow-lg shadow-blue-100"
+                        ? "bg-black text-white shadow-lg shadow-black"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                     }
                   `}
@@ -216,7 +217,7 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={handleNavClick}
-                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-700 transition-colors shadow-xl shadow-blue-200"
+                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-black text-white font-bold hover:bg-black transition-colors shadow-xl shadow-black"
               >
                 <LogIn className="w-6 h-6" />
                 Login to Community

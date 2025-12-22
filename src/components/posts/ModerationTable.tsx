@@ -1,10 +1,20 @@
-"use client";
+'use client'
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import { 
+  Check, 
+  X, 
+  Trash2, 
+  Eye, 
+  Filter, 
+  Clock, 
+  Tag, 
+  MoreHorizontal 
+} from "lucide-react";
 
 interface Post {
   _id: string;
@@ -148,161 +158,198 @@ export default function ModerationTable() {
 
   function formatLabel(val: string | undefined) {
     if (!val) return "";
-    if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
-    if (val === "LOST_FOUND") return "LOST & FOUND";
-    return val.replace(/_/g, " ");
+    if (val === "HELP_AND_SUPPORT") return "Help & Support";
+    if (val === "LOST_FOUND") return "Lost & Found";
+    if (val === "ANNOUNCEMENT") return "Announcement";
+    if (val === "HARASSMENT") return "Harassment";
+    return val;
   }
 
   return (
     <>
-      <div className="bg-white border rounded-xl overflow-hidden">
-      {/* Status and Category Filter Buttons */}
-      <div className="p-4 border-b sm:flex sm:gap-4">
-        <div className="mb-4">
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">Status</h3>
-          <div className="flex gap-2 flex-wrap">
-            {statuses.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                className={`px-4 py-2 rounded-full font-medium text-sm transition cursor-pointer ${
-                  statusFilter === s
-                    ? "bg-gray-900 text-white shadow-lg"
-                    : "bg-gray-200 text-gray-800 hover:bg-gray-300"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      {/* Filter Header */}
+      <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
+        <div className="grid md:grid-cols-2 ">
+          <div>
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <Filter className="w-3 h-3" /> Filter by Status
+            </h3>
+            <div className="flex gap-2 flex-wrap">
+              {statuses.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setStatusFilter(s)}
+                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                    statusFilter === s
+                      ? "bg-slate-900 text-white shadow-md shadow-slate-200"
+                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  {s.charAt(0) + s.slice(1).toLowerCase()}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">Category</h3>
-          <div className="flex gap-2 flex-wrap">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategoryFilter(c)}
-                className={`px-4 py-2 rounded-full font-medium transition cursor-pointer text-sm ${
-                  categoryFilter === c
-                    ? "bg-gray-900 text-white shadow-lg"
-                    : "bg-gray-200 text-gray-800 hover:bg-gray-300"
-                }`}
-              >
-                {formatLabel(c)}
-              </button>
-            ))}
+          <div>
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <Tag className="w-3 h-3" /> Filter by Category
+            </h3>
+            <div className="flex gap-2 flex-wrap">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCategoryFilter(c)}
+                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                    categoryFilter === c
+                      ? "bg-slate-900 text-white shadow-md shadow-slate-200"
+                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                  }`}
+                >
+                  {formatLabel(c)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-100 border-b">
+          <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Name</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Email</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Category</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Content</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Date</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
-              <th className="px-4 py-3 text-left text-sm font-semibold">Actions</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Author</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Category</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-1/3">Content</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody>
-            {posts.length === 0 ? (
+          <tbody className="divide-y divide-slate-100">
+            {loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  No {statusFilter !== "ALL" ? statusFilter.toLowerCase() : ""} posts
+                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                  <div className="flex justify-center items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+                    Loading posts...
+                  </div>
+                </td>
+              </tr>
+            ) : posts.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="p-3 bg-slate-50 rounded-full">
+                      <Filter className="w-6 h-6 text-slate-300" />
+                    </div>
+                    <p>No posts found matching current filters</p>
+                  </div>
                 </td>
               </tr>
             ) : (
               posts.map((post) => (
-                <tr key={post._id} className="border-b hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm">{post.authorName || "Anonymous"}</td>
-                  <td className="px-4 py-3 text-sm">{post.authorEmail || "N/A"}</td>
-                  <td className="px-4 py-3 text-sm font-medium">{formatLabel(post.section)}</td>
-                  <td className="px-4 py-3 text-sm">
-                    <p className="max-w-xs truncate text-gray-600">{post.content}</p>
+                <tr key={post._id} className="hover:bg-slate-50/50 transition-colors duration-150">
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-semibold text-slate-900">{post.authorName || "Anonymous"}</span>
+                      <span className="text-xs text-slate-500">{post.authorEmail || "No email"}</span>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {formatDate(post.createdAt)}
-                  </td>
-                  <td className="px-4 py-3 text-sm">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                        post.status === "PENDING"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : post.status === "APPROVED"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {post.status}
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      {formatLabel(post.section)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-sm">
-                    <div className="flex gap-2 flex-wrap">
+                  <td className="px-6 py-4">
+                    <p className="text-sm text-slate-600 line-clamp-2 max-w-md">{post.content}</p>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <Clock className="w-3 h-3" />
+                      {formatDate(post.createdAt)}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                        post.status === "PENDING"
+                          ? "bg-yellow-50 text-yellow-700 border-yellow-200"
+                          : post.status === "APPROVED"
+                          ? "bg-green-50 text-green-700 border-green-200"
+                          : "bg-red-50 text-red-700 border-red-200"
+                      }`}
+                    >
+                      {post.status.charAt(0) + post.status.slice(1).toLowerCase()}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right">
+                    <div className="flex justify-end items-center gap-2">
                       <button
                         onClick={() => router.push(`/admin/${post._id}`)}
-                        className="px-3 py-1 cursor-pointer bg-gray-700 text-white rounded text-xs hover:bg-gray-800"
+                        className="p-2 text-slate-400 hover:text-blue-600 cursor-pointer hover:bg-blue-50 rounded-lg transition-colors"
+                        title="View Details"
                       >
-                        View
+                        <Eye className="w-4 h-4" />
                       </button>
 
-                      {post.status === "PENDING" ? (
+                      {post.status === "PENDING" && (
                         <>
                           <button
                             onClick={() => openActionModal(post._id, "APPROVE", post)}
-                            disabled={loading}
-                            className="px-3 py-1 cursor-pointer bg-green-600 text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                            title="Approve"
                           >
-                            Approve
+                            <Check className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openActionModal(post._id, "REJECT", post)}
-                            disabled={loading}
-                            className="px-3 py-1 cursor-pointer bg-red-600 text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                            title="Reject"
                           >
-                            Reject
+                            <X className="w-4 h-4" />
                           </button>
                         </>
-                      ) : post.status === "APPROVED" ? (
+                      )}
+
+                      {post.status === "APPROVED" && (
                         <>
-                          <button
+                           <button
                             onClick={() => openActionModal(post._id, "REJECT", post)}
-                            disabled={loading}
-                            className="px-3 py-1 bg-red-600 cursor-pointer text-white rounded text-xs hover:bg-red-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                            title="Reject"
                           >
-                            Reject
+                            <X className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openActionModal(post._id, "DELETE", post)}
-                            disabled={loading}
-                            className="px-3 py-1 cursor-pointer bg-gray-600 text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
+                            title="Delete"
                           >
-                            Delete
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </>
-                      ) : post.status === "REJECTED" ? (
+                      )}
+
+                      {post.status === "REJECTED" && (
                         <>
                           <button
                             onClick={() => openActionModal(post._id, "APPROVE", post)}
-                            disabled={loading}
-                            className="px-3 py-1 bg-green-600 cursor-pointer text-white rounded text-xs hover:bg-green-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                            title="Re-Approve"
                           >
-                            Approve
+                            <Check className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => openActionModal(post._id, "DELETE", post)}
-                            disabled={loading}
-                            className="px-3 py-1 bg-gray-600 cursor-pointer text-white rounded text-xs hover:bg-gray-700 disabled:opacity-50"
+                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                            title="Delete"
                           >
-                            Delete
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </>
-                      ) : null}
+                      )}
                     </div>
                   </td>
                 </tr>

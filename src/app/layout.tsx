@@ -4,8 +4,8 @@ import ClientProvider from "./components/ClientProvider";
 import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "KFUEIT Community",
-  description: "Community platform for KFUEIT students",
+  title: "KFUEIT Community | Connect & Share",
+  description: "The official community platform for KFUEIT students and faculty.",
 };
 
 export default function RootLayout({
