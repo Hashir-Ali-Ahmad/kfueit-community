@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IPost extends Document {
-  section: "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT";
+  section: "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT" | "POLL";
   content: string;
   author?: mongoose.Types.ObjectId | null;
   isAnonymous: boolean;
@@ -10,6 +10,8 @@ export interface IPost extends Document {
   approvedAt?: Date | null;
   heartCount: number;
   isPinned: boolean;
+  type: "TEXT" | "POLL";
+  pollOptions: { text: string; voteCount: number }[];
   // hearts: number;
   // heartedBy: mongoose.Types.ObjectId[];
   createdAt: Date;
@@ -19,7 +21,7 @@ const PostSchema = new Schema<IPost>(
   {
     section: {
       type: String,
-      enum: ["ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"],
+      enum: ["ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT", "POLL"],
       required: true,
     },
 
@@ -67,17 +69,18 @@ const PostSchema = new Schema<IPost>(
       default: false,
     },
 
-    // hearts: {
-    //   type: Number,
-    //   default: 0,
-    // },
+    type: {
+      type: String,
+      enum: ["TEXT", "POLL"],
+      default: "TEXT",
+    },
 
-    // heartedBy: [
-    //   {
-    //     type: Schema.Types.ObjectId,
-    //     ref: "User",
-    //   },
-    // ],
+    pollOptions: [
+      {
+        text: { type: String, required: true },
+        voteCount: { type: Number, default: 0 },
+      },
+    ],
   },
   { timestamps: true }
 );
@@ -97,6 +100,11 @@ const PostSchema = new Schema<IPost>(
 //   }
 //   next();
 // });
+
+// Force model rebuild in development to pick up schema changes
+if (process.env.NODE_ENV !== "production") {
+  delete mongoose.models.Post;
+}
 
 export default mongoose.models.Post ||
   mongoose.model<IPost>("Post", PostSchema);

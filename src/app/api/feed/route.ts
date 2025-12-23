@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
 import Reaction from "@/models/Reaction";
+import PollVote from "@/models/PollVote";
 import { getAuthSession } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
@@ -75,25 +76,31 @@ export async function GET(req: NextRequest) {
       .populate("author", "name email role")
       .lean();
 
-    // Check likes for current user
-    let postsWithLikes = posts;
+    // Check likes & poll votes for current user
+    let postsWithUserData = posts;
     if (session?.user?.id) {
       const postIds = posts.map((p) => p._id);
-      const userReactions = await Reaction.find({
-        user: session.user.id,
-        post: { $in: postIds },
-      }).select("post");
+      
+      const [userReactions, userPollVotes] = await Promise.all([
+        Reaction.find({ user: session.user.id, post: { $in: postIds } }).select("post"),
+        PollVote.find({ user: session.user.id, post: { $in: postIds } }).select("post optionIndex")
+      ]);
 
       const likedPostIds = new Set(userReactions.map((r) => r.post.toString()));
+      const pollVoteMap = new Map(userPollVotes.map((v) => [v.post.toString(), v.optionIndex]));
 
-      postsWithLikes = posts.map((post) => ({
+      postsWithUserData = posts.map((post) => ({
         ...post,
         isLiked: likedPostIds.has(post._id.toString()),
+        hasVoted: pollVoteMap.has(post._id.toString()),
+        votedOption: pollVoteMap.get(post._id.toString()),
       }));
     } else {
-      postsWithLikes = posts.map((post) => ({
+      postsWithUserData = posts.map((post) => ({
         ...post,
         isLiked: false,
+        hasVoted: false,
+        votedOption: null,
       }));
     }
 
@@ -103,7 +110,7 @@ export async function GET(req: NextRequest) {
     console.log(`[Feed API] Posts sections: ${posts.map(p => p.section).join(", ")}`);
 
     return NextResponse.json({
-      posts: postsWithLikes,
+      posts: postsWithUserData,
       currentPage: page,
       totalPages: Math.ceil(totalPosts / limit),
     });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Trash2, Pin } from "lucide-react";
+import { Heart, Trash2, Pin, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -24,6 +24,12 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
+
+  // Poll State
+  const [hasVoted, setHasVoted] = useState(!!post.hasVoted);
+  const [votedOption, setVotedOption] = useState<number | null>(post.votedOption ?? null);
+  const [pollOptions, setPollOptions] = useState(post.pollOptions || []);
+  const [isVoting, setIsVoting] = useState(false);
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN";
   const isAdmin = session?.user?.role === "ADMIN";
@@ -67,6 +73,45 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
       console.error("Error toggling heart:", error);
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function handleVote(index: number) {
+    if (isVoting || hasVoted) return;
+
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+
+    setIsVoting(true);
+    try {
+      const res = await fetch(`/api/posts/${post._id}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ optionIndex: index }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        toast.error(data.error || "Failed to vote");
+        setIsVoting(false);
+        return;
+      }
+
+      const data = await res.json();
+      setHasVoted(true);
+      setVotedOption(index);
+      // Update poll options count locally
+      const newOptions = [...pollOptions];
+      newOptions[index].voteCount += 1;
+      setPollOptions(newOptions);
+      toast.success("Vote recorded!");
+    } catch (error) {
+      console.error("Vote error:", error);
+      toast.error("An error occurred");
+    } finally {
+      setIsVoting(false);
     }
   }
 
@@ -156,6 +201,8 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
     if (val === "LOST_FOUND") return "LOST & FOUND";
     return val.replace(/_/g, " ");
   }
+
+  const totalVotes = pollOptions.reduce((acc: number, curr: any) => acc + (curr.voteCount || 0), 0);
 
   return (
     <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative overflow-hidden">
@@ -247,6 +294,51 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         )}
       </div>
 
+      {/* Poll Section */}
+      {post.type === "POLL" && (
+        <div className="mb-5 space-y-2">
+          {pollOptions.map((option: any, index: number) => {
+            const percentage = totalVotes > 0 ? Math.round((option.voteCount / totalVotes) * 100) : 0;
+            const isSelected = votedOption === index;
+
+            return (
+              <div key={index} className="relative group">
+                {hasVoted ? (
+                  // Result View
+                  <div className={`relative h-10 w-full rounded-xl overflow-hidden bg-slate-100 border ${isSelected ? "border-slate-300" : "border-transparent"}`}>
+                    <div 
+                      className={`absolute top-0 left-0 h-full transition-all duration-500 ease-out ${
+                        isSelected ? "bg-slate-200" : "bg-slate-200/50"
+                      }`}
+                      style={{ width: `${percentage}%` }}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-between px-4">
+                      <span className={`text-sm font-medium z-10 flex items-center gap-2 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>
+                        {option.text}
+                        {isSelected && <CheckCircle2 size={14} className="text-slate-600" />}
+                      </span>
+                      <span className="text-sm font-bold text-slate-900 z-10">{percentage}%</span>
+                    </div>
+                  </div>
+                ) : (
+                  // Voting View
+                  <button
+                    onClick={() => handleVote(index)}
+                    disabled={isVoting}
+                    className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-slate-700 text-sm font-medium cursor-pointer"
+                  >
+                    {option.text}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          <div className="text-xs text-slate-400 font-medium px-1 mt-1">
+            {totalVotes} {totalVotes === 1 ? "vote" : "votes"}
+          </div>
+        </div>
+      )}
+
       {/* Footer / Actions */}
       <div className="flex items-center justify-between pt-4 border-t border-slate-50">
         <button
@@ -267,7 +359,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         </button>
 
          {/* Author email mailto (hide for announcements) */}
-         {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && (
+         {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
           <a
             href={`mailto:${post.author.email}`}
             className="text-xs font-medium text-gray-700 hover:text-gray-800 hover:underline flex items-center gap-1"

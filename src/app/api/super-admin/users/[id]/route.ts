@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Post from "@/models/Post";
 import Reaction from "@/models/Reaction";
+import PollVote from "@/models/PollVote";
 import { requireSuperAdmin } from "@/lib/requireSuperAdmin";
 import { success, error } from "@/lib/apiResponse";
 
@@ -62,13 +63,41 @@ export async function DELETE(
       return error("User not found", 404);
     }
 
-    // Delete all posts by this user
+    // 1. Cleanup Likes (Reactions)
+    // Find all posts liked by this user
+    const userReactions = await Reaction.find({ user: id });
+    const likedPostIds = userReactions.map((r) => r.post);
+
+    if (likedPostIds.length > 0) {
+      // Decrement heartCount on these posts
+      await Post.updateMany(
+        { _id: { $in: likedPostIds } },
+        { $inc: { heartCount: -1 } }
+      );
+      // Delete the reactions
+      await Reaction.deleteMany({ user: id });
+    }
+
+    // 2. Cleanup Poll Votes
+    // Find all votes by this user
+    const userVotes = await PollVote.find({ user: id });
+    
+    // We must update each post individually because the optionIndex varies
+    for (const vote of userVotes) {
+      await Post.updateOne(
+        { _id: vote.post },
+        { $inc: { [`pollOptions.${vote.optionIndex}.voteCount`]: -1 } }
+      );
+    }
+    // Delete the votes
+    await PollVote.deleteMany({ user: id });
+
+    // 3. Delete all posts by this user
+    // Note: Ideally, we should also delete likes/votes ON these posts from other users
+    // to avoid orphaned data, but focusing on user's outgoing actions first.
     await Post.deleteMany({ author: id });
 
-    // Delete all reactions by this user
-    await Reaction.deleteMany({ userId: id });
-
-    // Delete the user
+    // 4. Delete the user
     await User.findByIdAndDelete(id);
 
     return success({ message: "User and all associated data deleted successfully" });

@@ -5,7 +5,7 @@ import PostCard from "@/components/feed/PostCard";
 import { RefreshCw, Grid, Clock, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"];
+const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 
 function FeedContent() {
@@ -127,7 +127,7 @@ function FeedContent() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* SIDEBAR FILTERS - Sticky on Desktop */}
         <div className="lg:col-span-1 space-y-8">
-          <div className="sticky top-24 space-y-8">
+          <div className="sticky top-24 space-y-4">
             {/* SEARCH */}
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -288,6 +288,7 @@ function formatLabel(val: string | undefined) {
   if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
   if (val === "LOST_FOUND") return "LOST & FOUND";
   if (val === "ANNOUNCEMENT") return "ANNOUNCEMENTS";
+  if (val === "POLL") return "POLLS";
   return val.replace(/_/g, " ");
 }
 

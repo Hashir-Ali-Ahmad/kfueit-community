@@ -11,8 +11,10 @@ export async function GET(req: Request) {
     const pending = searchParams.get("pending");
     const status = searchParams.get("status");
     const section = searchParams.get("section");
+    const excludeSection = searchParams.get("excludeSection");
 
-    const query: Record<string, string> = {};
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const query: any = {};
     
     // Support both legacy 'pending' param and new 'status' param
     if (pending === "true") {
@@ -24,6 +26,9 @@ export async function GET(req: Request) {
     // Add section filter for category
     if (section && section !== "ALL") {
       query.section = section;
+    } else if (excludeSection) {
+      const exclusions = excludeSection.split(",");
+      query.section = { $nin: exclusions };
     }
 
     const posts = await Post.find(query)
@@ -51,7 +56,7 @@ export async function POST(req: Request) {
     const session = await requireAuth();
     await connectDB();
 
-    const { content, category } = await req.json();
+    const { content, category, type, pollOptions } = await req.json();
 
     if (!content || content.length > 1500) {
       return NextResponse.json({ message: "Max Length 1500 Characters" }, { status: 400 });
@@ -67,30 +72,36 @@ export async function POST(req: Request) {
       );
     }
 
-    // 🚨 HARASSMENT RULE
-    // if (category === "HARASSMENT") {
-    //   if (user.gender !== "FEMALE") {
-    //     return NextResponse.json(
-    //       { message: "Only female users allowed" },
-    //       { status: 403 }
-    //     );
-    //   }
+    // Prepare Poll Options
+    let formattedPollOptions: { text: string; voteCount: number }[] = [];
+    if (type === "POLL") {
+      // 🔒 POLL RESTRICTION: Only SUPER_ADMIN can create polls
+      if (session.user.role !== "SUPER_ADMIN") {
+        return NextResponse.json(
+          { message: "Only Super Admins can create polls" },
+          { status: 403 }
+        );
+      }
 
-    //   const post = await Post.create({
-    //     content,
-    //     section: category,
-    //     isAnonymous: true,
-    //   });
+      if (!pollOptions || !Array.isArray(pollOptions) || pollOptions.length < 2) {
+        return NextResponse.json({ message: "Poll must have at least 2 options" }, { status: 400 });
+      }
+      formattedPollOptions = pollOptions.map((text: string) => ({ text, voteCount: 0 }));
+    }
 
-    //   return NextResponse.json({ success: true, data: post });
-    // }
+    const now = new Date();
 
     // NORMAL POSTS
     const post = await Post.create({
       content,
-      section: category,
+      section: type === "POLL" ? "POLL" : category, // Force "POLL" section for polls
       author: user._id,
       isAnonymous: false,
+      type: type || "TEXT",
+      status: type === "POLL" ? "APPROVED" : "PENDING", // Auto-approve polls
+      approvedAt: type === "POLL" ? now : null, // Auto-timestamp polls
+      createdAt: now,
+      pollOptions: formattedPollOptions,
     });
 
     return NextResponse.json({ success: true, data: post });

@@ -28,7 +28,7 @@ interface Post {
 }
 
 type StatusFilter = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
-type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT";
+type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT" | "HARASSMENT" | "POLL";
 
 export default function ModerationTable() {
   const router = useRouter();
@@ -43,11 +43,11 @@ export default function ModerationTable() {
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
   
-  // For admins, exclude HARASSMENT from available categories but include ANNOUNCEMENT
+  // For admins, exclude HARASSMENT and POLL from available categories
   const categories: Array<CategoryFilter> = 
     session?.user.role === "ADMIN"
       ? ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"]
-      : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT"];
+      : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT", "POLL"];
 
   const isAdmin = session?.user.role === "ADMIN";
 
@@ -61,15 +61,17 @@ export default function ModerationTable() {
       if (categoryFilter !== "ALL") {
         params.set("section", categoryFilter);
       }
-      // For admins, exclude harassment posts entirely
+      // For admins, exclude harassment and poll posts entirely
       if (isAdmin && !params.has("section")) {
-        params.set("excludeSection", "HARASSMENT");
+        params.set("excludeSection", "HARASSMENT,POLL");
       }
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
       if (data.data) {
-        // Additional safety filter for admins to ensure no harassment posts slip through
-        const filtered = isAdmin ? data.data.filter((p: Post) => p.section !== "HARASSMENT") : data.data;
+        // Additional safety filter for admins to ensure no harassment or poll posts slip through
+        const filtered = isAdmin 
+          ? data.data.filter((p: Post) => p.section !== "HARASSMENT" && p.section !== "POLL") 
+          : data.data;
         setPosts(filtered);
       }
     } catch (err) {
@@ -162,6 +164,7 @@ export default function ModerationTable() {
     if (val === "LOST_FOUND") return "Lost & Found";
     if (val === "ANNOUNCEMENT") return "Announcement";
     if (val === "HARASSMENT") return "Harassment";
+    if (val === "POLL") return "Poll";
     return val;
   }
 
