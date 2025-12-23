@@ -10,6 +10,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
+import Link from 'next/link';
 
 const LoginForm = () => {
   const { data: session, status } = useSession();
@@ -149,7 +150,7 @@ const LoginForm = () => {
 
             <div className="mt-8 text-center border-t border-slate-50 pt-6">
               <p className="text-[12px] text-slate-400">
-                By logging in, you agree to our <span className="text-slate-600 font-semibold hover:text-slate-900 hover:underline transition-colors">Terms</span> and <span className="text-slate-600 font-semibold hover:text-slate-900 hover:underline transition-colors">Privacy Policy</span>.
+                By logging in, you agree to our <Link href='/terms' className="text-slate-600 font-semibold hover:text-slate-900 hover:underline cursor-pointer transition-colors">Terms</Link> and <Link href='/terms' className="text-slate-600 font-semibold hover:text-slate-900 hover:underline cursor-pointer transition-colors">Privacy Policy</Link>.
               </p>
             </div>
           </div>
