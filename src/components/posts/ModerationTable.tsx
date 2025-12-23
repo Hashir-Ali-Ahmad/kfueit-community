@@ -173,7 +173,7 @@ export default function ModerationTable() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       {/* Filter Header */}
       <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
-        <div className="grid md:grid-cols-2 ">
+        <div className="grid md:flex md:gap-8 ">
           <div>
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
               <Filter className="w-3 h-3" /> Filter by Status

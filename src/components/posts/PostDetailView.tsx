@@ -78,10 +78,12 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins can access all posts
     if (session.user.role === "SUPER_ADMIN") return true;
 
-    // Admins can only access HELP_AND_SUPPORT and LOST_FOUND
+    // Admins can only access HELP_AND_SUPPORT, LOST_FOUND, and ANNOUNCEMENT
+    // They are restricted from HARASSMENT and POLL
+    const restrictedSections = ["HARASSMENT", "POLL"];
     if (
       session.user.role === "ADMIN" &&
-      (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND")
+      !restrictedSections.includes(post.section)
     ) {
       return true;
     }
@@ -95,10 +97,11 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins can approve all posts
     if (session.user.role === "SUPER_ADMIN") return true;
 
-    // Admins can approve only HELP_AND_SUPPORT and LOST_FOUND
+    // Admins can approve only non-restricted sections
+    const restrictedSections = ["HARASSMENT", "POLL"];
     if (
       session.user.role === "ADMIN" &&
-      (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND")
+      !restrictedSections.includes(post.section)
     ) {
       return true;
     }
@@ -163,6 +166,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
     if (val === "LOST_FOUND") return "Lost & Found";
     if (val === "ANNOUNCEMENT") return "Announcement";
     if (val === "HARASSMENT") return "Harassment";
+    if (val === "POLL") return "Poll";
     return val;
   };
 
