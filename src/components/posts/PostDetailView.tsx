@@ -78,11 +78,11 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins and Owner can access all posts
     if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
 
-    // Admins can only access HELP_AND_SUPPORT, LOST_FOUND, and ANNOUNCEMENT
+    // Admins and Moderators can only access HELP_AND_SUPPORT, LOST_FOUND, and ANNOUNCEMENT
     // They are restricted from HARASSMENT and POLL
     const restrictedSections = ["HARASSMENT", "POLL"];
     if (
-      session.user.role === "ADMIN" &&
+      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
       !restrictedSections.includes(post.section)
     ) {
       return true;
@@ -97,10 +97,10 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins and Owner can approve all posts
     if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
 
-    // Admins can approve only non-restricted sections
+    // Admins and Moderators can approve only non-restricted sections
     const restrictedSections = ["HARASSMENT", "POLL"];
     if (
-      session.user.role === "ADMIN" &&
+      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
       !restrictedSections.includes(post.section)
     ) {
       return true;
@@ -110,8 +110,21 @@ export default function PostDetailView({ postId }: { postId: string }) {
   };
 
   const canDelete = (): boolean => {
-    // Only super admins and Owner can delete
-    return session?.user.role === "SUPER_ADMIN" || session?.user.role === "OWNER";
+    if (!post || !session) return false;
+    
+    // Super admins and Owner can delete anything
+    if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
+    
+    // Admins and Moderators can delete posts in their allowed sections
+    const restrictedSections = ["HARASSMENT", "POLL"];
+    if (
+      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
+      !restrictedSections.includes(post.section)
+    ) {
+      return true;
+    }
+    
+    return false;
   };
 
   async function confirmAction() {

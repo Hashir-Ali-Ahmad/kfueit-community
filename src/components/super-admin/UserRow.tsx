@@ -6,7 +6,7 @@ import ConfirmationModal from "@/components/ConfirmationModal";
 import { toast } from "sonner";
 import { useSession, signOut } from "next-auth/react";
 
-const ROLES = ["USER", "ADMIN", "SUPER_ADMIN"];
+const ROLES = ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"];
 
 export default function UserRow({
   user,
@@ -148,9 +148,15 @@ export default function UserRow({
           <div className="flex gap-1.5 flex-wrap">
             {ROLES.map((role) => {
               const isRoleSuperAdmin = role === "SUPER_ADMIN";
-              // Only Owner can promote to Super Admin
+              const isRoleOwner = role === "OWNER";
+
+              // Only Owner can promote to Super Admin or Owner
               const canPromoteToSuper = isOwner;
-              const isRestrictedPromotion = isRoleSuperAdmin && !canPromoteToSuper;
+              const canPromoteToOwner = isOwner;
+              
+              const isRestrictedPromotion = 
+                (isRoleSuperAdmin && !canPromoteToSuper) || 
+                (isRoleOwner && !canPromoteToOwner);
               
               const isDisabled = 
                 user.role === role || 
@@ -166,7 +172,7 @@ export default function UserRow({
                     if (isDisabled) return;
                     
                     if (isRestrictedPromotion) {
-                      toast.error("Only the Owner can promote users to Super Admin");
+                      toast.error("Only the Owner can promote users to this role");
                       return;
                     }
                     setRoleToSet(role);
@@ -180,7 +186,7 @@ export default function UserRow({
                       ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-60"
                       : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
                   }`}
-                  title={isRestrictedPromotion ? "Only Owner can promote to Super Admin" : ""}
+                  title={isRestrictedPromotion ? "Only Owner can promote to this role" : ""}
                 >
                   {formatRole(role)}
                 </button>

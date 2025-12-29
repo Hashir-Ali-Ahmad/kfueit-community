@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface IUser extends Document {
   name: string;
   email: string;
-  role: "OWNER" | "SUPER_ADMIN" | "ADMIN" | "USER";
+  role: "OWNER" | "SUPER_ADMIN" | "ADMIN" | "MODERATOR" | "USER";
   gender?: "MALE" | "FEMALE";
   status: "ACTIVE" | "BLOCKED";
   createdBy?: mongoose.Types.ObjectId;
@@ -28,7 +28,7 @@ const UserSchema = new Schema<IUser>(
 
     role: {
       type: String,
-      enum: ["OWNER", "SUPER_ADMIN", "ADMIN", "USER"],
+      enum: ["OWNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "USER"],
       default: "USER",
     },
 

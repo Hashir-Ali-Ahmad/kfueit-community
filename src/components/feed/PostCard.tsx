@@ -33,7 +33,8 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
   const isAdmin = session?.user?.role === "ADMIN";
-  const canPin = (isSuperAdmin || isAdmin) && post.status === "APPROVED";
+  const isModerator = session?.user?.role === "MODERATOR";
+  const canPin = (isSuperAdmin || isAdmin || isModerator) && post.status === "APPROVED";
 
   const displayName = post.author?.name ? post.author.name.split(" ")[0] : "Anonymous";
   const contentThreshold = 250;

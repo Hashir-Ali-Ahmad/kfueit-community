@@ -43,13 +43,13 @@ export default function ModerationTable() {
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
   
-  // For admins, exclude HARASSMENT and POLL from available categories
+  // For admins and moderators, exclude HARASSMENT and POLL from available categories
   const categories: Array<CategoryFilter> = 
-    session?.user.role === "ADMIN"
+    (session?.user.role === "ADMIN" || session?.user.role === "MODERATOR")
       ? ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"]
       : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT", "POLL"];
 
-  const isAdmin = session?.user.role === "ADMIN";
+  const isAdminOrMod = session?.user.role === "ADMIN" || session?.user.role === "MODERATOR";
 
   async function fetchPosts() {
     try {
@@ -61,15 +61,15 @@ export default function ModerationTable() {
       if (categoryFilter !== "ALL") {
         params.set("section", categoryFilter);
       }
-      // For admins, exclude harassment and poll posts entirely
-      if (isAdmin && !params.has("section")) {
+      // For admins/mods, exclude harassment and poll posts entirely
+      if (isAdminOrMod && !params.has("section")) {
         params.set("excludeSection", "HARASSMENT,POLL");
       }
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
       if (data.data) {
-        // Additional safety filter for admins to ensure no harassment or poll posts slip through
-        const filtered = isAdmin 
+        // Additional safety filter
+        const filtered = isAdminOrMod 
           ? data.data.filter((p: Post) => p.section !== "HARASSMENT" && p.section !== "POLL") 
           : data.data;
         setPosts(filtered);

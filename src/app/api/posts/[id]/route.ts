@@ -32,9 +32,9 @@ export async function GET(
       return NextResponse.json({ data: mappedPost });
     }
 
-    // Admins can only access HELP_AND_SUPPORT and LOST_FOUND posts
+    // Admins and Moderators can only access HELP_AND_SUPPORT and LOST_FOUND posts
     if (
-      session.user.role === "ADMIN" &&
+      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
       (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND")
     ) {
       const mappedPost = {
@@ -84,19 +84,29 @@ export async function PATCH(
 
     if (
       ["LOST_FOUND", "HELP_AND_SUPPORT"].includes(post.section) &&
-      !["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)
+      !["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     if (action === "DELETE") {
-      // Only SUPER_ADMIN and OWNER can delete posts
-      if (session.user.role !== "SUPER_ADMIN" && session.user.role !== "OWNER") {
-        return NextResponse.json(
-          { error: "Only Super Admin can delete posts" },
-          { status: 403 }
-        );
+      // 🔒 DELETE RULES
+      // Super Admin / Owner can delete anything.
+      // Admin / Moderator can ONLY delete posts in their allowed sections (checked above).
+      
+      // The check above already ensures that if it's ANNOUNCEMENT/HARASSMENT, only SUPER/OWNER are here.
+      // And if it's LOST/HELP, MOD/ADMIN/SUPER/OWNER are here.
+      
+      // So we just need to confirm the user has one of these roles (which they do if they passed the above checks)
+      // But let's be explicit to avoid logic holes.
+      
+      const isPrivileged = session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER";
+      const isStandardMod = session.user.role === "ADMIN" || session.user.role === "MODERATOR";
+      
+      if (!isPrivileged && !isStandardMod) {
+          return NextResponse.json({ error: "Unauthorized to delete" }, { status: 403 });
       }
+
       await Post.findByIdAndDelete(id);
       return NextResponse.json({ success: true, message: "Post deleted" });
     }

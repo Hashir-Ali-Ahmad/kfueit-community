@@ -26,10 +26,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Newspaper },
-  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: PenSquare },
+  { label: "Feed", href: "/", roles: ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Newspaper },
+  { label: "Create Post", href: "/create-post", roles: ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: PenSquare },
   { label: "Harassment Complaints", href: "/harassment", roles: ["SUPER_ADMIN", "OWNER"], icon: AlertTriangle },
-  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN", "OWNER"], icon: Shield },
+  { label: "Moderation", href: "/admin", roles: ["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Shield },
   { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN", "OWNER"], icon: Crown },
 ];
 

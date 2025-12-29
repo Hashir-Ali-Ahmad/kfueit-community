@@ -15,7 +15,8 @@ import {
 
 const ROLES = [
   { id: "USER", label: "Regular User", description: "Standard community access", icon: User },
-  { id: "ADMIN", label: "Admin", description: "Moderate posts & content", icon: Shield },
+  { id: "MODERATOR", label: "Moderator", description: "Filter content & manage reports", icon: Shield },
+  { id: "ADMIN", label: "Admin", description: "Manage users & content", icon: Shield },
   { id: "SUPER_ADMIN", label: "Super Admin", description: "Full system control", icon: Shield },
 ];
 
@@ -118,7 +119,7 @@ export default function CreateUserForm() {
           <label className="block text-sm font-bold text-slate-900 mb-4 tracking-tight uppercase">
             Assign Role
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {ROLES.map((role) => {
               const Icon = role.icon;
               const isSelected = form.role === role.id;

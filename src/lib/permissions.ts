@@ -2,9 +2,10 @@ import { ROLES } from "./roles";
 
 const rolePriority = {
   [ROLES.USER]: 1,
-  [ROLES.ADMIN]: 2,
-  [ROLES.SUPER_ADMIN]: 3,
-  [ROLES.OWNER]: 4,
+  [ROLES.MODERATOR]: 2,
+  [ROLES.ADMIN]: 3,
+  [ROLES.SUPER_ADMIN]: 4,
+  [ROLES.OWNER]: 5,
 };
 
 export function hasRequiredRole(
