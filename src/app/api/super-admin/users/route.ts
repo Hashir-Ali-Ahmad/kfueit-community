@@ -15,11 +15,12 @@ export async function GET(req: Request) {
 
     const query: any = {};
 
-    // Search by name or email
+    // Search by name or email or badge
     if (search) {
       query.$or = [
         { name: { $regex: search, $options: "i" } },
         { email: { $regex: search, $options: "i" } },
+        { badges: { $elemMatch: { $regex: search, $options: "i" } } },
       ];
     }
 

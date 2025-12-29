@@ -95,14 +95,14 @@ export async function GET(req: NextRequest) {
         // Check embedded votes
         const userVote = post.votes?.find((v: any) => v.user.toString() === userId);
         
-        // Clean up response: remove heavy arrays
-        const { reactions, votes, ...cleanPost } = post;
+        // Clean up response: remove heavy arrays and sensitive author object
+        const { reactions, votes, author, ...cleanPost } = post;
         
         return {
           ...cleanPost,
-          authorName: post.author?.name || "Anonymous",
-          authorEmail: post.author?.email || "N/A",
-          authorBadges: post.author?.badges || [],
+          authorName: post.isAnonymous ? "Anonymous" : (post.author?.name || "Anonymous"),
+          authorEmail: post.isAnonymous ? "N/A" : (post.author?.email || "N/A"),
+          authorBadges: post.isAnonymous ? [] : (post.author?.badges || []),
           isLiked: !!isLiked,
           hasVoted: !!userVote,
           votedOption: userVote ? userVote.optionIndex : null,
@@ -110,12 +110,12 @@ export async function GET(req: NextRequest) {
       });
     } else {
       postsWithUserData = posts.map((post: any) => {
-         const { reactions, votes, ...cleanPost } = post;
+         const { reactions, votes, author, ...cleanPost } = post;
          return {
           ...cleanPost,
-          authorName: post.author?.name || "Anonymous",
-          authorEmail: post.author?.email || "N/A",
-          authorBadges: post.author?.badges || [],
+          authorName: post.isAnonymous ? "Anonymous" : (post.author?.name || "Anonymous"),
+          authorEmail: post.isAnonymous ? "N/A" : (post.author?.email || "N/A"),
+          authorBadges: post.isAnonymous ? [] : (post.author?.badges || []),
           isLiked: false,
           hasVoted: false,
           votedOption: null,

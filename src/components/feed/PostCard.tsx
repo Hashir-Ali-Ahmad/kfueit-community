@@ -35,7 +35,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const isModerator = session?.user?.role === "MODERATOR";
   const canPin = (isSuperAdmin || isModerator) && post.status === "APPROVED";
 
-  const displayName = post.author?.name ? post.author.name.split(" ")[0] : "Anonymous";
+  const displayName = post.authorName ? post.authorName.split(" ")[0] : "Anonymous";
   const contentThreshold = 250;
   const isLongContent = post.content?.length > contentThreshold;
   const displayContent = isExpanded || !isLongContent 
@@ -219,7 +219,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const totalVotes = pollOptions.reduce((acc: number, curr: any) => acc + (curr.voteCount || 0), 0);
 
   return (
-    <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative overflow-hidden">
+    <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative">
       {post.isPinned && (
         <div className="absolute top-0 right-0 bg-blue-50 text-black text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
           <Pin size={12} fill="currentColor" />
@@ -249,12 +249,39 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         <div className="flex flex-col">
           <h3 className="font-bold text-slate-900 leading-tight flex flex-wrap items-center gap-2">
             {displayName}
-            {/* Badges */}
-            {post.authorBadges && post.authorBadges.map((badge: string) => (
-              <span key={badge} className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-slate-900 text-white border border-slate-900">
-                {formatBadge(badge)}
-              </span>
-            ))}
+            {/* Badges - Show only 1st and +N for others */}
+            {!post.isAnonymous && post.authorBadges && post.authorBadges.length > 0 && (
+              <div className="flex items-center gap-1.5 select-none">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-sm">
+                  <CheckCircle2 size={10} className="text-indigo-500" />
+                  {formatBadge(post.authorBadges[0])}
+                </span>
+                
+                {post.authorBadges.length > 1 && (
+                  <div className="relative group/tooltip">
+                    <span className="flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full text-[10px] font-bold bg-slate-50 text-slate-400 border border-slate-200 cursor-help hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all duration-200">
+                      +{post.authorBadges.length - 1}
+                    </span>
+                    
+                    {/* Tooltip */}
+                    <div className="absolute bottom-full left-0 mb-2.5 hidden group-hover/tooltip:block w-max bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-1 duration-200">
+                      {/* Arrow */}
+                      <div className="absolute -bottom-1 left-2 w-2.5 h-2.5 bg-slate-900 rotate-45"></div>
+                      
+                      {/* Content */}
+                      <div className="flex flex-col gap-1.5 relative z-10">
+                        {post.authorBadges.slice(1).map((badge: string) => (
+                          <div key={badge} className="flex items-center gap-1.5 whitespace-nowrap px-1">
+                            <CheckCircle2 size={10} className="text-indigo-400" />
+                            <span className="font-medium uppercase tracking-wide">{formatBadge(badge)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </h3>
           <div className="flex flex-col gap-2 text-xs text-slate-500 mt-1">
             <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
@@ -381,9 +408,9 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         </button>
 
          {/* Author email mailto (hide for announcements) */}
-         {post.author?.email && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
+         {post.authorEmail && post.authorEmail !== "N/A" && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
           <a
-            href={`mailto:${post.author.email}`}
+            href={`mailto:${post.authorEmail}`}
             className="text-xs font-medium text-gray-700 hover:text-gray-800 hover:underline flex items-center gap-1"
           >
             Contact Author

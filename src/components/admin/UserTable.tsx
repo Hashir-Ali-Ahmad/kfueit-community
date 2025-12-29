@@ -72,7 +72,7 @@ export default function UserTable() {
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search by name or email..."
+                placeholder="Search by name, email or badges..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all text-sm"
