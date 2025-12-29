@@ -56,6 +56,10 @@ export async function POST(req: Request) {
       return error("User already exists");
     }
 
+    if (role === "SUPER_ADMIN" && session.user.role !== "OWNER") {
+        return error("Only Owner can create Super Admins", 403);
+    }
+
     const user = await User.create({
       name,
       email,

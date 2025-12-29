@@ -13,8 +13,8 @@ export async function PATCH(
 
     console.log("Pin endpoint called, user role:", session.user.role);
 
-    // Only admins and super-admins can pin posts
-    if (!["ADMIN", "SUPER_ADMIN"].includes(session.user.role!)) {
+    // Only admins and super-admins (and Owner) can pin posts
+    if (!["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)) {
       return NextResponse.json(
         { error: "Only admins can pin posts" },
         { status: 403 }

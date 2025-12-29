@@ -99,6 +99,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as
+          | "OWNER"
           | "SUPER_ADMIN"
           | "ADMIN"
           | "USER";

@@ -40,7 +40,7 @@ export default function HarassmentPage() {
   }, [page, time, refreshKey]);
 
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER"]}>
       <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Header Section */}

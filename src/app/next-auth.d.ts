@@ -14,7 +14,7 @@ declare module "next-auth" {
     interface Session {
         user: {
             id?: string;
-            role?: "SUPER_ADMIN" | "ADMIN" | "USER";
+            role?: "OWNER" | "SUPER_ADMIN" | "ADMIN" | "USER";
             email?: string | null;
             name?: string | null;
         };
@@ -24,7 +24,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
     interface JWT {
         id?: string;
-        role?: "SUPER_ADMIN" | "ADMIN" | "USER";
+        role?: "OWNER" | "SUPER_ADMIN" | "ADMIN" | "USER";
     }
 }
 

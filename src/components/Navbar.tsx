@@ -26,11 +26,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: Newspaper },
-  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN"], icon: PenSquare },
-  { label: "Harassment Complaints", href: "/harassment", roles: ["ADMIN", "SUPER_ADMIN"], icon: AlertTriangle },
-  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN"], icon: Shield },
-  { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN"], icon: Crown },
+  { label: "Feed", href: "/", roles: ["USER", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Newspaper },
+  { label: "Create Post", href: "/create-post", roles: ["USER", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: PenSquare },
+  { label: "Harassment Complaints", href: "/harassment", roles: ["SUPER_ADMIN", "OWNER"], icon: AlertTriangle },
+  { label: "Moderation", href: "/admin", roles: ["ADMIN", "SUPER_ADMIN", "OWNER"], icon: Shield },
+  { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN", "OWNER"], icon: Crown },
 ];
 
 export default function Navbar() {

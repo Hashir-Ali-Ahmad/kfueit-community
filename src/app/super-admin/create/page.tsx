@@ -5,7 +5,7 @@ import { UserPlus, ArrowLeft } from "lucide-react";
 
 export default function CreateUserPage() {
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER"]}>
       <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           {/* Back Button */}

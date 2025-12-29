@@ -32,18 +32,18 @@ export async function proxy(req: NextRequest) {
   const role = token.role as string;
 
   // Role-based route protection
-  if (pathname.startsWith("/super-admin") && role !== "SUPER_ADMIN") {
+  if (pathname.startsWith("/super-admin") && role !== "SUPER_ADMIN" && role !== "OWNER") {
     return NextResponse.redirect(new URL("/unauthorized", req.url));
   }
 
   if (
     pathname.startsWith("/admin") &&
-    !["ADMIN", "SUPER_ADMIN"].includes(role)
+    !["ADMIN", "SUPER_ADMIN", "OWNER"].includes(role)
   ) {
     return NextResponse.redirect(new URL("/unauthorized", req.url));
   }
 
-  if (pathname.startsWith("/harassment") && role !== "SUPER_ADMIN") {
+  if (pathname.startsWith("/harassment") && role !== "SUPER_ADMIN" && role !== "OWNER") {
     return NextResponse.redirect(new URL("/unauthorized", req.url));
   }
 

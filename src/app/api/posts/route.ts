@@ -75,8 +75,8 @@ export async function POST(req: Request) {
     // Prepare Poll Options
     let formattedPollOptions: { text: string; voteCount: number }[] = [];
     if (type === "POLL") {
-      // 🔒 POLL RESTRICTION: Only SUPER_ADMIN can create polls
-      if (session.user.role !== "SUPER_ADMIN") {
+      // 🔒 POLL RESTRICTION: Only SUPER_ADMIN and OWNER can create polls
+      if (session.user.role !== "SUPER_ADMIN" && session.user.role !== "OWNER") {
         return NextResponse.json(
           { message: "Only Super Admins can create polls" },
           { status: 403 }

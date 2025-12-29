@@ -38,7 +38,7 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
   const router = useRouter();
   const MAX_LENGTH = 1500;
 
-  const isSuperAdmin = session?.user?.role === "SUPER_ADMIN";
+  const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
 
   function handleOptionChange(index: number, value: string) {
     const newOptions = [...pollOptions];

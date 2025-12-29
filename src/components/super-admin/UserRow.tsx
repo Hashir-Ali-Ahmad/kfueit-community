@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Trash2, Ban, CheckCircle } from "lucide-react";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { toast } from "sonner";
+import { useSession, signOut } from "next-auth/react";
 
 const ROLES = ["USER", "ADMIN", "SUPER_ADMIN"];
 
@@ -16,13 +17,38 @@ export default function UserRow({
   onUpdate: (u: any) => void;
   onDelete: (id: string) => void;
 }) {
+  const { data: session } = useSession();
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [roleModal, setRoleModal] = useState(false);
   const [roleToSet, setRoleToSet] = useState<string | null>(null);
   const [updatingRole, setUpdatingRole] = useState(false);
 
+  const isSelf = session?.user?.id === user._id;
+  const currentUserRole = session?.user?.role;
+  const isOwner = currentUserRole === "OWNER";
+  
+  const isTargetSuperAdmin = user.role === "SUPER_ADMIN";
+  const isTargetOwner = user.role === "OWNER";
+
   async function updateUser(data: any) {
+    if (isSelf && (data.status || data.role)) {
+      toast.error("You cannot modify your own status or role");
+      return false;
+    }
+    
+    // Prevent modifying Owner
+    if (isTargetOwner) {
+       toast.error("You cannot modify the Owner");
+       return false;
+    }
+
+    // Prevent Super Admin from modifying other Super Admins
+    if (isTargetSuperAdmin && !isSelf && !isOwner) {
+       toast.error("You cannot modify another Super Admin");
+       return false;
+    }
+
     try {
       const res = await fetch(`/api/super-admin/users/${user._id}`, {
         method: "PATCH",
@@ -55,6 +81,20 @@ export default function UserRow({
   }
 
   async function deleteUserHandler() {
+    // Prevent deleting Owner
+    if (isTargetOwner) {
+       toast.error("You cannot delete the Owner");
+       setDeleteModal(false);
+       return;
+    }
+
+    // Prevent Super Admin from deleting other Super Admins
+    if (isTargetSuperAdmin && !isSelf && !isOwner) {
+       toast.error("You cannot delete another Super Admin");
+       setDeleteModal(false);
+       return;
+    }
+
     setDeleting(true);
     try {
       const res = await fetch(`/api/super-admin/users/${user._id}`, {
@@ -77,6 +117,10 @@ export default function UserRow({
       onDelete(user._id);
       setDeleting(false);
       toast.success(`User ${user.name} deleted successfully`);
+
+      if (isSelf) {
+        signOut({ callbackUrl: "/login" });
+      }
     } catch (err) {
       console.error("Error deleting user:", err);
       toast.error("Error deleting user");
@@ -93,31 +137,55 @@ export default function UserRow({
       <tr className="hover:bg-slate-50/50 transition-colors duration-150">
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-slate-900">{user.name}</span>
+            <span className="text-sm font-semibold text-slate-900">
+              {user.name} {isSelf && <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full ml-1 uppercase tracking-wider font-bold">You</span>}
+            </span>
             <span className="text-xs text-slate-500">{user.email}</span>
           </div>
         </td>
 
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex gap-1.5 flex-wrap">
-            {ROLES.map((role) => (
-              <button
-                key={role}
-                onClick={() => {
-                  if (user.role === role) return;
-                  setRoleToSet(role);
-                  setRoleModal(true);
-                }}
-                disabled={user.role === role}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
-                  user.role === role
-                    ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
-                    : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
-                }`}
-              >
-                {formatRole(role)}
-              </button>
-            ))}
+            {ROLES.map((role) => {
+              const isRoleSuperAdmin = role === "SUPER_ADMIN";
+              // Only Owner can promote to Super Admin
+              const canPromoteToSuper = isOwner;
+              const isRestrictedPromotion = isRoleSuperAdmin && !canPromoteToSuper;
+              
+              const isDisabled = 
+                user.role === role || 
+                isSelf || 
+                (isTargetSuperAdmin && !isOwner) || 
+                isTargetOwner ||
+                isRestrictedPromotion;
+
+              return (
+                <button
+                  key={role}
+                  onClick={() => {
+                    if (isDisabled) return;
+                    
+                    if (isRestrictedPromotion) {
+                      toast.error("Only the Owner can promote users to Super Admin");
+                      return;
+                    }
+                    setRoleToSet(role);
+                    setRoleModal(true);
+                  }}
+                  disabled={isDisabled}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
+                    user.role === role
+                      ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
+                      : isDisabled
+                      ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-60"
+                      : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  }`}
+                  title={isRestrictedPromotion ? "Only Owner can promote to Super Admin" : ""}
+                >
+                  {formatRole(role)}
+                </button>
+              );
+            })}
           </div>
         </td>
 
@@ -142,25 +210,59 @@ export default function UserRow({
         <td className="px-6 py-4 whitespace-nowrap text-right">
           <div className="flex justify-start items-center gap-2">
             <button
-              onClick={() =>
+              onClick={() => {
+                if (isSelf) {
+                  toast.error("You cannot block your own account");
+                  return;
+                }
+                if (isTargetOwner) {
+                    toast.error("You cannot block the Owner");
+                    return;
+                }
+                if (isTargetSuperAdmin && !isOwner) {
+                   toast.error("You cannot block another Super Admin");
+                   return;
+                }
                 updateUser({
                   status: user.status === "ACTIVE" ? "BLOCKED" : "ACTIVE",
                 })
-              }
-              className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                  user.status === "ACTIVE" 
-                  ? "text-slate-400 hover:text-red-600 hover:bg-red-50" 
-                  : "text-slate-400 hover:text-green-600 hover:bg-green-50"
+              }}
+              disabled={isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)}
+              className={`p-2 rounded-lg transition-colors ${
+                  (isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner))
+                  ? "text-slate-200 cursor-not-allowed"
+                  : user.status === "ACTIVE" 
+                  ? "text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" 
+                  : "text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer"
               }`}
-              title={user.status === "ACTIVE" ? "Block User" : "Activate User"}
+              title={(isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)) ? "Action not allowed" : (user.status === "ACTIVE" ? "Block User" : "Activate User")}
             >
               {user.status === "ACTIVE" ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
             </button>
             
             <button
-              onClick={() => setDeleteModal(true)}
-              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-              title="Delete User"
+              onClick={() => {
+                if (isSelf) {
+                  setDeleteModal(true);
+                  return;
+                }
+                if (isTargetOwner) {
+                    toast.error("You cannot delete the Owner");
+                    return;
+                }
+                if (isTargetSuperAdmin && !isOwner) {
+                   toast.error("You cannot delete another Super Admin");
+                   return;
+                }
+                setDeleteModal(true)
+              }}
+              disabled={(isTargetSuperAdmin && !isOwner) || isTargetOwner}
+              className={`p-2 rounded-lg transition-colors ${
+                ((isTargetSuperAdmin && !isOwner) || isTargetOwner)
+                ? "text-slate-200 cursor-not-allowed" 
+                : "text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+              }`}
+              title={((isTargetSuperAdmin && !isOwner) || isTargetOwner) ? "Action not allowed" : "Delete User"}
             >
               <Trash2 className="w-4 h-4" />
             </button>

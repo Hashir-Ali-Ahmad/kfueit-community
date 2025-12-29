@@ -5,7 +5,7 @@ import { UserPlus } from "lucide-react";
 
 export default function SuperAdminPage() {
   return (
-    <RoleGuard allowedRoles={["SUPER_ADMIN"]}>
+    <RoleGuard allowedRoles={["SUPER_ADMIN", "OWNER"]}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>

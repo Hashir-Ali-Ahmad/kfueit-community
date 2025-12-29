@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import UserRow from "./UserRow";
 import { Search, Shield } from "lucide-react";
 
-type RoleFilter = "ALL" | "USER" | "ADMIN" | "SUPER_ADMIN";
+type RoleFilter = "ALL" | "USER" | "ADMIN" | "SUPER_ADMIN" | "OWNER";
 
 export default function UserTable() {
   const [users, setUsers] = useState<any[]>([]);
@@ -12,7 +12,7 @@ export default function UserTable() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [loading, setLoading] = useState(false);
 
-  const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "SUPER_ADMIN"];
+  const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "SUPER_ADMIN", "OWNER"];
 
   useEffect(() => {
     async function fetchUsers() {

@@ -22,8 +22,8 @@ export async function GET(
     }
 
     // 🔒 PERMISSION RULES
-    // Super admins can access all posts
-    if (session.user.role === "SUPER_ADMIN") {
+    // Super admins and Owner can access all posts
+    if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") {
       const mappedPost = {
         ...post,
         authorName: post.author?.name || "Anonymous",
@@ -76,21 +76,22 @@ export async function PATCH(
     if (
       (post.section === "ANNOUNCEMENT" ||
         post.section === "HARASSMENT") &&
-      session.user.role !== "SUPER_ADMIN"
+      session.user.role !== "SUPER_ADMIN" &&
+      session.user.role !== "OWNER"
     ) {
       return NextResponse.json({ error: "Only Super Admins can approve or delete this post" }, { status: 403 });
     }
 
     if (
       ["LOST_FOUND", "HELP_AND_SUPPORT"].includes(post.section) &&
-      !["ADMIN", "SUPER_ADMIN"].includes(session.user.role!)
+      !["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     if (action === "DELETE") {
-      // Only SUPER_ADMIN can delete posts
-      if (session.user.role !== "SUPER_ADMIN") {
+      // Only SUPER_ADMIN and OWNER can delete posts
+      if (session.user.role !== "SUPER_ADMIN" && session.user.role !== "OWNER") {
         return NextResponse.json(
           { error: "Only Super Admin can delete posts" },
           { status: 403 }

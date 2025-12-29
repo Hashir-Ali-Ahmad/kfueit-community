@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useSession } from "next-auth/react";
 import { 
   User, 
   Mail, 
@@ -19,6 +20,9 @@ const ROLES = [
 ];
 
 export default function CreateUserForm() {
+  const { data: session } = useSession();
+  const isOwner = session?.user?.role === "OWNER";
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -118,16 +122,28 @@ export default function CreateUserForm() {
             {ROLES.map((role) => {
               const Icon = role.icon;
               const isSelected = form.role === role.id;
+              const isSuperAdmin = role.id === "SUPER_ADMIN";
+
               return (
                 <button
                   type="button"
                   key={role.id}
-                  onClick={() => setForm({ ...form, role: role.id })}
-                  className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group cursor-pointer ${
+                  onClick={() => {
+                    if (isSuperAdmin && !isOwner) {
+                      toast.error("Only the Owner can create Super Admin accounts");
+                      return;
+                    }
+                    setForm({ ...form, role: role.id });
+                  }}
+                  disabled={isSuperAdmin && !isOwner}
+                  className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group ${
                     isSelected
-                      ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100"
-                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50"
+                      ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100 cursor-pointer"
+                      : (isSuperAdmin && !isOwner)
+                      ? "border-slate-50 bg-slate-50/50 opacity-50 cursor-not-allowed"
+                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50 cursor-pointer"
                   }`}
+                  title={(isSuperAdmin && !isOwner) ? "Only Owner can create Super Admin accounts" : ""}
                 >
                   <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`}>
                     <Icon size={20} />
@@ -140,6 +156,11 @@ export default function CreateUserForm() {
                   </div>
                   {isSelected && (
                     <CheckCircle2 className="w-4 h-4 text-slate-900 absolute top-4 right-4" />
+                  )}
+                  {isSuperAdmin && (
+                    <div className="absolute top-4 right-4 text-slate-300">
+                      <Shield size={16} />
+                    </div>
                   )}
                 </button>
               );

@@ -31,7 +31,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [pollOptions, setPollOptions] = useState(post.pollOptions || []);
   const [isVoting, setIsVoting] = useState(false);
 
-  const isSuperAdmin = session?.user?.role === "SUPER_ADMIN";
+  const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
   const isAdmin = session?.user?.role === "ADMIN";
   const canPin = (isSuperAdmin || isAdmin) && post.status === "APPROVED";
 

@@ -7,10 +7,10 @@ import { PenSquare } from "lucide-react";
 export default async function CreatePostPage() {
   const session = await getServerSession(authOptions);
   const role = session?.user?.role || "USER";
-  const allowAnnouncement = role === "ADMIN" || role === "SUPER_ADMIN";
+  const allowAnnouncement = role === "ADMIN" || role === "SUPER_ADMIN" || role === "OWNER";
 
   return (
-    <RoleGuard allowedRoles={["USER","ADMIN", "SUPER_ADMIN"]}>
+    <RoleGuard allowedRoles={["USER","ADMIN", "SUPER_ADMIN", "OWNER"]}>
       <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10">

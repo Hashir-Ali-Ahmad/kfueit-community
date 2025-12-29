@@ -20,8 +20,28 @@ export async function PATCH(
 
     console.log("Updating user:", id, { role, status });
 
-    // 🔒 Prevent super-admin from changing their own role
-    if (role && session.user.id === id) {
+    const targetUser = await User.findById(id);
+    if (!targetUser) {
+      return error("User not found", 404);
+    }
+
+    const isSelf = session.user.id === id;
+    const isOwner = session.user.role === "OWNER";
+    const isTargetOwner = targetUser.role === "OWNER";
+    const isTargetSuperAdmin = targetUser.role === "SUPER_ADMIN";
+
+    // 🔒 Prevent modification of Owner
+    if (isTargetOwner) {
+        return error("Cannot modify Owner", 403);
+    }
+
+    // 🔒 Prevent Super Admin from modifying other Super Admins
+    if (isTargetSuperAdmin && !isSelf && !isOwner) {
+        return error("Super Admins cannot modify other Super Admins", 403);
+    }
+
+    // 🔒 Prevent users from changing their own role
+    if (role && isSelf) {
       return error("You cannot change your own role", 403);
     }
 
@@ -35,11 +55,6 @@ export async function PATCH(
       { new: true }
     );
 
-    if (!user) {
-      console.error("User not found for ID:", id);
-      return error("User not found", 404);
-    }
-
     return success(user);
   } catch (err: any) {
     console.error("PATCH error:", err);
@@ -52,7 +67,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireSuperAdmin();
+    const session = await requireSuperAdmin();
     await connectDB();
 
     const { id } = await params;
@@ -61,6 +76,32 @@ export async function DELETE(
     const user = await User.findById(id);
     if (!user) {
       return error("User not found", 404);
+    }
+
+    const isSelf = session.user.id === id;
+    const isOwner = session.user.role === "OWNER";
+    const isTargetOwner = user.role === "OWNER";
+    const isTargetSuperAdmin = user.role === "SUPER_ADMIN";
+
+    // 🔒 Prevent deleting Owner
+    if (isTargetOwner) {
+        return error("Cannot delete Owner", 403);
+    }
+
+    // 🔒 Prevent Super Admin from deleting other Super Admins
+    if (isTargetSuperAdmin && !isSelf && !isOwner) {
+        return error("Super Admins cannot delete other Super Admins", 403);
+    }
+
+    // 🔒 SAFETY CHECK: Prevent deleting the last Super Admin (if not Owner acting)
+    if (isTargetSuperAdmin && !isOwner) { // Owner can delete Super Admins even if last one? Maybe.
+        const superAdminCount = await User.countDocuments({ role: "SUPER_ADMIN" });
+        if (superAdminCount <= 1) {
+             // If I am the last Super Admin and I try to delete myself (which is allowed by above check since isSelf=true)
+             // But wait, if isSelf=true, I might want to delete myself? 
+             // "You cannot delete your own account until Owner appoints another Super Admin."
+             return error("You cannot delete the last Super Admin account.", 403);
+        }
     }
 
     // 1. Cleanup Likes (Reactions)

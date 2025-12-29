@@ -6,7 +6,7 @@ import { requireAuth } from "@/lib/reqAuth";
 export async function GET(req: Request) {
   try {
     const session = await requireAuth();
-    if (session.user.role !== "SUPER_ADMIN") {
+    if (session.user.role !== "SUPER_ADMIN" && session.user.role !== "OWNER") {
         return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 

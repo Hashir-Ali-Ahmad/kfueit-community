@@ -11,7 +11,7 @@ export default async function PostDetailPage({ params }: PageProps) {
   const { id } = await params;
 
   return (
-    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+    <RoleGuard allowedRoles={["ADMIN", "SUPER_ADMIN", "OWNER"]}>
       <div className="p-4 md:p-8 mt-16 max-w-4xl mx-auto">
         <PostDetailView postId={id} />
       </div>
