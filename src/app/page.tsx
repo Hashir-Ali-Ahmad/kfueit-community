@@ -48,8 +48,20 @@ function FeedContent() {
       router.push(`/?${params.toString()}`);
   };
 
+  // Debounce search input to update filters
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchInput !== search) {
+        updateFilters({ search: searchInput, page: 1 });
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Immediate update on submit (enter key)
     updateFilters({ search: searchInput, page: 1 });
   };
 
@@ -153,18 +165,18 @@ function FeedContent() {
                         setSearchInput("");
                         updateFilters({ search: "", page: 1 });
                       }}
-                      className="absolute right-12 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                     >
                       <X size={16} />
                     </button>
                   )}
 
-                  <button 
+                  {/* <button 
                     type="submit"
                     className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                   >
                     <Search size={16} />
-                  </button>
+                  </button> */}
                 </div>
               </form>
             </div>

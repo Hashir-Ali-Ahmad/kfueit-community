@@ -30,6 +30,7 @@ export async function proxy(req: NextRequest) {
   }
 
   const role = token.role as string;
+  const badges = (token.badges as string[]) || [];
 
   // Role-based route protection
   if (pathname.startsWith("/super-admin") && role !== "SUPER_ADMIN" && role !== "OWNER") {
@@ -38,13 +39,18 @@ export async function proxy(req: NextRequest) {
 
   if (
     pathname.startsWith("/admin") &&
-    !["ADMIN", "SUPER_ADMIN", "OWNER"].includes(role)
+    !["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"].includes(role)
   ) {
     return NextResponse.redirect(new URL("/unauthorized", req.url));
   }
 
-  if (pathname.startsWith("/harassment") && role !== "SUPER_ADMIN" && role !== "OWNER") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url));
+  if (pathname.startsWith("/harassment")) {
+    const isCommittee = badges.includes("HARASSMENT_COMMITTEE");
+    const isOwnerOrSuper = role === "SUPER_ADMIN" || role === "OWNER";
+    
+    if (!isCommittee && !isOwnerOrSuper) {
+      return NextResponse.redirect(new URL("/unauthorized", req.url));
+    }
   }
 
   return NextResponse.next();

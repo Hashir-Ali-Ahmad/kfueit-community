@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import Reaction from "@/models/Reaction";
 import Post from "@/models/Post";
 import { getAuthSession } from "@/lib/session";
 
@@ -25,12 +24,12 @@ export async function GET(req: NextRequest) {
 
     await connectDB();
 
-    const reaction = await Reaction.findOne({
-      user: session.user.id,
-      post: postId,
+    const post = await Post.findOne({
+      _id: postId,
+      "reactions.user": session.user.id
     });
 
-    return NextResponse.json({ liked: !!reaction });
+    return NextResponse.json({ liked: !!post });
   } catch (error) {
     console.error("Error in reactions GET route:", error);
     return NextResponse.json({ liked: false });
@@ -56,17 +55,16 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
 
-    // Check if user already liked this post
-    const existingReaction = await Reaction.findOne({
-      user: session.user.id,
-      post: postId,
+    // Check if user already liked this post (check embedded array)
+    const post = await Post.findOne({
+      _id: postId,
+      "reactions.user": session.user.id,
     });
 
     // ❤️ REMOVE HEART
-    if (existingReaction) {
-      await Reaction.deleteOne({ _id: existingReaction._id });
-
+    if (post) {
       await Post.findByIdAndUpdate(postId, {
+        $pull: { reactions: { user: session.user.id } },
         $inc: { heartCount: -1 },
       });
 
@@ -74,12 +72,8 @@ export async function POST(req: NextRequest) {
     }
 
     // ❤️ ADD HEART
-    await Reaction.create({
-      user: session.user.id,
-      post: postId,
-    });
-
     await Post.findByIdAndUpdate(postId, {
+      $push: { reactions: { user: session.user.id } },
       $inc: { heartCount: 1 },
     });
 

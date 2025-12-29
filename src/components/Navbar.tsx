@@ -29,14 +29,21 @@ const navItems: NavItem[] = [
   { label: "Feed", href: "/", roles: ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Newspaper },
   { label: "Create Post", href: "/create-post", roles: ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: PenSquare },
   { label: "Harassment Complaints", href: "/harassment", roles: ["SUPER_ADMIN", "OWNER"], icon: AlertTriangle },
-  { label: "Moderation", href: "/admin", roles: ["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"], icon: Shield },
-  { label: "Super Admin", href: "/super-admin", roles: ["SUPER_ADMIN", "OWNER"], icon: Crown },
+  { label: "Moderation", href: "/moderation", roles: ["MODERATOR", "SUPER_ADMIN", "OWNER"], icon: Shield },
+  { label: "Admin", href: "/admin", roles: ["SUPER_ADMIN", "OWNER"], icon: Crown },
 ];
 
 export default function Navbar() {
   const { data: session } = useSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const userRole = (session?.user as any)?.role || "USER";
+  const rawRole = (session?.user as any)?.role || "USER";
+  const userRole = 
+    rawRole === "USER" ? "Student" :
+    rawRole === "ADMIN" ? "Faculty" :
+    rawRole === "MODERATOR" ? "Moderator" :
+    rawRole === "SUPER_ADMIN" ? "Admin" :
+    rawRole === "OWNER" ? "Owner" : rawRole;
+
   const pathname = usePathname() || "/";
 
   const isActive = (href: string) => {
@@ -44,7 +51,15 @@ export default function Navbar() {
     return pathname.startsWith(href);
   };
 
-  const visibleNavItems = navItems.filter((item) => item.roles.includes(userRole));
+  const visibleNavItems = navItems.filter((item) => {
+    // Special check for Harassment Complaints badge
+    if (item.href === "/harassment") {
+        const isCommittee = (session?.user as any)?.badges?.includes("HARASSMENT_COMMITTEE");
+        const isOwnerOrSuper = rawRole === "SUPER_ADMIN" || rawRole === "OWNER";
+        return isCommittee || isOwnerOrSuper;
+    }
+    return item.roles.includes(rawRole);
+  });
 
   const handleSignOut = async () => {
     setMobileMenuOpen(false);

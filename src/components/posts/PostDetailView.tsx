@@ -78,15 +78,12 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins and Owner can access all posts
     if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
 
-    // Admins and Moderators can only access HELP_AND_SUPPORT, LOST_FOUND, and ANNOUNCEMENT
-    // They are restricted from HARASSMENT and POLL
-    const restrictedSections = ["HARASSMENT", "POLL"];
-    if (
-      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
-      !restrictedSections.includes(post.section)
-    ) {
-      return true;
-    }
+    // Moderators can access all sections except HARASSMENT
+    if (session.user.role === "MODERATOR" && post.section !== "HARASSMENT") return true;
+
+    // Admins (Faculty) can only access standard sections (View only mostly, but this controls page access)
+    const standardSections = ["HELP_AND_SUPPORT", "LOST_FOUND", "ANNOUNCEMENT"];
+    if (session.user.role === "ADMIN" && standardSections.includes(post.section)) return true;
 
     return false;
   };
@@ -97,14 +94,8 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins and Owner can approve all posts
     if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
 
-    // Admins and Moderators can approve only non-restricted sections
-    const restrictedSections = ["HARASSMENT", "POLL"];
-    if (
-      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
-      !restrictedSections.includes(post.section)
-    ) {
-      return true;
-    }
+    // Moderators can approve all sections except HARASSMENT
+    if (session.user.role === "MODERATOR" && post.section !== "HARASSMENT") return true;
 
     return false;
   };
@@ -115,14 +106,8 @@ export default function PostDetailView({ postId }: { postId: string }) {
     // Super admins and Owner can delete anything
     if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") return true;
     
-    // Admins and Moderators can delete posts in their allowed sections
-    const restrictedSections = ["HARASSMENT", "POLL"];
-    if (
-      (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
-      !restrictedSections.includes(post.section)
-    ) {
-      return true;
-    }
+    // Moderators can delete all sections except HARASSMENT
+    if (session.user.role === "MODERATOR" && post.section !== "HARASSMENT") return true;
     
     return false;
   };

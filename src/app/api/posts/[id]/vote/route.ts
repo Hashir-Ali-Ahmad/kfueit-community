@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
-import PollVote from "@/models/PollVote";
 import { requireAuth } from "@/lib/reqAuth";
 
 export async function POST(
@@ -31,27 +30,25 @@ export async function POST(
       return NextResponse.json({ error: "Invalid option index" }, { status: 400 });
     }
 
-    // Check if user already voted
-    const existingVote = await PollVote.findOne({
-      user: session.user.id,
-      post: id,
+    // Check if user already voted (using embedded array)
+    // We can do this efficiently in the query usually, but since we fetched 'post', let's check it.
+    // However, 'post' might be large if many votes.
+    // Better to use findOneAndUpdate with query condition.
+
+    const alreadyVoted = await Post.findOne({
+      _id: id,
+      "votes.user": session.user.id
     });
 
-    if (existingVote) {
+    if (alreadyVoted) {
       return NextResponse.json({ error: "You have already voted" }, { status: 400 });
     }
 
-    // Create vote
-    await PollVote.create({
-      user: session.user.id,
-      post: id,
-      optionIndex,
-    });
-
-    // Increment vote count atomically
+    // Add vote and increment count atomically
     const updatedPost = await Post.findByIdAndUpdate(
       id,
       {
+        $push: { votes: { user: session.user.id, optionIndex } },
         $inc: { [`pollOptions.${optionIndex}.voteCount`]: 1 },
       },
       { new: true }

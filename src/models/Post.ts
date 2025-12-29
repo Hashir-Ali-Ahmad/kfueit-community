@@ -81,6 +81,22 @@ const PostSchema = new Schema<IPost>(
         voteCount: { type: Number, default: 0 },
       },
     ],
+
+    // Embedded Votes for Polls
+    votes: [
+      {
+        user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        optionIndex: { type: Number, required: true },
+      },
+    ],
+
+    // Embedded Reactions (Likes)
+    reactions: [
+      {
+        user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

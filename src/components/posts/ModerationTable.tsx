@@ -43,13 +43,14 @@ export default function ModerationTable() {
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
   
-  // For admins and moderators, exclude HARASSMENT and POLL from available categories
+  // For admins and moderators, exclude HARASSMENT from available categories
   const categories: Array<CategoryFilter> = 
     (session?.user.role === "ADMIN" || session?.user.role === "MODERATOR")
-      ? ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT"]
+      ? ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"]
       : ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "HARASSMENT", "POLL"];
 
   const isAdminOrMod = session?.user.role === "ADMIN" || session?.user.role === "MODERATOR";
+  const canModerate = session?.user.role === "MODERATOR" || session?.user.role === "SUPER_ADMIN" || session?.user.role === "OWNER";
 
   async function fetchPosts() {
     try {
@@ -61,16 +62,16 @@ export default function ModerationTable() {
       if (categoryFilter !== "ALL") {
         params.set("section", categoryFilter);
       }
-      // For admins/mods, exclude harassment and poll posts entirely
+      // For admins/mods, exclude harassment posts entirely
       if (isAdminOrMod && !params.has("section")) {
-        params.set("excludeSection", "HARASSMENT,POLL");
+        params.set("excludeSection", "HARASSMENT");
       }
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
       if (data.data) {
         // Additional safety filter
         const filtered = isAdminOrMod 
-          ? data.data.filter((p: Post) => p.section !== "HARASSMENT" && p.section !== "POLL") 
+          ? data.data.filter((p: Post) => p.section !== "HARASSMENT") 
           : data.data;
         setPosts(filtered);
       }
@@ -173,7 +174,7 @@ export default function ModerationTable() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       {/* Filter Header */}
       <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
-        <div className="grid md:flex md:gap-8 ">
+        <div className="grid gap-6 md:flex md:gap-8 ">
           <div>
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
               <Filter className="w-3 h-3" /> Filter by Status
@@ -297,7 +298,7 @@ export default function ModerationTable() {
                         <Eye className="w-4 h-4" />
                       </button>
 
-                      {post.status === "PENDING" && (
+                      {canModerate && post.status === "PENDING" && (
                         <>
                           <button
                             onClick={() => openActionModal(post._id, "APPROVE", post)}
@@ -316,7 +317,7 @@ export default function ModerationTable() {
                         </>
                       )}
 
-                      {post.status === "APPROVED" && (
+                      {canModerate && post.status === "APPROVED" && (
                         <>
                            <button
                             onClick={() => openActionModal(post._id, "REJECT", post)}
@@ -335,7 +336,7 @@ export default function ModerationTable() {
                         </>
                       )}
 
-                      {post.status === "REJECTED" && (
+                      {canModerate && post.status === "REJECTED" && (
                         <>
                           <button
                             onClick={() => openActionModal(post._id, "APPROVE", post)}
@@ -346,7 +347,7 @@ export default function ModerationTable() {
                           </button>
                           <button
                             onClick={() => openActionModal(post._id, "DELETE", post)}
-                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />

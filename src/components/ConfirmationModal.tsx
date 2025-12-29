@@ -66,7 +66,7 @@ export default function ConfirmationModal({
             className={`px-4 py-2 cursor-pointer rounded-lg font-medium text-white transition disabled:opacity-50 disabled:cursor-not-allowed ${
               isDangerous
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-green-600 hover:bg-green-700"
+                : "bg-black hover:bg-black"
             }`}
           >
             {isLoading ? "Loading..." : confirmText}

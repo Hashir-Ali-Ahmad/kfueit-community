@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import UserRow from "./UserRow";
 import { Search, Shield } from "lucide-react";
 
-type RoleFilter = "ALL" | "USER" | "MODERATOR" | "ADMIN" | "SUPER_ADMIN" | "OWNER";
+type RoleFilter = "ALL" | "USER" | "ADMIN" | "MODERATOR" | "SUPER_ADMIN" | "OWNER";
 
 export default function UserTable() {
   const [users, setUsers] = useState<any[]>([]);
@@ -12,7 +12,7 @@ export default function UserTable() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [loading, setLoading] = useState(false);
 
-  const roles: Array<RoleFilter> = ["ALL", "USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"];
+  const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "MODERATOR", "SUPER_ADMIN", "OWNER"];
 
   useEffect(() => {
     async function fetchUsers() {
@@ -50,6 +50,15 @@ export default function UserTable() {
     setUsers((prev) => prev.filter((u) => u._id !== userId));
   }
 
+  const roleLabels: Record<string, string> = {
+    ALL: "All",
+    USER: "Student",
+    ADMIN: "Faculty",
+    MODERATOR: "Moderator",
+    SUPER_ADMIN: "Admin",
+    OWNER: "Owner",
+  };
+
   return (
     <>
       {/* Filter Header */}
@@ -82,13 +91,13 @@ export default function UserTable() {
                 <button
                   key={role}
                   onClick={() => setRoleFilter(role)}
-                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-all duration-200 cursor-pointer border ${
                     roleFilter === role
-                      ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                      ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                      : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                   }`}
                 >
-                  {role === "ALL" ? "All Roles" : role.replace("_", " ")}
+                  {roleLabels[role] || role}
                 </button>
               ))}
             </div>

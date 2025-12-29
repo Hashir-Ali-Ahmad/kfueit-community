@@ -1,8 +1,6 @@
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Post from "@/models/Post";
-import Reaction from "@/models/Reaction";
-import PollVote from "@/models/PollVote";
 import { requireSuperAdmin } from "@/lib/requireSuperAdmin";
 import { success, error } from "@/lib/apiResponse";
 
@@ -16,9 +14,9 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await req.json();
-    const { role, status } = body;
+    const { role, status, badges } = body;
 
-    console.log("Updating user:", id, { role, status });
+    console.log("Updating user:", id, { role, status, badges });
 
     const targetUser = await User.findById(id);
     if (!targetUser) {
@@ -30,8 +28,8 @@ export async function PATCH(
     const isTargetOwner = targetUser.role === "OWNER";
     const isTargetSuperAdmin = targetUser.role === "SUPER_ADMIN";
 
-    // 🔒 Prevent modification of Owner
-    if (isTargetOwner) {
+    // 🔒 Prevent modification of Owner (unless self)
+    if (isTargetOwner && !isSelf) {
         return error("Cannot modify Owner", 403);
     }
 
@@ -45,9 +43,21 @@ export async function PATCH(
       return error("You cannot change your own role", 403);
     }
 
+    // 🔒 Badge Validation
+    if (badges) {
+      // Check if trying to modify HARASSMENT_COMMITTEE
+      const hadCommittee = targetUser.badges?.includes("HARASSMENT_COMMITTEE");
+      const hasCommittee = badges.includes("HARASSMENT_COMMITTEE");
+
+      if (hadCommittee !== hasCommittee && !isOwner) {
+        return error("Only the Owner can manage the Harassment Committee badge", 403);
+      }
+    }
+
     const updateData: any = {};
     if (role) updateData.role = role;
     if (status) updateData.status = status;
+    if (badges) updateData.badges = badges;
 
     const user = await User.findByIdAndUpdate(
       id,
@@ -104,38 +114,31 @@ export async function DELETE(
         }
     }
 
-    // 1. Cleanup Likes (Reactions)
-    // Find all posts liked by this user
-    const userReactions = await Reaction.find({ user: id });
-    const likedPostIds = userReactions.map((r) => r.post);
+    // 1. Cleanup Likes (Reactions) from all posts
+    await Post.updateMany(
+      { "reactions.user": id },
+      { 
+        $pull: { reactions: { user: id } },
+        $inc: { heartCount: -1 }
+      }
+    );
 
-    if (likedPostIds.length > 0) {
-      // Decrement heartCount on these posts
-      await Post.updateMany(
-        { _id: { $in: likedPostIds } },
-        { $inc: { heartCount: -1 } }
-      );
-      // Delete the reactions
-      await Reaction.deleteMany({ user: id });
+    // 2. Cleanup Poll Votes from all posts
+    const postsWithVotes = await Post.find({ "votes.user": id });
+    for (const post of postsWithVotes) {
+        const userVote = post.votes.find((v: any) => v.user.toString() === id);
+        if (userVote) {
+            await Post.updateOne(
+                { _id: post._id },
+                { 
+                    $pull: { votes: { user: id } },
+                    $inc: { [`pollOptions.${userVote.optionIndex}.voteCount`]: -1 }
+                }
+            );
+        }
     }
-
-    // 2. Cleanup Poll Votes
-    // Find all votes by this user
-    const userVotes = await PollVote.find({ user: id });
-    
-    // We must update each post individually because the optionIndex varies
-    for (const vote of userVotes) {
-      await Post.updateOne(
-        { _id: vote.post },
-        { $inc: { [`pollOptions.${vote.optionIndex}.voteCount`]: -1 } }
-      );
-    }
-    // Delete the votes
-    await PollVote.deleteMany({ user: id });
 
     // 3. Delete all posts by this user
-    // Note: Ideally, we should also delete likes/votes ON these posts from other users
-    // to avoid orphaned data, but focusing on user's outgoing actions first.
     await Post.deleteMany({ author: id });
 
     // 4. Delete the user

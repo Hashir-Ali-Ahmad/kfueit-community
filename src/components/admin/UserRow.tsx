@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2, Ban, CheckCircle } from "lucide-react";
+import { Trash2, Ban, CheckCircle, Award } from "lucide-react";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import BadgeModal from "./BadgeModal";
 import { toast } from "sonner";
 import { useSession, signOut } from "next-auth/react";
 
-const ROLES = ["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"];
+const ROLES = ["USER", "ADMIN", "MODERATOR", "SUPER_ADMIN", "OWNER"];
 
 export default function UserRow({
   user,
@@ -21,8 +22,10 @@ export default function UserRow({
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [roleModal, setRoleModal] = useState(false);
+  const [badgeModal, setBadgeModal] = useState(false);
   const [roleToSet, setRoleToSet] = useState<string | null>(null);
   const [updatingRole, setUpdatingRole] = useState(false);
+  const [updatingBadges, setUpdatingBadges] = useState(false);
 
   const isSelf = session?.user?.id === user._id;
   const currentUserRole = session?.user?.role;
@@ -37,8 +40,8 @@ export default function UserRow({
       return false;
     }
     
-    // Prevent modifying Owner
-    if (isTargetOwner) {
+    // Prevent modifying Owner (unless it's the Owner modifying themselves)
+    if (isTargetOwner && !isSelf) {
        toast.error("You cannot modify the Owner");
        return false;
     }
@@ -78,6 +81,16 @@ export default function UserRow({
       toast.error("Error updating user");
       return false;
     }
+  }
+
+  async function saveBadges(newBadges: string[]) {
+    setUpdatingBadges(true);
+    const success = await updateUser({ badges: newBadges });
+    if (success) {
+      toast.success("Badges updated successfully");
+      setBadgeModal(false);
+    }
+    setUpdatingBadges(false);
   }
 
   async function deleteUserHandler() {
@@ -129,7 +142,14 @@ export default function UserRow({
   }
 
   function formatRole(role: string) {
-    return role.replace("_", " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+    switch(role) {
+      case "USER": return "Student";
+      case "ADMIN": return "Faculty";
+      case "MODERATOR": return "Moderator";
+      case "SUPER_ADMIN": return "Admin";
+      case "OWNER": return "Owner";
+      default: return role.replace("_", " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+    }
   }
 
   return (
@@ -141,6 +161,18 @@ export default function UserRow({
               {user.name} {isSelf && <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full ml-1 uppercase tracking-wider font-bold">You</span>}
             </span>
             <span className="text-xs text-slate-500">{user.email}</span>
+            {user.badges && user.badges.length > 0 && (
+              <div className="flex gap-1 mt-1 flex-wrap max-w-[200px]">
+                {user.badges.slice(0, 3).map((b: string) => (
+                   <span key={b} className="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-100 font-medium">
+                     {b.replace("HARASSMENT_COMMITTEE", "HC").replace("_", " ")}
+                   </span>
+                ))}
+                {user.badges.length > 3 && (
+                  <span className="text-[10px] text-slate-400">+{user.badges.length - 3}</span>
+                )}
+              </div>
+            )}
           </div>
         </td>
 
@@ -215,6 +247,14 @@ export default function UserRow({
 
         <td className="px-6 py-4 whitespace-nowrap text-right">
           <div className="flex justify-start items-center gap-2">
+            <button
+              onClick={() => setBadgeModal(true)}
+              className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+              title="Manage Badges"
+            >
+              <Award className="w-4 h-4" />
+            </button>
+
             <button
               onClick={() => {
                 if (isSelf) {
@@ -313,6 +353,17 @@ export default function UserRow({
           setRoleModal(false);
           setRoleToSet(null);
         }}
+      />
+
+      {/* Badge Management Modal */}
+      <BadgeModal
+        isOpen={badgeModal}
+        onClose={() => setBadgeModal(false)}
+        onSave={saveBadges}
+        currentBadges={user.badges || []}
+        userName={user.name}
+        isOwner={isOwner}
+        isLoading={updatingBadges}
       />
     </>
   );

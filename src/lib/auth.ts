@@ -86,6 +86,7 @@ export const authOptions: NextAuthOptions = {
 
       token.id = dbUser._id.toString();
       token.role = dbUser.role;
+      token.badges = dbUser.badges || [];
 
       return token;
     },
@@ -102,7 +103,9 @@ export const authOptions: NextAuthOptions = {
           | "OWNER"
           | "SUPER_ADMIN"
           | "ADMIN"
+          | "MODERATOR"
           | "USER";
+        session.user.badges = token.badges as string[];
       }
 
       return session;

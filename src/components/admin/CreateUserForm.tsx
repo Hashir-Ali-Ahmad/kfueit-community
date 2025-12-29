@@ -14,10 +14,10 @@ import {
 } from "lucide-react";
 
 const ROLES = [
-  { id: "USER", label: "Regular User", description: "Standard community access", icon: User },
+  { id: "USER", label: "Student", description: "Standard community access", icon: User },
+  { id: "ADMIN", label: "Faculty", description: "Post content & announcements", icon: Shield },
   { id: "MODERATOR", label: "Moderator", description: "Filter content & manage reports", icon: Shield },
-  { id: "ADMIN", label: "Admin", description: "Manage users & content", icon: Shield },
-  { id: "SUPER_ADMIN", label: "Super Admin", description: "Full system control", icon: Shield },
+  { id: "SUPER_ADMIN", label: "Admin", description: "Full system control", icon: Shield },
 ];
 
 export default function CreateUserForm() {

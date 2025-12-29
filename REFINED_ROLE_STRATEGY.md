@@ -1,4 +1,4 @@
-# Refined Role & Badge Strategy Proposal v2
+# Refined Role & Badge Strategy Proposal v3
 
 ## 1. Core Philosophy: Identity vs. Responsibility
 
@@ -25,66 +25,55 @@ These roles determine "Power" on the platform.
 
 ## 3. The Badge System (Identity & Special Access)
 
-We will add a `badges` array to the User model. A user can have **multiple** badges (e.g., a "Professor" who is also on the "Harassment Committee").
+We will add a `badges` array to the User model. A user can have **multiple** badges.
 
 ### A. Academic Badges (Display Titles)
-These badges appear next to the username to give weight to their words.
-
-1.  `TEACHING_ASSISTANT` (TA)
+These appear next to the username.
+1.  `TEACHING_ASSISTANT`
 2.  `VISITING_FACULTY`
 3.  `LECTURER`
 4.  `ASSISTANT_PROFESSOR`
 5.  `PROFESSOR`
-6.  `HOD` (Head of Department)
+6.  `HOD`
 
 ### B. Access Badges (Functional Permissions)
-These badges grant access to private sections of the app.
-
-7.  `HARASSMENT_COMMITTEE`
-    *   **Power:** Grants access to the `/harassment` route.
-    *   **Who gets it?** Can be assigned to a Professor, an external psychologist, or a specific Student Leader. It is independent of their Role.
+7.  `HARASSMENT_COMMITTEE` (Grants access to `/harassment`)
 
 ---
 
-## 4. Permission Scenarios
+## 4. Badge Management Plan
 
-| Scenario | Role | Badge | Result |
-| :--- | :--- | :--- | :--- |
-| **User posting about a lost bag** | `STUDENT` | (None) | Post goes to **Pending**. Needs Mod approval. |
-| **Prof. Smith posting an exam schedule** | `FACULTY` | `PROFESSOR` | Post is **Auto-Approved**. Shows "Professor" badge. |
-| **TA approving the lost bag post** | `MODERATOR` | `TEACHING_ASSISTANT` | Can **Approve** the student's post. Shows "TA" badge. |
-| **HoD viewing a harassment report** | `FACULTY` | `HOD`, `HARASSMENT_COMMITTEE` | Can view the sensitive complaint because of the **Badge**, not the Role. |
-| **Random Student trying to view complaints** | `STUDENT` | (None) | **Access Denied**. |
+### Who can give badges?
+*   **OWNER:** Can assign ANY badge to ANYONE.
+*   **ADMIN (Super Admin):** Can assign all badges *except* `HARASSMENT_COMMITTEE` (unless specifically authorized, but usually Admin manages this).
+    *   *Refinement:* It's safer if only **OWNER** assigns the `HARASSMENT_COMMITTEE` badge to ensure privacy, OR trusted Admins.
 
----
+### Where do we manage them?
+We do **not** need a new page. We will enhance the existing **Super Admin Dashboard**.
 
-## 5. Implementation Roadmap
+#### UI Changes (`UserRow.tsx` & `UserTable.tsx`)
+1.  **New Button:** Add a "Badges" button (icon: `Award` or `Tag`) to the Actions column in `UserRow`.
+2.  **Badge Modal:** Clicking the button opens a `BadgeManagementModal`.
+    *   Lists all available badges with checkboxes.
+    *   Shows current badges.
+    *   "Save Changes" button.
+3.  **Visual Indicator:** In the `UserTable`, display small icons or pill tags for assigned badges under the user's name.
 
-### Phase 1: Database
-*   Update `User` Schema:
-    ```typescript
-    badges: [{
-      type: String,
-      enum: [
-        "TEACHING_ASSISTANT",
-        "VISITING_FACULTY",
-        "LECTURER",
-        "ASSISTANT_PROFESSOR",
-        "PROFESSOR",
-        "HOD",
-        "HARASSMENT_COMMITTEE"
-      ]
-    }]
-    ```
+#### Backend Changes (`/api/super-admin/users/[id]`)
+1.  Update the `PATCH` handler to accept a `badges` array.
+2.  Validate that the requester has permission to assign these badges.
 
-### Phase 2: Logic Updates
-*   **Auto-Approval:** In `POST /api/posts`, if `role === 'FACULTY'`, set `status = 'APPROVED'`.
-*   **Committee Guard:** Update `/harassment` page to check `user.badges.includes('HARASSMENT_COMMITTEE')` instead of just checking for `SUPER_ADMIN`.
-*   **Badge UI:** Create a `BadgeIcon` component to display these titles next to names in the Feed.
+### Step-by-Step Implementation Guide
 
-### Phase 3: Role Renaming (Optional but Cleaner)
-*   We can keep the code roles as `ADMIN`, `USER` etc. to avoid breaking everything, and just change the **Display Labels** in the UI.
-    *   Code: `ADMIN` -> UI Display: "Faculty"
-    *   Code: `USER` -> UI Display: "Student"
-    *   Code: `SUPER_ADMIN` -> UI Display: "Admin"
-*   *Or* we can run a full migration script to rename them in the database (more effort, cleaner long-term).
+1.  **Database:**
+    *   Modify `src/models/User.ts`: Add `badges: { type: [String], enum: [...] }`.
+2.  **Backend API:**
+    *   Update `src/app/api/super-admin/users/[id]/route.ts`: Handle `badges` update in `PATCH`.
+3.  **Frontend Components:**
+    *   Create `src/components/super-admin/BadgeModal.tsx`.
+    *   Update `src/components/super-admin/UserRow.tsx` to include the logic to open this modal.
+    *   Update `src/lib/auth.ts` (NextAuth) to include `badges` in the session so we can check them on the client side (e.g., for the Harassment route).
+4.  **Route Protection:**
+    *   Update `src/app/harassment/page.tsx` to check `session.user.badges.includes("HARASSMENT_COMMITTEE")`.
+
+This plan keeps everything centralized in the existing User Management flow, avoiding the need for complex new routes.

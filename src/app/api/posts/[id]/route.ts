@@ -14,33 +14,47 @@ export async function GET(
     const { id } = await params;
 
     const post = await Post.findById(id)
-      .populate("author", "name email")
+      .populate("author", "name email badges")
       .lean();
 
     if (!post) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
+    const isCommittee = session.user.badges?.includes("HARASSMENT_COMMITTEE");
+    const isOwnerOrSuper = session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER";
+
     // 🔒 PERMISSION RULES
-    // Super admins and Owner can access all posts
-    if (session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER") {
+    
+    // 1. Harassment Access (Badge Based)
+    if (post.section === "HARASSMENT" && !isCommittee && !isOwnerOrSuper) {
+        return NextResponse.json({ error: "Restricted to Harassment Committee" }, { status: 403 });
+    }
+
+    // 2. Super admins and Owner can access all other posts
+    if (isOwnerOrSuper) {
+      const { votes, reactions, ...cleanPost } = post;
       const mappedPost = {
-        ...post,
+        ...cleanPost,
         authorName: post.author?.name || "Anonymous",
         authorEmail: post.author?.email || "N/A",
+        authorBadges: post.author?.badges || [],
       };
       return NextResponse.json({ data: mappedPost });
     }
 
-    // Admins and Moderators can only access HELP_AND_SUPPORT and LOST_FOUND posts
+    // 3. Moderators (and Admins temporarily until UI rename) can access standard sections
+    // Note: Faculty (ADMIN) can still VIEW, but later we restrict their ACTION.
     if (
       (session.user.role === "ADMIN" || session.user.role === "MODERATOR") &&
-      (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND")
+      (post.section === "HELP_AND_SUPPORT" || post.section === "LOST_FOUND" || post.section === "ANNOUNCEMENT" || post.section === "POLL")
     ) {
+      const { votes, reactions, ...cleanPost } = post;
       const mappedPost = {
-        ...post,
+        ...cleanPost,
         authorName: post.author?.name || "Anonymous",
         authorEmail: post.author?.email || "N/A",
+        authorBadges: post.author?.badges || [],
       };
       return NextResponse.json({ data: mappedPost });
     }
@@ -72,38 +86,35 @@ export async function PATCH(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
+    const isCommittee = session.user.badges?.includes("HARASSMENT_COMMITTEE");
+    const isOwnerOrSuper = session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER";
+
     // 🔒 PERMISSION RULES
-    if (
-      (post.section === "ANNOUNCEMENT" ||
-        post.section === "HARASSMENT") &&
-      session.user.role !== "SUPER_ADMIN" &&
-      session.user.role !== "OWNER"
-    ) {
-      return NextResponse.json({ error: "Only Super Admins can approve or delete this post" }, { status: 403 });
+    
+    // 1. Harassment Protection
+    if (post.section === "HARASSMENT" && !isCommittee && !isOwnerOrSuper) {
+       return NextResponse.json({ error: "Only Harassment Committee can act on this" }, { status: 403 });
     }
 
-    if (
-      ["LOST_FOUND", "HELP_AND_SUPPORT"].includes(post.section) &&
-      !["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)
-    ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // 2. All other sections (ANNOUNCEMENT, POLL, LOST_FOUND, HELP_AND_SUPPORT)
+    // Only MODERATOR, SUPER_ADMIN, and OWNER can act. Faculty (ADMIN) is excluded.
+    if (post.section !== "HARASSMENT") {
+      if (!["MODERATOR", "SUPER_ADMIN", "OWNER"].includes(session.user.role!)) {
+        return NextResponse.json({ error: "Unauthorized to moderate this post" }, { status: 403 });
+      }
     }
 
     if (action === "DELETE") {
       // 🔒 DELETE RULES
-      // Super Admin / Owner can delete anything.
-      // Admin / Moderator can ONLY delete posts in their allowed sections (checked above).
-      
-      // The check above already ensures that if it's ANNOUNCEMENT/HARASSMENT, only SUPER/OWNER are here.
-      // And if it's LOST/HELP, MOD/ADMIN/SUPER/OWNER are here.
-      
-      // So we just need to confirm the user has one of these roles (which they do if they passed the above checks)
-      // But let's be explicit to avoid logic holes.
-      
       const isPrivileged = session.user.role === "SUPER_ADMIN" || session.user.role === "OWNER";
-      const isStandardMod = session.user.role === "ADMIN" || session.user.role === "MODERATOR";
+      const isMod = session.user.role === "MODERATOR";
       
-      if (!isPrivileged && !isStandardMod) {
+      // Harassment Delete
+      if (post.section === "HARASSMENT" && !isCommittee && !isPrivileged) {
+          return NextResponse.json({ error: "Unauthorized to delete harassment post" }, { status: 403 });
+      }
+
+      if (!isPrivileged && !isMod) {
           return NextResponse.json({ error: "Unauthorized to delete" }, { status: 403 });
       }
 

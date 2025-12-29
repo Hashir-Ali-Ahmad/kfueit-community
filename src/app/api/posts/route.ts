@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     }
 
     const posts = await Post.find(query)
-      .populate("author", "name email")
+      .populate("author", "name email badges")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -42,6 +42,7 @@ export async function GET(req: Request) {
       ...post,
       authorName: post.author?.name || "Anonymous",
       authorEmail: post.author?.email || "N/A",
+      authorBadges: post.author?.badges || [],
     }));
 
     return NextResponse.json({ data: mappedPosts, success: true });
@@ -64,10 +65,14 @@ export async function POST(req: Request) {
 
     const user = await User.findById(session.user.id);
 
-    // Only admins and super-admins can create announcement posts
-    if (category === "ANNOUNCEMENT" && session.user.role === "USER") {
+    // Only Faculty, Admins, Owner or users with academic badges can create announcement posts
+    const academicBadges = ["TEACHING_ASSISTANT", "VISITING_FACULTY", "LECTURER", "ASSISTANT_PROFESSOR", "PROFESSOR", "HOD"];
+    const hasAcademicBadge = session.user.badges?.some((b: string) => academicBadges.includes(b));
+    const canCreateAnnouncement = ["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!) || hasAcademicBadge;
+
+    if (category === "ANNOUNCEMENT" && !canCreateAnnouncement) {
       return NextResponse.json(
-        { message: "Only admins can create announcement posts" },
+        { message: "Only Faculty and Admins can create announcement posts" },
         { status: 403 }
       );
     }
@@ -90,16 +95,18 @@ export async function POST(req: Request) {
     }
 
     const now = new Date();
+    const isPrivileged = ["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!);
+    const isPoll = type === "POLL";
 
     // NORMAL POSTS
     const post = await Post.create({
       content,
-      section: type === "POLL" ? "POLL" : category, // Force "POLL" section for polls
+      section: isPoll ? "POLL" : category, // Force "POLL" section for polls
       author: user._id,
       isAnonymous: false,
       type: type || "TEXT",
-      status: type === "POLL" ? "APPROVED" : "PENDING", // Auto-approve polls
-      approvedAt: type === "POLL" ? now : null, // Auto-timestamp polls
+      status: (isPoll || isPrivileged) ? "APPROVED" : "PENDING", // Auto-approve polls and Faculty/Admin posts
+      approvedAt: (isPoll || isPrivileged) ? now : null, // Auto-timestamp
       createdAt: now,
       pollOptions: formattedPollOptions,
     });

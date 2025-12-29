@@ -5,11 +5,12 @@ import { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 interface Props {
-  allowedRoles: string[];
+  allowedRoles?: string[];
+  allowedBadges?: string[];
   children: ReactNode;
 }
 
-export default function RoleGuard({ allowedRoles, children }: Props) {
+export default function RoleGuard({ allowedRoles = [], allowedBadges = [], children }: Props) {
   const { data: session, status } = useSession();
   const router = useRouter();
 
@@ -26,7 +27,16 @@ export default function RoleGuard({ allowedRoles, children }: Props) {
     return null;
   }
 
-  if (!allowedRoles.includes(session.user.role || "")) {
+  const userRole = session.user.role || "";
+  const userBadges = (session.user as any).badges || [];
+
+  const hasRole = allowedRoles.length === 0 || allowedRoles.includes(userRole);
+  const hasBadge = allowedBadges.length === 0 ? false : allowedBadges.some(b => userBadges.includes(b));
+
+  // If roles are specified, they must match UNLESS a badge match is found
+  const isAuthorized = allowedRoles.includes(userRole) || hasBadge;
+
+  if (!isAuthorized) {
     router.replace("/unauthorized");
     return null;
   }

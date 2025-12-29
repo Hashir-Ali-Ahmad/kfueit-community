@@ -1,5 +1,5 @@
 import RoleGuard from "@/components/RoleGuard";
-import CreateUserForm from "@/components/super-admin/CreateUserForm";
+import CreateUserForm from "@/components/admin/CreateUserForm";
 import Link from "next/link";
 import { UserPlus, ArrowLeft } from "lucide-react";
 
@@ -10,7 +10,7 @@ export default function CreateUserPage() {
         <div className="max-w-3xl mx-auto">
           {/* Back Button */}
           <Link
-            href="/super-admin"
+            href="/admin"
             className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 font-semibold mb-8 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />

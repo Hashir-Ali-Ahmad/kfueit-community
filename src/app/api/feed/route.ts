@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
-import Reaction from "@/models/Reaction";
-import PollVote from "@/models/PollVote";
 import { getAuthSession } from "@/lib/session";
 
 export async function GET(req: NextRequest) {
@@ -34,7 +32,16 @@ export async function GET(req: NextRequest) {
     }
 
     // SECTION FILTER
-    if (excludeHarassment) {
+    if (section === "HARASSMENT") {
+       const isCommittee = (session?.user as any)?.badges?.includes("HARASSMENT_COMMITTEE");
+       const isOwnerOrSuper = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
+       if (!isCommittee && !isOwnerOrSuper) {
+           return NextResponse.json({ message: "Unauthorized", posts: [] }, { status: 403 });
+       }
+       // For Harassment section, we want to see PENDING complaints as well
+       delete filter.status;
+       filter.section = "HARASSMENT";
+    } else if (excludeHarassment) {
       // When excluding harassment, show all sections except HARASSMENT
       filter.section = { $ne: "HARASSMENT" };
       console.log(`[Feed API] Excluding harassment - filter.section = { $ne: "HARASSMENT" }`);
@@ -73,35 +80,47 @@ export async function GET(req: NextRequest) {
       .sort({ isPinned: -1, approvedAt: -1, updatedAt: -1 })
       .skip(skip)
       .limit(limit)
-      .populate("author", "name email role")
+      .populate("author", "name email role badges")
       .lean();
 
     // Check likes & poll votes for current user
     let postsWithUserData = posts;
     if (session?.user?.id) {
-      const postIds = posts.map((p) => p._id);
-      
-      const [userReactions, userPollVotes] = await Promise.all([
-        Reaction.find({ user: session.user.id, post: { $in: postIds } }).select("post"),
-        PollVote.find({ user: session.user.id, post: { $in: postIds } }).select("post optionIndex")
-      ]);
-
-      const likedPostIds = new Set(userReactions.map((r) => r.post.toString()));
-      const pollVoteMap = new Map(userPollVotes.map((v) => [v.post.toString(), v.optionIndex]));
-
-      postsWithUserData = posts.map((post) => ({
-        ...post,
-        isLiked: likedPostIds.has(post._id.toString()),
-        hasVoted: pollVoteMap.has(post._id.toString()),
-        votedOption: pollVoteMap.get(post._id.toString()),
-      }));
+      postsWithUserData = posts.map((post: any) => {
+        const userId = session.user.id;
+        
+        // Check embedded reactions
+        const isLiked = post.reactions?.some((r: any) => r.user.toString() === userId);
+        
+        // Check embedded votes
+        const userVote = post.votes?.find((v: any) => v.user.toString() === userId);
+        
+        // Clean up response: remove heavy arrays
+        const { reactions, votes, ...cleanPost } = post;
+        
+        return {
+          ...cleanPost,
+          authorName: post.author?.name || "Anonymous",
+          authorEmail: post.author?.email || "N/A",
+          authorBadges: post.author?.badges || [],
+          isLiked: !!isLiked,
+          hasVoted: !!userVote,
+          votedOption: userVote ? userVote.optionIndex : null,
+        };
+      });
     } else {
-      postsWithUserData = posts.map((post) => ({
-        ...post,
-        isLiked: false,
-        hasVoted: false,
-        votedOption: null,
-      }));
+      postsWithUserData = posts.map((post: any) => {
+         const { reactions, votes, ...cleanPost } = post;
+         return {
+          ...cleanPost,
+          authorName: post.author?.name || "Anonymous",
+          authorEmail: post.author?.email || "N/A",
+          authorBadges: post.author?.badges || [],
+          isLiked: false,
+          hasVoted: false,
+          votedOption: null,
+        };
+      });
     }
 
     const totalPosts = await Post.countDocuments(filter);

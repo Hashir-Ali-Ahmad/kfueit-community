@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Heart, Trash2, Pin, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -32,9 +32,8 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [isVoting, setIsVoting] = useState(false);
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
-  const isAdmin = session?.user?.role === "ADMIN";
   const isModerator = session?.user?.role === "MODERATOR";
-  const canPin = (isSuperAdmin || isAdmin || isModerator) && post.status === "APPROVED";
+  const canPin = (isSuperAdmin || isModerator) && post.status === "APPROVED";
 
   const displayName = post.author?.name ? post.author.name.split(" ")[0] : "Anonymous";
   const contentThreshold = 250;
@@ -140,6 +139,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
 
       // Close modal and notify parent to remove from UI
       setShowDeleteModal(false);
+      toast.success("Post deleted successfully");
       if (onDelete) {
         onDelete(post._id);
       }
@@ -203,6 +203,19 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
     return val.replace(/_/g, " ");
   }
 
+  function formatBadge(badge: string) {
+    switch(badge) {
+      case "TEACHING_ASSISTANT": return "TA";
+      case "VISITING_FACULTY": return "Visiting";
+      case "LECTURER": return "Lecturer";
+      case "ASSISTANT_PROFESSOR": return "Asst. Prof";
+      case "PROFESSOR": return "Professor";
+      case "HOD": return "HoD";
+      case "HARASSMENT_COMMITTEE": return "Committee";
+      default: return badge.replace("_", " ");
+    }
+  }
+
   const totalVotes = pollOptions.reduce((acc: number, curr: any) => acc + (curr.voteCount || 0), 0);
 
   return (
@@ -234,9 +247,18 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex flex-col">
-          <h3 className="font-bold text-slate-900 leading-tight flex items-center gap-2">
+          <h3 className="font-bold text-slate-900 leading-tight flex flex-wrap items-center gap-2">
             {displayName}
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase border ${
+            {/* Badges */}
+            {post.authorBadges && post.authorBadges.map((badge: string) => (
+              <span key={badge} className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-slate-900 text-white border border-slate-900">
+                {formatBadge(badge)}
+              </span>
+            ))}
+          </h3>
+          <div className="flex flex-col gap-2 text-xs text-slate-500 mt-1">
+            <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
+            <span className={`px-2 py-0.5 rounded-full block w-fit text-[10px] font-bold tracking-wide uppercase border ${
               post.section === "ANNOUNCEMENT" ? "bg-purple-50 text-purple-700 border-purple-100" :
               post.section === "LOST_FOUND" ? "bg-orange-50 text-orange-700 border-orange-100" :
               post.section === "HELP_AND_SUPPORT" ? "bg-green-50 text-green-700 border-green-100" :
@@ -244,9 +266,8 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
             }`}>
               {formatLabel(post.section)}
             </span>
-          </h3>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
-            <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
+            
+            
           </div>
         </div>
 
@@ -267,7 +288,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
             </button>
           )}
           
-          {isSuperAdmin && (
+          {(isSuperAdmin || (isModerator && post.section !== "HARASSMENT")) && (
             <button
               onClick={handleDeleteClick}
               disabled={isDeleting}

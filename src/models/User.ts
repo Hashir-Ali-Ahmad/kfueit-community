@@ -4,6 +4,7 @@ export interface IUser extends Document {
   name: string;
   email: string;
   role: "OWNER" | "SUPER_ADMIN" | "ADMIN" | "MODERATOR" | "USER";
+  badges: string[];
   gender?: "MALE" | "FEMALE";
   status: "ACTIVE" | "BLOCKED";
   createdBy?: mongoose.Types.ObjectId;
@@ -30,6 +31,20 @@ const UserSchema = new Schema<IUser>(
       type: String,
       enum: ["OWNER", "SUPER_ADMIN", "ADMIN", "MODERATOR", "USER"],
       default: "USER",
+    },
+
+    badges: {
+      type: [String],
+      enum: [
+        "TEACHING_ASSISTANT",
+        "VISITING_FACULTY",
+        "LECTURER",
+        "ASSISTANT_PROFESSOR",
+        "PROFESSOR",
+        "HOD",
+        "HARASSMENT_COMMITTEE",
+      ],
+      default: [],
     },
 
     gender: {
