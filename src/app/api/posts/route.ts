@@ -112,7 +112,8 @@ export async function POST(req: Request) {
     }
 
     const now = new Date();
-    const isPrivileged = ["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!);
+    // Only Super Admin and Owner get auto-approved
+    const isPrivileged = ["SUPER_ADMIN", "OWNER"].includes(session.user.role!);
     const isPoll = type === "POLL";
 
     // NORMAL POSTS

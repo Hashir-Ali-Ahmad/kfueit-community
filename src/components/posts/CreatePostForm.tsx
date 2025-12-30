@@ -109,10 +109,11 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
       setCategory("LOST_FOUND");
       setPollOptions(["", ""]);
       setPostType("TEXT");
-      toast.success("Post created successfully!");
-      if (postType === "POLL") {
-        toast.success("Poll published immediately!");
+      
+      if (isSuperAdmin) {
+        toast.success("Post published immediately!");
       } else {
+        toast.success("Post created successfully!");
         toast.info("Post sent to admin for approval");
       }
       
