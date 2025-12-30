@@ -52,7 +52,16 @@ export async function POST(req: Request) {
       return error("All fields are required");
     }
 
-    const exists = await User.findOne({ email });
+    if (name.trim().length < 3) {
+      return error("Name must be at least 3 characters long");
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail.endsWith("@gmail.com") && !normalizedEmail.endsWith("@kfueit.edu.pk")) {
+      return error("Email must end with @gmail.com or @kfueit.edu.pk");
+    }
+
+    const exists = await User.findOne({ email: normalizedEmail });
     if (exists) {
       return error("User already exists");
     }

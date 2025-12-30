@@ -14,6 +14,12 @@ export async function POST(req:NextRequest) {
                 {status:400}
             )
         }
+        if (name.trim().length < 3) {
+            return NextResponse.json(
+                { message: "Name must be at least 3 characters long" },
+                { status: 400 }
+            );
+        }
         if(password.length < 8){
             return NextResponse.json(
                 {message:"Password must contain at least 8 letters"},

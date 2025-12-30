@@ -41,6 +41,17 @@ export default function CreateUserForm() {
       return;
     }
 
+    if (form.name.trim().length < 3) {
+      toast.error("Name must be at least 3 characters long");
+      return;
+    }
+
+    const email = form.email.trim().toLowerCase();
+    if (!email.endsWith("@gmail.com") && !email.endsWith("@kfueit.edu.pk")) {
+      toast.error("Email must end with @gmail.com or @kfueit.edu.pk");
+      return;
+    }
+
     try {
       setLoading(true);
       const res = await fetch("/api/super-admin/users", {
@@ -64,7 +75,7 @@ export default function CreateUserForm() {
       toast.success(`User ${userName} created successfully!`);
       
       setTimeout(() => {
-        router.push("/super-admin");
+        router.push("/admin");
       }, 500);
     } catch (err) {
       console.error("Error creating user:", err);
@@ -85,7 +96,7 @@ export default function CreateUserForm() {
           <div className="grid gap-6">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 ml-1">Full Name</label>
-              <Tooltip content="Enter the user's full display name" position="top" className="w-full">
+              <Tooltip content="Enter full display name (min 3 characters)" position="top" className="w-full">
                 <div className="relative">
                   <input
                     type="text"
@@ -101,7 +112,7 @@ export default function CreateUserForm() {
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 ml-1">University Email</label>
-              <Tooltip content="Must be a valid @kfueit.edu.pk email address" position="top" className="w-full">
+              <Tooltip content="Must end with @gmail.com or @kfueit.edu.pk" position="top" className="w-full">
                 <div className="relative">
                   <input
                     type="email"
