@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
 
     const page = Number(searchParams.get("page")) || 1;
-    const limit = 6;
+    const limit = 15;
     const skip = (page - 1) * limit;
 
     const section = searchParams.get("section");
