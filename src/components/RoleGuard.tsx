@@ -3,6 +3,7 @@
 import { useSession } from "next-auth/react";
 import { ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
 
 interface Props {
   allowedRoles?: string[];
@@ -16,8 +17,17 @@ export default function RoleGuard({ allowedRoles = [], allowedBadges = [], child
 
   if (status === "loading") {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p className="text-gray-500">Loading...</p>
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-slate-50 gap-6">
+        <div className="relative">
+          <div className="w-16 h-16 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+          <div className="absolute inset-0 flex items-center justify-center">
+             <ShieldCheck className="w-6 h-6 text-slate-900" />
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-1">
+          <h3 className="text-slate-900 font-bold text-lg tracking-tight">Security Check</h3>
+          <p className="text-slate-500 text-sm font-medium animate-pulse">Verifying access permissions...</p>
+        </div>
       </div>
     );
   }
@@ -41,5 +51,5 @@ export default function RoleGuard({ allowedRoles = [], allowedBadges = [], child
     return null;
   }
 
-  return <>{children}</>;
+  return <div className="min-h-screen">{children}</div>;
 }

@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { 
@@ -13,7 +13,10 @@ import {
   Filter, 
   Clock, 
   Tag, 
-  MoreHorizontal 
+  MoreHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  FileText
 } from "lucide-react";
 import Tooltip from "@/components/Tooltip";
 
@@ -33,11 +36,23 @@ type CategoryFilter = "ALL" | "ANNOUNCEMENT" | "LOST_FOUND" | "HELP_AND_SUPPORT"
 
 export default function ModerationTable() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { data: session } = useSession();
+
+  // URL-driven states
+  const currentPage = Number(searchParams.get("page")) || 1;
+  const statusFilter = (searchParams.get("status") as StatusFilter) || "ALL";
+  const categoryFilter = (searchParams.get("section") as CategoryFilter) || "ALL";
+
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("ALL");
+  const [pagination, setPagination] = useState({
+    totalPosts: 0,
+    totalPages: 1,
+    currentPage: 1
+  });
+  
   const [actionModal, setActionModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<{postId: string; action: "APPROVE" | "REJECT" | "DELETE"; post?: Post} | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -53,7 +68,7 @@ export default function ModerationTable() {
   const isAdminOrMod = session?.user.role === "ADMIN" || session?.user.role === "MODERATOR";
   const canModerate = session?.user.role === "MODERATOR" || session?.user.role === "SUPER_ADMIN" || session?.user.role === "OWNER";
 
-  async function fetchPosts() {
+  const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -67,14 +82,23 @@ export default function ModerationTable() {
       if (isAdminOrMod && !params.has("section")) {
         params.set("excludeSection", "HARASSMENT");
       }
+      
+      params.set("page", currentPage.toString());
+      params.set("limit", "10");
+
       const res = await fetch(`/api/posts?${params.toString()}`);
       const data = await res.json();
-      if (data.data) {
-        // Additional safety filter
+      
+      if (data.success) {
+        // Additional safety filter (though API handles it now with excludeSection)
         const filtered = isAdminOrMod 
           ? data.data.filter((p: Post) => p.section !== "HARASSMENT") 
           : data.data;
-        setPosts(filtered);
+          
+        setPosts(filtered || []);
+        setPagination(data.pagination || { totalPosts: 0, totalPages: 1, currentPage: 1 });
+      } else {
+        setPosts([]); 
       }
     } catch (err) {
       console.error("Failed to fetch posts:", err);
@@ -82,12 +106,40 @@ export default function ModerationTable() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [statusFilter, categoryFilter, currentPage, isAdminOrMod]);
 
   useEffect(() => {
     fetchPosts();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, categoryFilter]);
+  }, [fetchPosts]);
+
+  // Handle URL updates
+  const updateParams = (updates: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams);
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value === null) params.delete(key);
+      else params.set(key, value);
+    });
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const handleStatusChange = (status: StatusFilter) => {
+    updateParams({ 
+      status: status === "ALL" ? null : status, 
+      page: "1" 
+    });
+  };
+
+  const handleCategoryChange = (category: CategoryFilter) => {
+    updateParams({ 
+      section: category === "ALL" ? null : category, 
+      page: "1" 
+    });
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > pagination.totalPages) return;
+    updateParams({ page: newPage.toString() });
+  };
 
   function openActionModal(postId: string, action: "APPROVE" | "REJECT" | "DELETE", post?: Post) {
     setPendingAction({ postId, action, post });
@@ -111,7 +163,6 @@ export default function ModerationTable() {
         const data = await res.json();
         console.error("Failed to update post:", data.error || data.message);
         
-        // Improve error message for Harassment posts when admin tries to approve/delete
         let errorMsg = data.error || data.message;
         if (data.message === "Forbidden" && post?.section === "HARASSMENT") {
           errorMsg = "Only Super Admins can approve or delete Harassment posts";
@@ -123,7 +174,6 @@ export default function ModerationTable() {
         return;
       }
 
-      // Show success toast
       if (action === "APPROVE") {
         toast.success("Post approved successfully");
       } else if (action === "REJECT") {
@@ -132,13 +182,8 @@ export default function ModerationTable() {
         toast.success("Post deleted successfully");
       }
 
-      // Remove from list if deleted
-      if (action === "DELETE") {
-        setPosts((p) => p.filter((x) => x._id !== postId));
-      } else {
-        // Refresh the list
-        await fetchPosts();
-      }
+      await fetchPosts();
+      
       setActionLoading(false);
       setActionModal(false);
       setPendingAction(null);
@@ -184,7 +229,7 @@ export default function ModerationTable() {
               {statuses.map((s) => (
                 <button
                   key={s}
-                  onClick={() => setStatusFilter(s)}
+                  onClick={() => handleStatusChange(s)}
                   className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
                     statusFilter === s
                       ? "bg-slate-900 text-white shadow-md shadow-slate-200"
@@ -205,7 +250,7 @@ export default function ModerationTable() {
               {categories.map((c) => (
                 <button
                   key={c}
-                  onClick={() => setCategoryFilter(c)}
+                  onClick={() => handleCategoryChange(c)}
                   className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
                     categoryFilter === c
                       ? "bg-slate-900 text-white shadow-md shadow-slate-200"
@@ -220,7 +265,27 @@ export default function ModerationTable() {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Summary Info */}
+      <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400 min-h-[45px]">
+        {!loading && (
+          <div className="flex items-center gap-1.5">
+            <FileText className="w-3.5 h-3.5" />
+            <span>Total: <span className="text-slate-900">{pagination.totalPosts}</span> posts found</span>
+          </div>
+        )}
+      </div>
+
+      <div className="overflow-x-auto relative min-h-[400px]">
+        {/* Overlay Spinner - Only when we have data and are updating */}
+        {loading && posts.length > 0 && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
+             <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-3 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+                <span className="text-xs font-bold text-slate-500 tracking-wide uppercase">Updating...</span>
+             </div>
+          </div>
+        )}
+
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -233,15 +298,23 @@ export default function ModerationTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {loading ? (
-              <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
-                  <div className="flex justify-center items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                    Loading posts...
-                  </div>
-                </td>
-              </tr>
+            {/* Initial Loading Skeleton */}
+            {loading && posts.length === 0 ? (
+               Array.from({ length: 5 }).map((_, i) => (
+                 <tr key={i} className="animate-pulse">
+                   <td className="px-6 py-4 whitespace-nowrap">
+                     <div className="space-y-2">
+                       <div className="w-24 h-4 bg-slate-200 rounded"></div>
+                       <div className="w-32 h-3 bg-slate-100 rounded"></div>
+                     </div>
+                   </td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-6 bg-slate-100 rounded-full"></div></td>
+                   <td className="px-6 py-4"><div className="w-full h-4 bg-slate-100 rounded"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-3 bg-slate-100 rounded"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-20 h-6 bg-slate-100 rounded-full"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap text-right"><div className="w-8 h-8 bg-slate-100 rounded-lg ml-auto"></div></td>
+                 </tr>
+               ))
             ) : posts.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
@@ -370,6 +443,35 @@ export default function ModerationTable() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Controls */}
+      <div className="p-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-between">
+        <div className="text-sm text-slate-500">
+          Showing <span className="font-bold text-slate-900">{posts.length}</span> of <span className="font-bold text-slate-900">{pagination.totalPosts}</span> posts
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage <= 1 || loading}
+            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          
+          <span className="text-sm font-medium text-slate-700 px-2">
+            Page {currentPage} of {pagination.totalPages}
+          </span>
+
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage >= pagination.totalPages || loading}
+            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
     </div>
 
     {/* Confirmation Modal for Post Actions */}

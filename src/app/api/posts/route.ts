@@ -12,6 +12,9 @@ export async function GET(req: Request) {
     const status = searchParams.get("status");
     const section = searchParams.get("section");
     const excludeSection = searchParams.get("excludeSection");
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "10");
+    const skip = (page - 1) * limit;
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = {};
@@ -31,9 +34,14 @@ export async function GET(req: Request) {
       query.section = { $nin: exclusions };
     }
 
+    const totalPosts = await Post.countDocuments(query);
+    const totalPages = Math.ceil(totalPosts / limit);
+
     const posts = await Post.find(query)
       .populate("author", "name email badges")
       .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
       .lean();
 
     // Map author data to top level for easier access
@@ -45,7 +53,16 @@ export async function GET(req: Request) {
       authorBadges: post.author?.badges || [],
     }));
 
-    return NextResponse.json({ data: mappedPosts, success: true });
+    return NextResponse.json({ 
+      data: mappedPosts, 
+      success: true,
+      pagination: {
+        totalPosts,
+        totalPages,
+        currentPage: page,
+        limit
+      }
+    });
   } catch (error) {
     console.error("Post fetch error:", error);
     return NextResponse.json({ message: "Server error", data: [] }, { status: 500 });

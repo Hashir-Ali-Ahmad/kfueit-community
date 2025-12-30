@@ -45,11 +45,12 @@ export default function UserTable() {
         setUsers(data.data.users || []);
         setPagination(data.data.pagination || { totalPages: 1, totalUsers: 0, currentPage: 1 });
       } else {
-         setUsers([]);
+        // Only clear if explicit failure, but usually we'd want to keep stale data or show error
+         setUsers([]); 
       }
     } catch (err) {
       console.error("Failed to fetch users:", err);
-      setUsers([]);
+      // Don't clear users on error to prevent flash, just stop loading
     } finally {
       setLoading(false);
     }
@@ -166,23 +167,34 @@ export default function UserTable() {
       </div>
 
       {/* Summary Info */}
-      {!loading && (
-        <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400">
-          <div className="flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5" />
-            <span>Total: <span className="text-slate-900">{pagination.totalUsers}</span> users found</span>
-          </div>
-          {urlSearch && (
-            <div className="flex items-center gap-1.5 border-l border-slate-100 pl-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-              <span>Showing results for "{urlSearch}"</span>
+      <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400 min-h-[45px]">
+        {!loading && (
+          <>
+            <div className="flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5" />
+              <span>Total: <span className="text-slate-900">{pagination.totalUsers}</span> users found</span>
             </div>
-          )}
-        </div>
-      )}
+            {urlSearch && (
+              <div className="flex items-center gap-1.5 border-l border-slate-100 pl-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                <span>Showing results for "{urlSearch}"</span>
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Users Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto relative min-h-[400px]">
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
+             <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-3 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+                <span className="text-xs font-bold text-slate-500 tracking-wide uppercase">Updating...</span>
+             </div>
+          </div>
+        )}
+        
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -194,16 +206,7 @@ export default function UserTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {loading ? (
-              <tr>
-                <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
-                  <div className="flex justify-center items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                    Updating directory...
-                  </div>
-                </td>
-              </tr>
-            ) : users.length === 0 ? (
+            {users.length === 0 && !loading ? (
               <tr>
                 <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
                   <div className="flex flex-col items-center gap-2">

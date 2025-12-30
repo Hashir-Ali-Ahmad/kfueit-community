@@ -146,12 +146,38 @@ export default function HarassmentPage() {
               </div>
 
               {/* Complaints List */}
-              <div className="lg:col-span-3">
-                {loading && (
-                  <div className="flex flex-col items-center justify-center py-20 space-y-4">
-                    <div className="w-10 h-10 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
-                    <p className="text-slate-500 font-medium">Loading complaints...</p>
-                  </div>
+              <div className="lg:col-span-3 relative min-h-[600px]">
+                {loading && posts.length === 0 && (
+                   <div className="space-y-6">
+                     {[1, 2, 3].map((i) => (
+                       <div key={i} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm animate-pulse">
+                         <div className="flex justify-between items-start mb-4">
+                           <div className="flex gap-3">
+                             <div className="w-12 h-12 bg-slate-100 rounded-full"></div>
+                             <div className="space-y-2">
+                               <div className="w-32 h-4 bg-slate-100 rounded"></div>
+                               <div className="w-24 h-3 bg-slate-50 rounded"></div>
+                             </div>
+                           </div>
+                           <div className="w-8 h-8 bg-slate-50 rounded-lg"></div>
+                         </div>
+                         <div className="space-y-3">
+                           <div className="w-full h-4 bg-slate-100 rounded"></div>
+                           <div className="w-3/4 h-4 bg-slate-100 rounded"></div>
+                           <div className="w-1/2 h-4 bg-slate-100 rounded"></div>
+                         </div>
+                       </div>
+                     ))}
+                   </div>
+                )}
+
+                {loading && posts.length > 0 && (
+                   <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-start justify-center pt-24">
+                      <div className="flex items-center gap-3 px-5 py-2.5 bg-white rounded-full shadow-xl border border-slate-100">
+                        <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
+                        <span className="text-xs font-bold text-slate-700 tracking-wide uppercase">Updating...</span>
+                      </div>
+                   </div>
                 )}
 
                 {!loading && posts.length === 0 && (
