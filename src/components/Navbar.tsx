@@ -5,6 +5,7 @@ import { useSession, signOut } from "next-auth/react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Tooltip from "@/components/Tooltip";
 import {
   Newspaper,
   PenSquare,
@@ -134,13 +135,14 @@ export default function Navbar() {
                     </span>
                   </div>
                 </div>
-                <button
-                  onClick={handleSignOut}
-                  className="p-2 rounded-full cursor-pointer text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                  title="Logout"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
+                <Tooltip content="Logout" position="bottom">
+                  <button
+                    onClick={handleSignOut}
+                    className="p-2 rounded-full cursor-pointer text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  >
+                    <LogOut className="w-5 h-5" />
+                  </button>
+                </Tooltip>
               </div>
             ) : (
               <Link

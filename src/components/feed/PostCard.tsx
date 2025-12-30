@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import Tooltip from "@/components/Tooltip";
 
 interface Props {
   post: any;
@@ -301,29 +302,31 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         {/* Action Menu (Top Right) */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           {(canPin || (isSuperAdmin && post.isPinned)) && (
-             <button
-              onClick={canPin ? handlePin : undefined}
-              disabled={!canPin || isPinning}
-              className={`p-2 rounded-lg transition-colors cursor-pointer ${
-                post.isPinned
-                  ? "text-gray-800 bg-gray-50 hover:bg-gray-100"
-                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
-              title={post.isPinned ? "Unpin Post" : "Pin Post"}
-            >
-              <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
-            </button>
+             <Tooltip content={post.isPinned ? "Unpin Post" : "Pin Post"}>
+               <button
+                onClick={canPin ? handlePin : undefined}
+                disabled={!canPin || isPinning}
+                className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                  post.isPinned
+                    ? "text-gray-800 bg-gray-50 hover:bg-gray-100"
+                    : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                }`}
+              >
+                <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
+              </button>
+            </Tooltip>
           )}
           
           {(isSuperAdmin || (isModerator && post.section !== "HARASSMENT")) && (
-            <button
-              onClick={handleDeleteClick}
-              disabled={isDeleting}
-              className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-              title="Delete Post"
-            >
-              <Trash2 size={18} />
-            </button>
+            <Tooltip content="Delete Post">
+              <button
+                onClick={handleDeleteClick}
+                disabled={isDeleting}
+                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+              >
+                <Trash2 size={18} />
+              </button>
+            </Tooltip>
           )}
         </div>
       </div>

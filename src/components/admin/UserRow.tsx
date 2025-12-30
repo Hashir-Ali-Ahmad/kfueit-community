@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Trash2, Ban, CheckCircle, Award } from "lucide-react";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import Tooltip from "@/components/Tooltip";
 import BadgeModal from "./BadgeModal";
 import { toast } from "sonner";
 import { useSession, signOut } from "next-auth/react";
@@ -198,30 +199,33 @@ export default function UserRow({
                 isRestrictedPromotion;
 
               return (
-                <button
-                  key={role}
-                  onClick={() => {
-                    if (isDisabled) return;
-                    
-                    if (isRestrictedPromotion) {
-                      toast.error("Only the Owner can promote users to this role");
-                      return;
-                    }
-                    setRoleToSet(role);
-                    setRoleModal(true);
-                  }}
-                  disabled={isDisabled}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
-                    user.role === role
-                      ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
-                      : isDisabled
-                      ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-60"
-                      : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  }`}
-                  title={isRestrictedPromotion ? "Only Owner can promote to this role" : ""}
+                <Tooltip 
+                  key={role} 
+                  content={isRestrictedPromotion ? "Only Owner can promote to this role" : ""}
                 >
-                  {formatRole(role)}
-                </button>
+                  <button
+                    onClick={() => {
+                      if (isDisabled) return;
+                      
+                      if (isRestrictedPromotion) {
+                        toast.error("Only the Owner can promote users to this role");
+                        return;
+                      }
+                      setRoleToSet(role);
+                      setRoleModal(true);
+                    }}
+                    disabled={isDisabled}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
+                      user.role === role
+                        ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
+                        : isDisabled
+                        ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-60"
+                        : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    }`}
+                  >
+                    {formatRole(role)}
+                  </button>
+                </Tooltip>
               );
             })}
           </div>
@@ -247,71 +251,74 @@ export default function UserRow({
 
         <td className="px-6 py-4 whitespace-nowrap text-right">
           <div className="flex justify-start items-center gap-2">
-            <button
-              onClick={() => setBadgeModal(true)}
-              className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-              title="Manage Badges"
-            >
-              <Award className="w-4 h-4" />
-            </button>
+            <Tooltip content="Manage Badges">
+              <button
+                onClick={() => setBadgeModal(true)}
+                className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+              >
+                <Award className="w-4 h-4" />
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={() => {
-                if (isSelf) {
-                  toast.error("You cannot block your own account");
-                  return;
-                }
-                if (isTargetOwner) {
-                    toast.error("You cannot block the Owner");
+            <Tooltip content={(isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)) ? "Action not allowed" : (user.status === "ACTIVE" ? "Block User" : "Activate User")}>
+              <button
+                onClick={() => {
+                  if (isSelf) {
+                    toast.error("You cannot block your own account");
                     return;
-                }
-                if (isTargetSuperAdmin && !isOwner) {
-                   toast.error("You cannot block another Super Admin");
-                   return;
-                }
-                updateUser({
-                  status: user.status === "ACTIVE" ? "BLOCKED" : "ACTIVE",
-                })
-              }}
-              disabled={isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)}
-              className={`p-2 rounded-lg transition-colors ${
-                  (isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner))
-                  ? "text-slate-200 cursor-not-allowed"
-                  : user.status === "ACTIVE" 
-                  ? "text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" 
-                  : "text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer"
-              }`}
-              title={(isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)) ? "Action not allowed" : (user.status === "ACTIVE" ? "Block User" : "Activate User")}
-            >
-              {user.status === "ACTIVE" ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
-            </button>
+                  }
+                  if (isTargetOwner) {
+                      toast.error("You cannot block the Owner");
+                      return;
+                  }
+                  if (isTargetSuperAdmin && !isOwner) {
+                     toast.error("You cannot block another Super Admin");
+                     return;
+                  }
+                  updateUser({
+                    status: user.status === "ACTIVE" ? "BLOCKED" : "ACTIVE",
+                  })
+                }}
+                disabled={isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)}
+                className={`p-2 rounded-lg transition-colors ${
+                    (isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner))
+                    ? "text-slate-200 cursor-not-allowed"
+                    : user.status === "ACTIVE" 
+                    ? "text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" 
+                    : "text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer"
+                }`}
+              >
+                {user.status === "ACTIVE" ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+              </button>
+            </Tooltip>
             
-            <button
-              onClick={() => {
-                if (isSelf) {
-                  setDeleteModal(true);
-                  return;
-                }
-                if (isTargetOwner) {
-                    toast.error("You cannot delete the Owner");
+            <Tooltip content={((isTargetSuperAdmin && !isOwner) || isTargetOwner) ? "Action not allowed" : "Delete User"}>
+              <button
+                onClick={() => {
+                  if (isSelf) {
+                    setDeleteModal(true);
                     return;
-                }
-                if (isTargetSuperAdmin && !isOwner) {
-                   toast.error("You cannot delete another Super Admin");
-                   return;
-                }
-                setDeleteModal(true)
-              }}
-              disabled={(isTargetSuperAdmin && !isOwner) || isTargetOwner}
-              className={`p-2 rounded-lg transition-colors ${
-                ((isTargetSuperAdmin && !isOwner) || isTargetOwner)
-                ? "text-slate-200 cursor-not-allowed" 
-                : "text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
-              }`}
-              title={((isTargetSuperAdmin && !isOwner) || isTargetOwner) ? "Action not allowed" : "Delete User"}
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+                  }
+                  if (isTargetOwner) {
+                      toast.error("You cannot delete the Owner");
+                      return;
+                  }
+                  if (isTargetSuperAdmin && !isOwner) {
+                     toast.error("You cannot delete another Super Admin");
+                     return;
+                  }
+                  setDeleteModal(true)
+                }}
+                disabled={(isTargetSuperAdmin && !isOwner) || isTargetOwner}
+                className={`p-2 rounded-lg transition-colors ${
+                  ((isTargetSuperAdmin && !isOwner) || isTargetOwner)
+                  ? "text-slate-200 cursor-not-allowed" 
+                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                }`}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </Tooltip>
           </div>
         </td>
       </tr>

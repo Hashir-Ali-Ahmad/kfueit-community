@@ -16,6 +16,7 @@ import {
   Trash2, 
   AlertTriangle 
 } from "lucide-react";
+import Tooltip from "@/components/Tooltip";
 
 interface Post {
   _id: string;
@@ -50,7 +51,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
           } else {
             toast.error("Post not found");
           }
-          router.push("/admin");
+          router.push("/moderation");
           return;
         }
         
@@ -58,12 +59,12 @@ export default function PostDetailView({ postId }: { postId: string }) {
           setPost(data.data);
         } else {
           toast.error("Post not found");
-          router.push("/admin");
+          router.push("/moderation");
         }
       } catch (err) {
         console.error("Failed to fetch post:", err);
         toast.error("Failed to fetch post");
-        router.push("/admin");
+        router.push("/moderation");
       } finally {
         setLoading(false);
       }
@@ -139,7 +140,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
         toast.success("Post deleted successfully");
       }
 
-      router.push("/admin")
+      router.push("/moderation")
       
     } catch (error) {
       console.error("Action error:", error);
@@ -201,7 +202,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
         <h3 className="text-lg font-bold text-slate-900 mb-2">Post Not Found</h3>
         <p className="text-slate-500 mb-6">The post you are looking for does not exist or has been removed.</p>
         <button
-          onClick={() => router.push("/admin")}
+          onClick={() => router.push("/moderation")}
           className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 cursor-pointer text-white rounded-xl hover:bg-slate-800 transition-colors font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -220,7 +221,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
         <h3 className="text-lg font-bold text-slate-900 mb-2">Access Denied</h3>
         <p className="text-slate-500 mb-6">You don&rsquo;t have permission to view this post.</p>
         <button
-          onClick={() => router.push("/admin")}
+          onClick={() => router.push("/moderation")}
           className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-colors font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -235,7 +236,7 @@ export default function PostDetailView({ postId }: { postId: string }) {
       {/* Back Button */}
       <div>
         <button
-          onClick={() => router.push("/admin")}
+          onClick={() => router.push("/moderation")}
           className="flex items-center gap-2 text-slate-500 hover:text-slate-900 cursor-pointer transition-colors font-medium group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -262,17 +263,18 @@ export default function PostDetailView({ postId }: { postId: string }) {
             {(canApprove() || canDelete()) && (
               <div className="flex gap-2">
                 {canDelete() && (
-                  <button
-                    onClick={() => {
-                      setPendingAction("DELETE");
-                      setActionModal(true);
-                    }}
-                    disabled={actionLoading}
-                    className="p-2.5 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-xl transition-colors"
-                    title="Delete Post"
-                  >
-                    <Trash2 className="w-5 h-5" />
-                  </button>
+                  <Tooltip content="Delete Post">
+                    <button
+                      onClick={() => {
+                        setPendingAction("DELETE");
+                        setActionModal(true);
+                      }}
+                      disabled={actionLoading}
+                      className="p-2.5 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-xl transition-colors"
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </Tooltip>
                 )}
               </div>
             )}
@@ -322,7 +324,9 @@ export default function PostDetailView({ postId }: { postId: string }) {
                 </div>
                 <div className="overflow-hidden">
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Email</p>
-                  <p className="text-sm font-semibold text-slate-900 truncate" title={post.authorEmail}>{post.authorEmail}</p>
+                  <Tooltip content={post.authorEmail}>
+                    <p className="text-sm font-semibold text-slate-900 truncate">{post.authorEmail}</p>
+                  </Tooltip>
                 </div>
               </div>
             )}

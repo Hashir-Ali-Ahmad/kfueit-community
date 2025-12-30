@@ -15,6 +15,7 @@ import {
   Tag, 
   MoreHorizontal 
 } from "lucide-react";
+import Tooltip from "@/components/Tooltip";
 
 interface Post {
   _id: string;
@@ -290,68 +291,75 @@ export default function ModerationTable() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right">
                     <div className="flex justify-end items-center gap-2">
-                      <button
-                        onClick={() => router.push(`/admin/${post._id}`)}
-                        className="p-2 text-slate-400 hover:text-blue-600 cursor-pointer hover:bg-blue-50 rounded-lg transition-colors"
-                        title="View Details"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <Tooltip content="View Details">
+                        <button
+                          onClick={() => router.push(`/moderation/${post._id}`)}
+                          className="p-2 text-slate-400 hover:text-blue-600 cursor-pointer hover:bg-blue-50 rounded-lg transition-colors"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </Tooltip>
 
                       {canModerate && post.status === "PENDING" && (
                         <>
-                          <button
-                            onClick={() => openActionModal(post._id, "APPROVE", post)}
-                            className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
-                            title="Approve"
-                          >
-                            <Check className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => openActionModal(post._id, "REJECT", post)}
-                            className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
-                            title="Reject"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
+                          <Tooltip content="Approve">
+                            <button
+                              onClick={() => openActionModal(post._id, "APPROVE", post)}
+                              className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                            >
+                              <Check className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content="Reject">
+                            <button
+                              onClick={() => openActionModal(post._id, "REJECT", post)}
+                              className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
                         </>
                       )}
 
                       {canModerate && post.status === "APPROVED" && (
                         <>
-                           <button
-                            onClick={() => openActionModal(post._id, "REJECT", post)}
-                            className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
-                            title="Reject"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => openActionModal(post._id, "DELETE", post)}
-                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                           <Tooltip content="Reject">
+                            <button
+                              onClick={() => openActionModal(post._id, "REJECT", post)}
+                              className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content="Delete">
+                            <button
+                              onClick={() => openActionModal(post._id, "DELETE", post)}
+                              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
                         </>
                       )}
 
                       {canModerate && post.status === "REJECTED" && (
                         <>
-                          <button
-                            onClick={() => openActionModal(post._id, "APPROVE", post)}
-                            className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
-                            title="Re-Approve"
-                          >
-                            <Check className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => openActionModal(post._id, "DELETE", post)}
-                            className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <Tooltip content="Re-Approve">
+                            <button
+                              onClick={() => openActionModal(post._id, "APPROVE", post)}
+                              className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                            >
+                              <Check className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content="Delete">
+                            <button
+                              onClick={() => openActionModal(post._id, "DELETE", post)}
+                              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </Tooltip>
                         </>
                       )}
                     </div>

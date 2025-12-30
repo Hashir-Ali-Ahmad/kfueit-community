@@ -12,6 +12,7 @@ import {
   UserPlus,
   CheckCircle2
 } from "lucide-react";
+import Tooltip from "@/components/Tooltip";
 
 const ROLES = [
   { id: "USER", label: "Student", description: "Standard community access", icon: User },
@@ -74,7 +75,7 @@ export default function CreateUserForm() {
 
   return (
     <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         {/* User Info Section */}
         <div className="p-6 sm:p-8 border-b border-slate-50 space-y-6">
           <label className="block text-sm font-bold text-slate-900 tracking-tight uppercase">
@@ -84,32 +85,34 @@ export default function CreateUserForm() {
           <div className="grid gap-6">
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 ml-1">Full Name</label>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="e.g. John Doe"
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-                <User className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
-              </div>
+              <Tooltip content="Enter the user's full display name" position="top" className="w-full">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="e.g. John Doe"
+                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                  <User className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+                </div>
+              </Tooltip>
             </div>
 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-slate-500 ml-1">University Email</label>
-              <div className="relative">
-                <input
-                  type="email"
-                  placeholder="e.g. user@kfueit.edu.pk"
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  required
-                />
-                <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
-              </div>
+              <Tooltip content="Must be a valid @kfueit.edu.pk email address" position="top" className="w-full">
+                <div className="relative">
+                  <input
+                    type="email"
+                    placeholder="e.g. user@kfueit.edu.pk"
+                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  />
+                  <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+                </div>
+              </Tooltip>
             </div>
           </div>
         </div>
@@ -126,44 +129,43 @@ export default function CreateUserForm() {
               const isSuperAdmin = role.id === "SUPER_ADMIN";
 
               return (
-                <button
-                  type="button"
-                  key={role.id}
-                  onClick={() => {
-                    if (isSuperAdmin && !isOwner) {
-                      toast.error("Only the Owner can create Super Admin accounts");
-                      return;
-                    }
-                    setForm({ ...form, role: role.id });
-                  }}
-                  disabled={isSuperAdmin && !isOwner}
-                  className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group ${
-                    isSelected
-                      ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100 cursor-pointer"
-                      : (isSuperAdmin && !isOwner)
-                      ? "border-slate-50 bg-slate-50/50 opacity-50 cursor-not-allowed"
-                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50 cursor-pointer"
-                  }`}
-                  title={(isSuperAdmin && !isOwner) ? "Only Owner can create Super Admin accounts" : ""}
+                <Tooltip 
+                  key={role.id} 
+                  content={(isSuperAdmin && !isOwner) ? "Only Owner can create Super Admin accounts" : role.description}
+                  className="w-full h-full"
                 >
-                  <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`}>
-                    <Icon size={20} />
-                  </div>
-                  <div>
-                    <span className={`font-bold block text-sm ${isSelected ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"}`}>
-                      {role.label}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-medium">{role.description}</span>
-                  </div>
-                  {isSelected && (
-                    <CheckCircle2 className="w-4 h-4 text-slate-900 absolute top-4 right-4" />
-                  )}
-                  {isSuperAdmin && (
-                    <div className="absolute top-4 right-4 text-slate-300">
-                      <Shield size={16} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSuperAdmin && !isOwner) {
+                        toast.error("Only the Owner can create Super Admin accounts");
+                        return;
+                      }
+                      setForm({ ...form, role: role.id });
+                    }}
+                    disabled={isSuperAdmin && !isOwner}
+                    className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group w-full h-full ${
+                      isSelected
+                        ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100 cursor-pointer"
+                        : (isSuperAdmin && !isOwner)
+                        ? "border-slate-50 bg-slate-50/50 opacity-50 cursor-not-allowed"
+                        : "border-slate-100 hover:border-slate-200 hover:bg-slate-50 cursor-pointer"
+                    }`}
+                  >
+                    <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`}>
+                      <Icon size={20} />
                     </div>
-                  )}
-                </button>
+                    <div>
+                      <span className={`font-bold block text-sm ${isSelected ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"}`}>
+                        {role.label}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-medium">{role.description}</span>
+                    </div>
+                    {isSelected && (
+                      <CheckCircle2 className="w-4 h-4 text-slate-900 absolute top-4 right-4" />
+                    )}
+                  </button>
+                </Tooltip>
               );
             })}
           </div>
