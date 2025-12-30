@@ -1,43 +1,94 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import UserRow from "./UserRow";
-import { Search, Shield } from "lucide-react";
+import { Search, Shield, ChevronLeft, ChevronRight, Users } from "lucide-react";
 
 type RoleFilter = "ALL" | "USER" | "ADMIN" | "MODERATOR" | "SUPER_ADMIN" | "OWNER";
 
 export default function UserTable() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
+  // URL-driven states
+  const currentPage = Number(searchParams.get("page")) || 1;
+  const urlSearch = searchParams.get("search") || "";
+  const urlRole = (searchParams.get("role") as RoleFilter) || "ALL";
+  
+  // Local state for immediate UI feedback
+  const [searchInput, setSearchInput] = useState(urlSearch);
   const [users, setUsers] = useState<any[]>([]);
-  const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
   const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    totalPages: 1,
+    totalUsers: 0,
+    currentPage: 1
+  });
 
   const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "MODERATOR", "SUPER_ADMIN", "OWNER"];
 
-  useEffect(() => {
-    async function fetchUsers() {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (search) params.set("search", search);
-        if (roleFilter !== "ALL") params.set("role", roleFilter);
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (urlSearch) params.set("search", urlSearch);
+      if (urlRole !== "ALL") params.set("role", urlRole);
+      params.set("page", currentPage.toString());
+      params.set("limit", "10");
 
-        const res = await fetch(`/api/super-admin/users?${params.toString()}`);
-        const data = await res.json();
-        setUsers(data.data || []);
-      } catch (err) {
-        console.error("Failed to fetch users:", err);
-      } finally {
-        setLoading(false);
+      const res = await fetch(`/api/super-admin/users?${params.toString()}`);
+      const data = await res.json();
+      
+      if (data.success) {
+        setUsers(data.data.users || []);
+        setPagination(data.data.pagination || { totalPages: 1, totalUsers: 0, currentPage: 1 });
+      } else {
+         setUsers([]);
       }
+    } catch (err) {
+      console.error("Failed to fetch users:", err);
+      setUsers([]);
+    } finally {
+      setLoading(false);
     }
+  }, [urlSearch, urlRole, currentPage]);
 
+  // Fetch users whenever URL parameters change
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  // Update URL for search with debounce
+  useEffect(() => {
     const timer = setTimeout(() => {
-        fetchUsers();
-    }, 300); // Debounce search
+      if (searchInput !== urlSearch) {
+        const params = new URLSearchParams(searchParams);
+        if (searchInput) params.set("search", searchInput);
+        else params.delete("search");
+        params.set("page", "1"); // Search always resets to page 1
+        router.replace(`${pathname}?${params.toString()}`);
+      }
+    }, 400);
 
     return () => clearTimeout(timer);
-  }, [search, roleFilter]);
+  }, [searchInput, urlSearch, pathname, router, searchParams]);
+
+  const handleRoleChange = (role: RoleFilter) => {
+    const params = new URLSearchParams(searchParams);
+    if (role !== "ALL") params.set("role", role);
+    else params.delete("role");
+    params.set("page", "1"); // Filter always resets to page 1
+    router.replace(`${pathname}?${params.toString()}`);
+  }
+  
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > pagination.totalPages) return;
+    const params = new URLSearchParams(searchParams);
+    params.set("page", newPage.toString());
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   function updateUser(updatedUser: any) {
     if (!updatedUser || !updatedUser._id) return;
@@ -48,6 +99,8 @@ export default function UserTable() {
 
   function deleteUser(userId: string) {
     setUsers((prev) => prev.filter((u) => u._id !== userId));
+    // Optionally refresh pagination info
+    fetchUsers();
   }
 
   const roleLabels: Record<string, string> = {
@@ -66,15 +119,22 @@ export default function UserTable() {
         <div className="grid md:grid-cols-2 gap-6">
           {/* Search Field */}
           <div>
-             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Search className="w-3 h-3" /> Search Users
-            </h3>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+                <Search className="w-3 h-3" /> Search Directory
+              </h3>
+              {urlSearch && !loading && (
+                <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                  Global Search Active
+                </span>
+              )}
+            </div>
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search by name, email or badges..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search users by name, email or badges..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all text-sm"
               />
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -90,9 +150,9 @@ export default function UserTable() {
               {roles.map((role) => (
                 <button
                   key={role}
-                  onClick={() => setRoleFilter(role)}
+                  onClick={() => handleRoleChange(role)}
                   className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-all duration-200 cursor-pointer border ${
-                    roleFilter === role
+                    urlRole === role
                       ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                       : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                   }`}
@@ -104,6 +164,22 @@ export default function UserTable() {
           </div>
         </div>
       </div>
+
+      {/* Summary Info */}
+      {!loading && (
+        <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5" />
+            <span>Total: <span className="text-slate-900">{pagination.totalUsers}</span> users found</span>
+          </div>
+          {urlSearch && (
+            <div className="flex items-center gap-1.5 border-l border-slate-100 pl-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+              <span>Showing results for "{urlSearch}"</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Users Table */}
       <div className="overflow-x-auto">
@@ -123,7 +199,7 @@ export default function UserTable() {
                 <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
                   <div className="flex justify-center items-center gap-2">
                     <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                    Loading users...
+                    Updating directory...
                   </div>
                 </td>
               </tr>
@@ -135,6 +211,14 @@ export default function UserTable() {
                       <Search className="w-6 h-6 text-slate-300" />
                     </div>
                     <p>No users found matching your criteria</p>
+                    {urlSearch && (
+                      <button 
+                        onClick={() => setSearchInput("")}
+                        className="text-xs font-bold text-slate-900 underline underline-offset-4"
+                      >
+                        Clear search
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -150,6 +234,34 @@ export default function UserTable() {
             )}
           </tbody>
         </table>
+      </div>
+      
+      {/* Pagination Controls */}
+      <div className="p-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-between">
+        <div className="text-sm text-slate-500">
+          Showing <span className="font-bold text-slate-900">{users.length}</span> of <span className="font-bold text-slate-900">{pagination.totalUsers}</span> users
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handlePageChange(currentPage - 1)}
+            disabled={currentPage <= 1 || loading}
+            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          
+          <span className="text-sm font-medium text-slate-700 px-2">
+            Page {currentPage} of {pagination.totalPages}
+          </span>
+
+          <button
+            onClick={() => handlePageChange(currentPage + 1)}
+            disabled={currentPage >= pagination.totalPages || loading}
+            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </>
   );
