@@ -20,6 +20,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [liked, setLiked] = useState(!!post.isLiked);
   const [count, setCount] = useState<number>(post.heartCount || 0);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isPinning, setIsPinning] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -70,6 +71,11 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
 
       setLiked(data.liked);
       setCount((prev) => (data.liked ? prev + 1 : prev - 1));
+      
+      if (data.liked) {
+        setIsAnimating(true);
+        setTimeout(() => setIsAnimating(false), 600);
+      }
     } catch (error) {
       console.error("Error toggling heart:", error);
     } finally {
@@ -396,15 +402,36 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
         <button
           onClick={toggleHeart}
           disabled={isLoading}
-          className={`group flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+          className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
             liked
               ? "bg-red-50 text-red-600"
               : "text-slate-500 hover:bg-slate-50 hover:text-red-500"
           }`}
         >
+          {/* Particles */}
+          {isAnimating && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              {[...Array(6)].map((_, i) => {
+                const angle = (i * 60) * (Math.PI / 180);
+                const x = Math.cos(angle) * 30;
+                const y = Math.sin(angle) * 30;
+                return (
+                  <div
+                    key={i}
+                    className="absolute w-1.5 h-1.5 bg-red-500 rounded-full animate-particle"
+                    style={{
+                      "--tw-translate-x": `${x}px`,
+                      "--tw-translate-y": `${y}px`,
+                    } as React.CSSProperties}
+                  />
+                );
+              })}
+            </div>
+          )}
+
           <Heart 
             size={18} 
-            className={`transition-transform duration-300 ${liked ? "scale-110 fill-current" : "group-hover:scale-110"}`} 
+            className={`transition-all duration-300 ${liked ? "fill-current" : "group-hover:scale-110"} ${isAnimating ? "animate-heart-pop" : ""}`} 
             fill={liked ? "currentColor" : "none"} 
           />
           <span className="font-semibold text-sm">{count}</span>
