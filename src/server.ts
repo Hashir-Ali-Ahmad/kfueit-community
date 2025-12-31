@@ -41,6 +41,13 @@ app.prepare().then(() => {
       }
     });
 
+    // Join admin dashboard room
+    socket.on("join-admin-room", (callback: any) => {
+      socket.join("admin_dashboard");
+      console.log(`Socket ${socket.id} joined room admin_dashboard`);
+      if (typeof callback === "function") callback(true);
+    });
+
     socket.on("disconnect", () => {
       // console.log("Client disconnected", socket.id);
     });

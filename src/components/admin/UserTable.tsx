@@ -67,17 +67,75 @@ export default function UserTable() {
 
   // Real-time updates
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) {
+        console.log("UserTable: Socket not available yet");
+        return;
+    }
     
+    console.log("UserTable: Joining admin_dashboard room");
+    // Join the admin dashboard room for real-time updates
+    // Use a timeout to detect if the server is acknowledging the join
+    let joined = false;
+    const joinTimeout = setTimeout(() => {
+        if (!joined) {
+             console.warn("UserTable: Server did not acknowledge join-admin-room. Restart required?");
+             toast.warning("Real-time updates inactive. Please restart the dev server to apply server.ts changes.");
+        }
+    }, 2000);
+
+    socket.emit("join-admin-room", (ack: boolean) => {
+        joined = true;
+        clearTimeout(joinTimeout);
+        console.log("UserTable: Successfully joined admin_dashboard room (Ack received)");
+    });
+
     const handleNewUser = () => {
+      console.log("UserTable: new-user event received");
       toast.info("New user registered. Updating list...");
       fetchUsers();
     };
 
+    const handleUserUpdated = (updatedUser: any) => {
+      console.log("UserTable: user-updated received", updatedUser);
+      setUsers((prev) => {
+        // Robust ID comparison helper
+        const isMatch = (u: any) => {
+          const uId = typeof u._id === 'object' ? u._id.toString() : u._id;
+          const upId = typeof updatedUser._id === 'object' ? updatedUser._id.toString() : updatedUser._id;
+          return uId === upId;
+        };
+
+        // If filtering by specific role, and the updated user's new role doesn't match, remove them
+        if (urlRole !== "ALL" && updatedUser.role !== urlRole) {
+           // Also verify the user was actually in the list before checking strictly? 
+           // Filter removes them if they match ID.
+           return prev.filter(u => !isMatch(u));
+        }
+
+        return prev.map((u) => {
+          return isMatch(u) ? updatedUser : u;
+        });
+      });
+    };
+
+    const handleUserDeleted = ({ userId }: { userId: string }) => {
+      console.log("UserTable: user-deleted received", userId);
+      setUsers((prev) => prev.filter((u) => u._id !== userId));
+      // Optional: Update total count if we want strictly accurate numbers without refetch
+      setPagination(prev => ({
+        ...prev,
+        totalUsers: Math.max(0, prev.totalUsers - 1)
+      }));
+    };
+
     socket.on("new-user", handleNewUser);
+    socket.on("user-updated", handleUserUpdated);
+    socket.on("user-deleted", handleUserDeleted);
     
     return () => {
       socket.off("new-user", handleNewUser);
+      socket.off("user-updated", handleUserUpdated);
+      socket.off("user-deleted", handleUserDeleted);
     };
   }, [socket, fetchUsers]);
 
@@ -172,7 +230,7 @@ export default function UserTable() {
                 <button
                   key={role}
                   onClick={() => handleRoleChange(role)}
-                  className={`px-3 py-1.5 rounded-lg font-semibold text-xs transition-all duration-200 cursor-pointer border ${
+                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer border ${
                     urlRole === role
                       ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                       : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"

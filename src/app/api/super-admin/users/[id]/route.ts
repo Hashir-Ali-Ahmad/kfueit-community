@@ -63,17 +63,23 @@ export async function PATCH(
       id,
       updateData,
       { new: true }
-    );
+    ).populate("createdBy", "name email");
 
-    // ⚡ Socket Emit: Notify the user to update their session
+    // ⚡ Socket Emit: Notify the user to update their session AND update admin dashboard
     const io = (global as any).io;
+    console.log("Global IO instance:", !!io); // Debug: Check if io exists
+
     if (io) {
       if (role || badges) {
+        // Notify the specific user to refresh session
         io.to(`user_${id}`).emit("role-updated", { 
           role: user.role, 
           badges: user.badges 
         });
       }
+      // Notify all admins watching the dashboard
+      console.log("Emitting user-updated to admin_dashboard:", user._id); // Debug
+      io.to("admin_dashboard").emit("user-updated", user);
     }
 
     return success(user);
@@ -154,6 +160,12 @@ export async function DELETE(
 
     // 4. Delete the user
     await User.findByIdAndDelete(id);
+
+    // ⚡ Socket Emit: Notify admins
+    const io = (global as any).io;
+    if (io) {
+      io.to("admin_dashboard").emit("user-deleted", { userId: id });
+    }
 
     return success({ message: "User and all associated data deleted successfully" });
   } catch (err: any) {
