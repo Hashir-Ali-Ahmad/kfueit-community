@@ -135,15 +135,22 @@ export async function POST(req: Request) {
       const io = (global as any).io;
       
       // Silent update for Feed
-      if (post.status === "APPROVED" && io) {
+      // SECURITY: Do not emit 'new-post' globally for Harassment to prevent leaking report existence
+      if (post.status === "APPROVED" && io && post.section !== "HARASSMENT") {
         io.emit("new-post", { section: post.section });
       }
 
       if (post.section === "HARASSMENT") {
-        // Notify Super Admins and Owners ONLY
+        // Notify Super Admins, Owners, AND Committee Members
         const recipients = await User.find({
-          role: { $in: ["SUPER_ADMIN", "OWNER"] }
-        }).select("_id");
+          $or: [
+            { role: { $in: ["SUPER_ADMIN", "OWNER"] } },
+            { badges: "HARASSMENT_COMMITTEE" }
+          ]
+        }).select("_id role badges");
+
+        console.log(`[Harassment Notification] Found ${recipients.length} recipients.`);
+        recipients.forEach(r => console.log(` - Recipient: ${r._id} (${r.role}) [${r.badges}]`));
         
         for (const recipient of recipients) {
           await sendNotification(

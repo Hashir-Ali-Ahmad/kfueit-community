@@ -68,11 +68,14 @@ export default function UserTable() {
   // Real-time updates
   useEffect(() => {
     if (!socket) return;
+    
     const handleNewUser = () => {
       toast.info("New user registered. Updating list...");
       fetchUsers();
     };
+
     socket.on("new-user", handleNewUser);
+    
     return () => {
       socket.off("new-user", handleNewUser);
     };

@@ -166,7 +166,8 @@ export async function PATCH(
             const io = (global as any).io;
 
             // Silent update for Feed
-            if (action === "APPROVE" && io) {
+            // SECURITY: Do not emit 'new-post' globally for Harassment
+            if (action === "APPROVE" && io && post.section !== "HARASSMENT") {
                  io.emit("new-post", { section: post.section });
             }
 

@@ -59,17 +59,19 @@ export default function NotificationBell() {
   useEffect(() => {
     if (!socket) return;
 
-    socket.on("notification", (newNotification: ClientNotification) => {
+    const handleNewNotification = (newNotification: ClientNotification) => {
       // Note: Sound and Toast are handled globally in NotificationListener.tsx
       // We only update the local list here.
 
       // Update state
       setNotifications((prev) => [newNotification, ...prev]);
       setUnreadCount((prev) => prev + 1);
-    });
+    };
+
+    socket.on("notification", handleNewNotification);
 
     return () => {
-      socket.off("notification");
+      socket.off("notification", handleNewNotification);
     };
   }, [socket]); // Removed router dep as it's unused in this effect now
 

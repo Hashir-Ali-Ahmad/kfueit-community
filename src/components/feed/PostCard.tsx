@@ -57,9 +57,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
     socket.on("reaction-updated", handleReactionUpdate);
 
     return () => {
-      if (post.type === "POLL") {
-          socket.off("poll-updated", handlePollUpdate);
-      }
+      socket.off("poll-updated", handlePollUpdate);
       socket.off("reaction-updated", handleReactionUpdate);
     };
   }, [socket, post._id, post.type]);
