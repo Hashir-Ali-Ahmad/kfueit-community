@@ -1,5 +1,6 @@
-import Notification from "@/models/Notification";
+import UserNotification from "@/models/UserNotification";
 import { connectDB } from "@/lib/db";
+import mongoose from "mongoose";
 
 // Access global io
 const getIO = () => (global as any).io;
@@ -23,25 +24,40 @@ export async function sendNotification(
   try {
     await connectDB();
 
-    const notification = await Notification.create({
-      recipient: recipientId,
+    const newNotification = {
+      _id: new mongoose.Types.ObjectId(),
       type,
       title,
       message,
       link,
       isRead: false,
-    });
+      createdAt: new Date(),
+    };
+
+    await UserNotification.findOneAndUpdate(
+      { user: recipientId },
+      {
+        $push: {
+          notifications: {
+            $each: [newNotification],
+            $position: 0, // Add to top
+            $slice: 50    // Keep only last 50
+          }
+        },
+        $inc: { unreadCount: 1 }
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
 
     const io = getIO();
     if (io) {
       // Emit to the specific user room
-      io.to(`user_${recipientId}`).emit("notification", notification);
-      // console.log(`Notification sent to user_${recipientId}`);
+      io.to(`user_${recipientId}`).emit("notification", newNotification);
     } else {
       console.warn("Socket.IO instance not found on global object.");
     }
 
-    return notification;
+    return newNotification;
   } catch (error) {
     console.error("Error sending notification:", error);
     return null;

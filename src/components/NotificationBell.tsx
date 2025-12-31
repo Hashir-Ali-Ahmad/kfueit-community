@@ -6,7 +6,6 @@ import { useSocket } from "@/components/SocketContext";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { INotification } from "@/models/Notification";
 
 // We need a partial interface for the client-side since we can't import the Mongoose document type directly effectively
 interface ClientNotification {
