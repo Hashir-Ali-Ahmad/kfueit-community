@@ -73,8 +73,13 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
 
-    async jwt({ token }) {
+    async jwt({ token, trigger, session }) {
       if (!token.email) return token;
+
+      // Optimistic update from client-side trigger
+      if (trigger === "update" && session) {
+         return { ...token, ...session };
+      }
 
       await connectDB();
 

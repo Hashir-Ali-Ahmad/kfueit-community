@@ -65,6 +65,17 @@ export async function PATCH(
       { new: true }
     );
 
+    // ⚡ Socket Emit: Notify the user to update their session
+    const io = (global as any).io;
+    if (io) {
+      if (role || badges) {
+        io.to(`user_${id}`).emit("role-updated", { 
+          role: user.role, 
+          badges: user.badges 
+        });
+      }
+    }
+
     return success(user);
   } catch (err: any) {
     console.error("PATCH error:", err);

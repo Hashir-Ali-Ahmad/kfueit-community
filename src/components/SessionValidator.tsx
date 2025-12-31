@@ -4,10 +4,30 @@ import { useSession, signOut } from "next-auth/react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useSocket } from "@/components/SocketContext";
 
 export default function SessionValidator() {
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const router = useRouter();
+  const { socket } = useSocket();
+
+  // Listen for role updates
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleRoleUpdate = async (data: any) => {
+      console.log("Role/Badges updated:", data);
+      await update(); // This triggers the jwt callback on backend
+      toast.info("Your permissions have been updated.");
+      router.refresh(); // Refresh current page to apply new permissions
+    };
+
+    socket.on("role-updated", handleRoleUpdate);
+
+    return () => {
+      socket.off("role-updated", handleRoleUpdate);
+    };
+  }, [socket, update, router]);
 
   useEffect(() => {
     // If no session after loading, user was logged out
