@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Tooltip from "@/components/Tooltip";
+import NotificationBell from "@/components/NotificationBell";
 import {
   Newspaper,
   PenSquare,
@@ -122,6 +123,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-4 pl-4 border-l border-slate-200">
             {session ? (
               <div className="flex items-center gap-4">
+                <NotificationBell />
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200">
                     <User className="w-4 h-4" />
@@ -155,18 +157,22 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* MOBILE MENU BUTTON */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors relative z-50"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
-          </button>
+          {/* MOBILE MENU & NOTIFICATIONS */}
+          <div className="md:hidden flex items-center">
+            {session && <NotificationBell />}
+            
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors relative z-50"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

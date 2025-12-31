@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import UserRow from "./UserRow";
 import { Search, Shield, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { useSocket } from "@/components/SocketContext";
+import { toast } from "sonner";
 
 type RoleFilter = "ALL" | "USER" | "ADMIN" | "MODERATOR" | "SUPER_ADMIN" | "OWNER";
 
@@ -26,6 +28,8 @@ export default function UserTable() {
     totalUsers: 0,
     currentPage: 1
   });
+
+  const { socket } = useSocket();
 
   const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "MODERATOR", "SUPER_ADMIN", "OWNER"];
 
@@ -60,6 +64,19 @@ export default function UserTable() {
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
+
+  // Real-time updates
+  useEffect(() => {
+    if (!socket) return;
+    const handleNewUser = () => {
+      toast.info("New user registered. Updating list...");
+      fetchUsers();
+    };
+    socket.on("new-user", handleNewUser);
+    return () => {
+      socket.off("new-user", handleNewUser);
+    };
+  }, [socket, fetchUsers]);
 
   // Update URL for search with debounce
   useEffect(() => {

@@ -64,6 +64,12 @@ export const authOptions: NextAuthOptions = {
         role: "USER",
       });
 
+      // 🔹 Emit new user event (for Admin Dashboard)
+      const io = (global as any).io;
+      if (io) {
+        io.emit("new-user");
+      }
+
       return true;
     },
 

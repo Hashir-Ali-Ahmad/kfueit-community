@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
 import User from "@/models/User";
 import { requireAuth } from "@/lib/reqAuth";
+import { sendNotification } from "@/lib/notifications";
 
 export async function GET(req: Request) {
   try {
@@ -128,6 +129,83 @@ export async function POST(req: Request) {
       createdAt: now,
       pollOptions: formattedPollOptions,
     });
+
+    // --- NOTIFICATIONS START ---
+    try {
+      const io = (global as any).io;
+      
+      // Silent update for Feed
+      if (post.status === "APPROVED" && io) {
+        io.emit("new-post", { section: post.section });
+      }
+
+      if (post.section === "HARASSMENT") {
+        // Notify Super Admins and Owners ONLY
+        const recipients = await User.find({
+          role: { $in: ["SUPER_ADMIN", "OWNER"] }
+        }).select("_id");
+        
+        for (const recipient of recipients) {
+          await sendNotification(
+            recipient._id.toString(),
+            "HARASSMENT_REPORT",
+            "New Harassment Report",
+            "A new harassment report has been submitted.",
+            "/moderation?section=HARASSMENT"
+          );
+        }
+
+        // Notify the Author (Confirmation)
+        await sendNotification(
+          post.author.toString(),
+          "HARASSMENT_REPORT",
+          "Complaint Received",
+          "We received your harassment complaint. Harassment Committee will contact You after approval of your complaint."
+          // No link provided, so no "View" button
+        );
+      } else if (post.status === "PENDING") {
+        // Notify Moderators and above
+        const recipients = await User.find({
+          role: { $in: ["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"] }
+        }).select("_id");
+
+        for (const recipient of recipients) {
+          await sendNotification(
+            recipient._id.toString(),
+            "NEW_POST",
+            "New Pending Post",
+            "A new post is waiting for review.",
+            "/moderation"
+          );
+        }
+
+        // Notify the Author (Pending Confirmation)
+        await sendNotification(
+          post.author.toString(),
+          "NEW_POST",
+          "Post Submitted",
+          "Your post is pending approval.",
+          // No link or link to feed (it won't show up yet though)
+        );
+      } else if ((post.section === "ANNOUNCEMENT" || post.section === "POLL") && post.status === "APPROVED") {
+        // Broadcast to all online users (Toast only)
+        if (io) {
+          const title = post.section === "POLL" ? "📊 New Poll" : "📢 New Announcement";
+          const message = post.section === "POLL" ? "A new poll has been started. Cast your vote!" : "A new announcement has been posted.";
+          
+          io.emit("notification", {
+            title,
+            message,
+            link: "/", // Link to feed
+            createdAt: new Date(),
+          });
+        }
+      }
+    } catch (notifError) {
+      console.error("Notification error:", notifError);
+      // Don't fail the request if notifications fail
+    }
+    // --- NOTIFICATIONS END ---
 
     return NextResponse.json({ success: true, data: post });
   } catch (error) {

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Heart, Trash2, Pin, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import Tooltip from "@/components/Tooltip";
+import { useSocket } from "@/components/SocketContext";
 
 interface Props {
   post: any;
@@ -17,6 +18,7 @@ interface Props {
 export default function PostCard({ post, onDelete, onPin }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
+  const { socket } = useSocket();
   const [liked, setLiked] = useState(!!post.isLiked);
   const [count, setCount] = useState<number>(post.heartCount || 0);
   const [isLoading, setIsLoading] = useState(false);
@@ -32,6 +34,35 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
   const [votedOption, setVotedOption] = useState<number | null>(post.votedOption ?? null);
   const [pollOptions, setPollOptions] = useState(post.pollOptions || []);
   const [isVoting, setIsVoting] = useState(false);
+
+  // Listen for real-time poll updates
+  useEffect(() => {
+    if (!socket) return;
+
+    const handlePollUpdate = (data: any) => {
+      if (data.postId === post._id) {
+        setPollOptions(data.pollOptions);
+      }
+    };
+    
+    const handleReactionUpdate = (data: any) => {
+      if (data.postId === post._id) {
+         setCount(data.heartCount);
+      }
+    }
+
+    if (post.type === "POLL") {
+        socket.on("poll-updated", handlePollUpdate);
+    }
+    socket.on("reaction-updated", handleReactionUpdate);
+
+    return () => {
+      if (post.type === "POLL") {
+          socket.off("poll-updated", handlePollUpdate);
+      }
+      socket.off("reaction-updated", handleReactionUpdate);
+    };
+  }, [socket, post._id, post.type]);
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
   const isModerator = session?.user?.role === "MODERATOR";
@@ -70,7 +101,12 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
       const data = await res.json();
 
       setLiked(data.liked);
-      setCount((prev) => (data.liked ? prev + 1 : prev - 1));
+      if (typeof data.newHeartCount === 'number') {
+        setCount(data.newHeartCount);
+      } else {
+        // Fallback (shouldn't happen with new API)
+        setCount((prev) => (data.liked ? prev + 1 : prev - 1));
+      }
       
       if (data.liked) {
         setIsAnimating(true);

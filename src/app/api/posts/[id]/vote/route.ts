@@ -51,8 +51,18 @@ export async function POST(
         $push: { votes: { user: session.user.id, optionIndex } },
         $inc: { [`pollOptions.${optionIndex}.voteCount`]: 1 },
       },
-      { new: true }
+      { new: true, timestamps: false }
     );
+
+    // --- SOCKET EMIT START ---
+    const io = (global as any).io;
+    if (io) {
+      io.emit("poll-updated", {
+        postId: id,
+        pollOptions: updatedPost.pollOptions,
+      });
+    }
+    // --- SOCKET EMIT END ---
 
     return NextResponse.json({
       success: true,

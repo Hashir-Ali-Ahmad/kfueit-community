@@ -2,7 +2,8 @@
 import RoleGuard from "@/components/RoleGuard";
 import { useEffect, useState } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { AlertTriangle, Clock, RefreshCw, Search, X } from "lucide-react";
+import { AlertTriangle, Clock, Search, X, ArrowUp } from "lucide-react";
+import { useSocket } from "@/components/SocketContext";
 
 export default function HarassmentPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -13,8 +14,58 @@ export default function HarassmentPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [newPostsCount, setNewPostsCount] = useState(0);
+  const { socket } = useSocket();
 
   const times = ["ALL", "TODAY", "WEEK", "MONTH"];
+
+  // Real-time updates
+  useEffect(() => {
+    if (!socket) return;
+    const handleNewPost = (data: any) => {
+      if (data.section === "HARASSMENT") {
+        setNewPostsCount(prev => prev + 1);
+      }
+    };
+    socket.on("new-post", handleNewPost);
+
+    const handlePostDeleted = (data: { postId: string }) => {
+      setPosts((prev) => prev.filter((p) => p._id !== data.postId));
+    };
+
+    const handlePostPinned = () => {
+      setRefreshKey((prev) => prev + 1);
+    };
+
+    const handleStatusChanged = (data: { postId: string, status: string, section: string, action?: string }) => {
+      if (data.section !== "HARASSMENT") return;
+
+      // If the post is no longer APPROVED (e.g. Rejected, Deleted, or Pending), remove it
+      if (data.status !== "APPROVED" || data.action === "DELETE") {
+        setPosts((prev) => prev.filter((p) => String(p._id) !== String(data.postId)));
+      } else {
+        // If it just became APPROVED, refresh to show it
+        setRefreshKey((prev) => prev + 1);
+      }
+    };
+
+    socket.on("post-deleted", handlePostDeleted);
+    socket.on("post-pinned", handlePostPinned);
+    socket.on("post-status-changed", handleStatusChanged);
+
+    return () => {
+      socket.off("new-post", handleNewPost);
+      socket.off("post-deleted", handlePostDeleted);
+      socket.off("post-pinned", handlePostPinned);
+      socket.off("post-status-changed", handleStatusChanged);
+    };
+  }, [socket]);
+
+  const handleShowNewPosts = () => {
+    setRefreshKey(prev => prev + 1);
+    setNewPostsCount(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Debounce search input
   useEffect(() => {
@@ -35,6 +86,9 @@ export default function HarassmentPage() {
         params.set("time", time);
         params.set("section", "HARASSMENT");
         if (search) params.set("search", search);
+        
+        // Cache-buster
+        params.set("_v", String(Date.now()));
 
         const res = await fetch(`/api/feed?${params.toString()}`);
         const data = await res.json();
@@ -57,7 +111,16 @@ export default function HarassmentPage() {
       allowedRoles={["SUPER_ADMIN", "OWNER"]} 
       allowedBadges={["HARASSMENT_COMMITTEE"]}
     >
-      <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative">
+          {newPostsCount > 0 && (
+            <button 
+              onClick={handleShowNewPosts}
+              className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-slate-700"
+            >
+              <ArrowUp size={20} />
+              See {newPostsCount} New Complaint{newPostsCount > 1 ? 's' : ''}
+            </button>
+          )}
           <div className="max-w-7xl mx-auto">
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -75,15 +138,6 @@ export default function HarassmentPage() {
                   Strict confidentiality is required.
                 </p>
               </div>
-
-              <button
-                onClick={() => setRefreshKey(prev => prev + 1)}
-                disabled={loading}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:text-blue-600 transition-all shadow-sm cursor-pointer disabled:opacity-70"
-              >
-                <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-                {loading ? "Refreshing..." : "Refresh List"}
-              </button>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

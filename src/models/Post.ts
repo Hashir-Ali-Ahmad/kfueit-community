@@ -10,10 +10,11 @@ export interface IPost extends Document {
   approvedAt?: Date | null;
   heartCount: number;
   isPinned: boolean;
+  pinnedAt?: Date | null;
   type: "TEXT" | "POLL";
   pollOptions: { text: string; voteCount: number }[];
-  // hearts: number;
-  // heartedBy: mongoose.Types.ObjectId[];
+  votes: { user: mongoose.Types.ObjectId; optionIndex: number }[];
+  reactions: { user: mongoose.Types.ObjectId; createdAt: Date }[];
   createdAt: Date;
 }
 
@@ -67,6 +68,11 @@ const PostSchema = new Schema<IPost>(
     isPinned: {
       type: Boolean,
       default: false,
+    },
+
+    pinnedAt: {
+      type: Date,
+      default: null,
     },
 
     type: {

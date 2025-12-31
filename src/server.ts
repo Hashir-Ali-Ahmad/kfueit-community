@@ -1,0 +1,52 @@
+import { createServer } from "http";
+import { parse } from "url";
+import next from "next";
+import { Server } from "socket.io";
+
+const dev = process.env.NODE_ENV !== "production";
+const hostname = "localhost";
+const port = 3000;
+
+// Initialize Next.js
+const app = next({ dev, hostname, port });
+const handle = app.getRequestHandler();
+
+app.prepare().then(() => {
+  const httpServer = createServer(async (req, res) => {
+    try {
+      const parsedUrl = parse(req.url!, true);
+      await handle(req, res, parsedUrl);
+    } catch (err) {
+      console.error("Error occurred handling", req.url, err);
+      res.statusCode = 500;
+      res.end("internal server error");
+    }
+  });
+
+  // Initialize Socket.io
+  const io = new Server(httpServer, {
+    path: "/api/socket/io", // Custom path to avoid conflicts
+    addTrailingSlash: false,
+  });
+
+  // Make io accessible globally for API routes
+  (global as any).io = io;
+
+  io.on("connection", (socket) => {
+    // Join user-specific room
+    socket.on("join-user-room", (userId) => {
+      if (userId) {
+        socket.join(`user_${userId}`);
+        console.log(`Socket ${socket.id} joined room user_${userId}`);
+      }
+    });
+
+    socket.on("disconnect", () => {
+      // console.log("Client disconnected", socket.id);
+    });
+  });
+
+  httpServer.listen(port, () => {
+    console.log(`> Ready on http://${hostname}:${port}`);
+  });
+});

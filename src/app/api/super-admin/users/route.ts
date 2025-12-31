@@ -93,6 +93,11 @@ export async function POST(req: Request) {
       createdBy: session.user.id,
     });
 
+    const io = (global as any).io;
+    if (io) {
+      io.emit("new-user");
+    }
+
     return success(user, 201);
   } catch {
     return error("Unauthorized", 401);

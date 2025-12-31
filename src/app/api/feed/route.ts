@@ -38,8 +38,8 @@ export async function GET(req: NextRequest) {
        if (!isCommittee && !isOwnerOrSuper) {
            return NextResponse.json({ message: "Unauthorized", posts: [] }, { status: 403 });
        }
-       // For Harassment section, we want to see PENDING complaints as well
-       delete filter.status;
+       // Only show APPROVED harassment posts
+       filter.status = "APPROVED";
        filter.section = "HARASSMENT";
     } else if (excludeHarassment) {
       // When excluding harassment, show all sections except HARASSMENT
@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
     }
 
     const posts = await Post.find(filter)
-      .sort({ isPinned: -1, approvedAt: -1, updatedAt: -1 })
+      .sort({ isPinned: -1, pinnedAt: -1, approvedAt: -1 })
       .skip(skip)
       .limit(limit)
       .populate("author", "name email role badges")

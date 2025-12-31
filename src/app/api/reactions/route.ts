@@ -63,21 +63,37 @@ export async function POST(req: NextRequest) {
 
     // ❤️ REMOVE HEART
     if (post) {
-      await Post.findByIdAndUpdate(postId, {
+      const updatedPost = await Post.findByIdAndUpdate(postId, {
         $pull: { reactions: { user: session.user.id } },
         $inc: { heartCount: -1 },
-      });
+      }, { new: true, timestamps: false });
 
-      return NextResponse.json({ liked: false });
+      const io = (global as any).io;
+      if (io) {
+        io.emit("reaction-updated", {
+          postId,
+          heartCount: updatedPost.heartCount,
+        });
+      }
+
+      return NextResponse.json({ liked: false, newHeartCount: updatedPost.heartCount });
     }
 
     // ❤️ ADD HEART
-    await Post.findByIdAndUpdate(postId, {
+    const updatedPost = await Post.findByIdAndUpdate(postId, {
       $push: { reactions: { user: session.user.id } },
       $inc: { heartCount: 1 },
-    });
+    }, { new: true, timestamps: false });
 
-    return NextResponse.json({ liked: true });
+    const io = (global as any).io;
+    if (io) {
+      io.emit("reaction-updated", {
+        postId,
+        heartCount: updatedPost.heartCount,
+      });
+    }
+
+    return NextResponse.json({ liked: true, newHeartCount: updatedPost.heartCount });
   } catch (error) {
     console.error("Error in reactions POST route:", error);
     return NextResponse.json(

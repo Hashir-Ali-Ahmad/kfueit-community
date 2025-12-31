@@ -2,8 +2,9 @@
 
 import { useEffect, useState, Suspense } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { RefreshCw, Grid, Clock, Search, X } from "lucide-react";
+import { RefreshCw, Grid, Clock, Search, X, ArrowUp } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSocket } from "@/components/SocketContext";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
@@ -23,6 +24,57 @@ function FeedContent() {
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [searchInput, setSearchInput] = useState(search);
+  const [newPostsCount, setNewPostsCount] = useState(0);
+  const { socket } = useSocket();
+
+  // Listen for new posts
+  useEffect(() => {
+    if (!socket) return;
+    const handleNewPost = (data: any) => {
+      // Ignore Harassment posts on main feed
+      if (data.section === "HARASSMENT") return;
+
+      // Only show if relevant to current filter
+      if (section === "ALL" || section === data.section) {
+         setNewPostsCount(prev => prev + 1);
+      }
+    };
+    socket.on("new-post", handleNewPost);
+
+    const handlePostDeleted = (data: { postId: string }) => {
+      setPosts((prev) => prev.filter((p) => p._id !== data.postId));
+    };
+    
+    const handlePostPinned = () => {
+      // Refresh the feed to handle re-sorting and unpinning of others
+      setRefreshKey((prev) => prev + 1);
+    };
+
+    const handleStatusChanged = (data: { postId: string, status: string, action?: string }) => {
+       // If a post currently in the feed gets REJECTED or DELETED, remove it instantly.
+       // We check both status and action to be safe.
+       if (data.status === "REJECTED" || data.action === "REJECT" || data.action === "DELETE") {
+          setPosts((prev) => prev.filter((p) => String(p._id) !== String(data.postId)));
+       }
+    };
+
+    socket.on("post-deleted", handlePostDeleted);
+    socket.on("post-pinned", handlePostPinned);
+    socket.on("post-status-changed", handleStatusChanged);
+
+    return () => {
+      socket.off("new-post", handleNewPost);
+      socket.off("post-deleted", handlePostDeleted);
+      socket.off("post-pinned", handlePostPinned);
+      socket.off("post-status-changed", handleStatusChanged);
+    };
+  }, [socket, section]);
+
+  const handleShowNewPosts = () => {
+    setRefreshKey(prev => prev + 1);
+    setNewPostsCount(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Sync search input with URL param (e.g. on back/forward)
   useEffect(() => {
@@ -89,6 +141,9 @@ function FeedContent() {
           console.log(`[FeedPage] Fetching posts with ALL sections (excluding harassment)`);
         }
 
+        // Add cache-buster to ensure fresh data on every refreshKey change
+        params.set("_v", String(Date.now()));
+
         const url = `/api/feed?${params.toString()}`;
         console.log(`[FeedPage] Request URL: ${url}`);
         
@@ -119,21 +174,22 @@ function FeedContent() {
   
 
   return (
-    <div className="bg-slate-50">
+    <div className="bg-slate-50 relative">
+      {newPostsCount > 0 && (
+        <button 
+          onClick={handleShowNewPosts}
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-slate-700"
+        >
+          <ArrowUp size={20} />
+          See {newPostsCount} New Post{newPostsCount > 1 ? 's' : ''}
+        </button>
+      )}
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 pt-24 min-h-screen">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight">Community Feed</h1>
           <p className="text-slate-500 mt-2 text-lg">Stay updated with the latest news and discussions.</p>
         </div>
-        <button
-          onClick={() => setRefreshKey((prev) => prev + 1)}
-          disabled={loading}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 hover:text-gray-900 transition-all shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-wait"
-        >
-          <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-          {loading ? "Refreshing..." : "Refresh Feed"}
-        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">

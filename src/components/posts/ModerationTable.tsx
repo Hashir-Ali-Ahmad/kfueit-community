@@ -19,6 +19,7 @@ import {
   FileText
 } from "lucide-react";
 import Tooltip from "@/components/Tooltip";
+import { useSocket } from "@/components/SocketContext";
 
 interface Post {
   _id: string;
@@ -39,6 +40,7 @@ export default function ModerationTable() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
+  const { socket } = useSocket();
 
   // URL-driven states
   const currentPage = Number(searchParams.get("page")) || 1;
@@ -111,6 +113,104 @@ export default function ModerationTable() {
   useEffect(() => {
     fetchPosts();
   }, [fetchPosts]);
+
+  // Real-time updates for Moderation/Harassment
+  useEffect(() => {
+    if (!socket) return;
+    const handleNotification = (notif: any) => {
+      // If we receive a relevant notification, refresh the table
+      if (notif.type === "NEW_POST" || notif.type === "HARASSMENT_REPORT") {
+          toast.info("New content received. Refreshing...");
+          fetchPosts();
+      }
+    };
+
+    const handlePostDeleted = (data: { postId: string }) => {
+      setPosts((prev) => prev.filter((p) => p._id !== data.postId));
+    };
+
+    const handlePostPinned = () => {
+      fetchPosts();
+    };
+
+    const handleStatusChanged = (data: { postId: string, status: string, section: string, action?: string }) => {
+      // Logic for all filters (Status and Category)
+      const matchesCategory = categoryFilter === "ALL" || data.section === categoryFilter;
+      const isDeleted = data.action === "DELETE";
+
+      // 1. If deleted, ALWAYS remove
+      if (isDeleted) {
+        setPosts((prev) => {
+          const exists = prev.some(p => p._id === data.postId);
+          if (exists) {
+            setPagination(p => ({ ...p, totalPosts: Math.max(0, p.totalPosts - 1) }));
+            return prev.filter((p) => p._id !== data.postId);
+          }
+          return prev;
+        });
+        return;
+      }
+
+      // 2. If Category doesn't match anymore, remove
+      if (!matchesCategory) {
+        setPosts((prev) => {
+           const exists = prev.some(p => p._id === data.postId);
+           if (exists) {
+             setPagination(p => ({ ...p, totalPosts: Math.max(0, p.totalPosts - 1) }));
+             return prev.filter((p) => p._id !== data.postId);
+           }
+           return prev;
+        });
+        return;
+      }
+
+      // 3. Status Filtering Logic
+      if (statusFilter === "ALL") {
+         // In "ALL", we keep the post but update its status label
+         setPosts((prev) => 
+           prev.map((p) => 
+             p._id === data.postId 
+               ? { ...p, status: data.status as "PENDING" | "APPROVED" | "REJECTED" } 
+               : p
+           )
+         );
+      } else {
+         // In specific filters ("PENDING", "APPROVED", etc.), if status mismatch -> Remove
+         if (data.status !== statusFilter) {
+            setPosts((prev) => {
+              const exists = prev.some(p => p._id === data.postId);
+              if (exists) {
+                setPagination(p => ({ ...p, totalPosts: Math.max(0, p.totalPosts - 1) }));
+                return prev.filter((p) => p._id !== data.postId);
+              }
+              return prev;
+            });
+         } else {
+            // This case handles if a post somehow "entered" the view? 
+            // Realistically we only update existing items here.
+            setPosts((prev) => 
+               prev.map((p) => 
+                 p._id === data.postId 
+                   ? { ...p, status: data.status as "PENDING" | "APPROVED" | "REJECTED" } 
+                   : p
+               )
+            );
+         }
+      }
+    };
+
+    socket.on("notification", handleNotification);
+    socket.on("post-deleted", handlePostDeleted);
+    socket.on("post-pinned", handlePostPinned);
+    socket.on("post-status-changed", handleStatusChanged);
+
+    return () => {
+      socket.off("notification", handleNotification);
+      socket.off("post-deleted", handlePostDeleted);
+      socket.off("post-pinned", handlePostPinned);
+      socket.off("post-status-changed", handleStatusChanged);
+    };
+  }, [socket, fetchPosts]);
 
   // Handle URL updates
   const updateParams = (updates: Record<string, string | null>) => {

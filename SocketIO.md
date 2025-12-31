@@ -40,7 +40,7 @@ Since the platform currently focuses on Posts, Polls, and Moderation, notificati
 
 ### C. Sound & Mobile
 *   **Audio:** A short, professional "ping" sound will play for new notifications.
-*   **Mobile Web:** Since this is a web app, notifications work while the browser tab is open. (Note: True background push notifications require Service Workers/PWA, which can be a Phase 2 addition).
+*   **Mobile Web:** Since this is a web app, notifications work while the browser tab is open.
 
 ---
 
@@ -57,92 +57,44 @@ Since the platform currently focuses on Posts, Polls, and Moderation, notificati
 
 ---
 
-## 5. Technical Implementation Steps
+## 5. Phase 2: PWA & Background Push Notifications
 
-
-
-1.  **Server Setup:**
-
-    *   Create `src/server.ts` using `http` and `socket.io`.
-
-    *   Update `package.json` scripts: `"dev": "ts-node src/server.ts"`.
-
-2.  **Global Provider:**
-
-    *   Create `SocketContext.tsx` to allow any component to access the `socket` instance.
-
-3.  **API Integration:**
-
-    *   Update Post and Reaction APIs to "emit" events to the connected socket server.
-
-4.  **UI Components:**
-
-    *   Implement `NotificationBell.tsx`.
-
-    *   Add real-time listeners to `UserTable.tsx`, `ModerationTable.tsx`, and `PostCard.tsx`.
-
-
-
----
-
-
-
-## 6. Phase 2: PWA & Background Push Notifications
-
-
-
-While Socket.io is perfect for real-time updates when the app is **open**, it cannot reach users when their browser tab is **closed**. Phase 2 solves this by converting the platform into a **Progressive Web App (PWA)**.
-
-
+Phase 2 converts the platform into a **Progressive Web App (PWA)** to reach users even when the browser is closed.
 
 ### A. Key Features
+*   **Home Screen Installation:** Install as a native app on Android/iOS.
+*   **Web Push API:** System-level lock-screen notifications.
+*   **Push Services:** Integration with **Firebase Cloud Messaging (FCM)** for Android and **Apple Push Notification service (APNs)** via standard Web Push protocols.
 
-*   **Home Screen Installation:** Users can "Install" the community platform on their Android or iPhone as a native app.
+### B. Technical Integration & Offline Detection
+*   **Service Worker:** A background script that listens for "Push" events from the server.
+*   **Offline Detection:** The server knows a user is offline when the Socket.io `disconnect` event triggers. We track "active" status in the database to decide whether to send a Socket message (online) or a Push notification (offline).
 
-*   **Web Push API:** Enables **system-level notifications** (similar to WhatsApp or Facebook) that appear on the user's lock screen even if they aren't using the app.
+### C. Offline Caching Strategy
+*   **Data Persistence:** The Service Worker will cache the latest **Posts, Polls, and User Profile** data.
+*   **Media:** Critical UI icons and low-res avatars will be cached for instant loading on poor university Wi-Fi.
 
-*   **App Icon Badging:** The app icon on the home screen can show a red dot/number for unread notifications.
-
-*   **Offline Mode:** Users can view cached posts even without an internet connection.
-
-
-
-### B. Technical Integration
-
-*   **Service Worker:** A background script that stays active even when the site is closed. It listens for "Push" events from the server.
-
-*   **Manifest.json:** Defines the app's name, icons, and theme colors for the mobile OS.
-
-*   **VAPID Keys:** Secure keys used to identify our server to the Google/Apple push notification services.
-
-
-
-### C. Synergy with Socket.io
-
-1.  **Site Open:** Socket.io handles everything (Fast, light, in-app toasts).
-
-2.  **Site Closed:** The server detects the user is offline and automatically sends a **Web Push Notification** instead.
-
-
+### D. User Permission Flow
+*   Users will be prompted once with a professional modal: *"Stay updated with campus life. Enable notifications?"*
+*   **Fallback:** If denied, the system will fallback to in-app Socket.io toasts only (no lock-screen alerts).
 
 ---
 
+## 6. Technical Implementation Steps
 
+1.  **Server Setup:** Create `src/server.ts` using `http` and `socket.io`.
+2.  **Global Provider:** Create `SocketContext.tsx` for global socket access.
+3.  **API Integration:** Update Post/Reaction APIs to "emit" events.
+4.  **UI Components:** Implement `NotificationBell.tsx` and real-time listeners.
+
+---
 
 ## 7. Q&A: Identifying Users
 
-
-
 **Q: How do we know which specific user to notify?**
 
-
-
 **A:** We use **Socket.io Rooms**.
-
-*   **Connection:** When a user's browser connects to the socket server, it sends their unique Database User ID.
-
-*   **Authentication:** The server verifies this ID (via the session token) and automatically places that connection into a private room named `user_[ID]`.
-
-*   **Targeting:** When an event happens (e.g., a post is approved), the backend triggers a signal to that specific room: `io.to("user_658af...").emit("notification", data)`.
-
-*   **Multi-Device:** If a user is logged in on both their phone and laptop, both devices join the same room and receive the notification simultaneously.
+*   **Connection:** When a browser connects, it sends the Database User ID.
+*   **Authentication:** The server verifies the session and places the connection into a private room: `user_[ID]`.
+*   **Targeting:** Backend signals the specific room: `io.to("user_123").emit("notification", data)`.
+*   **Multi-Device:** Logged-in devices (phone/laptop) join the same room and update simultaneously.

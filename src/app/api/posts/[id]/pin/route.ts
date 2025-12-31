@@ -36,15 +36,17 @@ export async function PATCH(
     console.log(`Post found, current isPinned: ${post.isPinned}`);
 
     if (action === "PIN") {
-      // When pinning a post, unpin all other posts in the same section
+      // Per-Section Pin: When pinning a post, unpin other posts in the same section
       const updateResult = await Post.updateMany(
         { section: post.section, _id: { $ne: id } },
         { isPinned: false }
       );
-      console.log(`Unpinned ${updateResult.modifiedCount} other posts in section ${post.section}`);
+      console.log(`Section Pin: Unpinned ${updateResult.modifiedCount} other posts in ${post.section}.`);
       post.isPinned = true;
+      post.pinnedAt = new Date();
     } else if (action === "UNPIN") {
       post.isPinned = false;
+      post.pinnedAt = null;
     } else {
       return NextResponse.json(
         { error: "Invalid action" },
@@ -56,6 +58,17 @@ export async function PATCH(
     post.updatedAt = new Date();
     const savedPost = await post.save();
     console.log(`Post saved, new isPinned: ${savedPost.isPinned}`);
+
+    // --- SOCKET EMIT START ---
+    const io = (global as any).io;
+    if (io) {
+      io.emit("post-pinned", {
+        postId: id,
+        isPinned: savedPost.isPinned,
+        section: savedPost.section,
+      });
+    }
+    // --- SOCKET EMIT END ---
 
     return NextResponse.json({
       success: true,

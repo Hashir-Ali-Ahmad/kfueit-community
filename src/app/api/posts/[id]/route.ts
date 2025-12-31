@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Post from "@/models/Post";
+import User from "@/models/User";
 import { requireAuth } from "@/lib/reqAuth";
+import { sendNotification } from "@/lib/notifications";
 
 export async function GET(
   req: Request,
@@ -119,6 +121,19 @@ export async function PATCH(
       }
 
       await Post.findByIdAndDelete(id);
+
+      const io = (global as any).io;
+      if (io) {
+        io.emit("post-deleted", { postId: id, section: post.section });
+        // Emit status change for unified handler
+        io.emit("post-status-changed", { 
+          postId: id, 
+          status: "DELETED", 
+          section: post.section,
+          action: "DELETE" 
+        });
+      }
+
       return NextResponse.json({ success: true, message: "Post deleted" });
     }
 
@@ -132,6 +147,81 @@ export async function PATCH(
     }
 
     await post.save();
+
+    const io = (global as any).io;
+
+    // --- EMIT REAL-TIME STATUS UPDATE ---
+    if (io) {
+      io.emit("post-status-changed", { 
+        postId: id, 
+        status: post.status, 
+        section: post.section,
+        action: action 
+      });
+    }
+
+    // --- NOTIFICATIONS START ---
+    try {
+        if (action === "APPROVE" || action === "REJECT") {
+            const io = (global as any).io;
+
+            // Silent update for Feed
+            if (action === "APPROVE" && io) {
+                 io.emit("new-post", { section: post.section });
+            }
+
+            const type = action === "APPROVE" ? "POST_APPROVED" : "POST_REJECTED";
+            let title = action === "APPROVE" ? "Post Approved" : "Post Rejected";
+            let message = action === "APPROVE" 
+                ? `Your post in ${post.section} has been approved!`
+                : `Your post in ${post.section} was rejected.`;
+            let link: string | undefined = action === "APPROVE" ? `/` : undefined;
+
+            // Custom Message for Harassment Approval
+            if (action === "APPROVE" && post.section === "HARASSMENT") {
+                title = "Complaint Approved";
+                message = "Your harassment complaint is approved. Harassment Committee will mail you regarding your complaint within 24 hours. Please check your Mails.";
+                link = undefined; // No View button
+            }
+            
+            await sendNotification(
+                post.author.toString(),
+                type,
+                title,
+                message,
+                link
+            );
+            
+            // Notify Harassment Committee upon Approval
+            if (action === "APPROVE" && post.section === "HARASSMENT") {
+               const committee = await User.find({ badges: "HARASSMENT_COMMITTEE" }).select("_id");
+               for (const member of committee) {
+                 await sendNotification(
+                   member._id.toString(),
+                   "HARASSMENT_REPORT",
+                   "New Harassment Report",
+                   "A new harassment report has been approved and is available for review.",
+                   "/harassment"
+                 );
+               }
+            }
+
+            // If Announcement is Approved (via moderation)
+            if (action === "APPROVE" && post.section === "ANNOUNCEMENT") {
+                 if (io) {
+                   io.emit("notification", {
+                     title: "📢 New Announcement",
+                     message: "A new announcement has been posted.",
+                     link: "/",
+                     createdAt: new Date(),
+                   });
+                 }
+            }
+        }
+    } catch (e) {
+        console.error("Notification error", e);
+    }
+    // --- NOTIFICATIONS END ---
 
     return NextResponse.json({ success: true });
   } catch (error) {
