@@ -4,6 +4,8 @@ import Post from "@/models/Post";
 import { requireSuperAdmin } from "@/lib/requireSuperAdmin";
 import { success, error } from "@/lib/apiResponse";
 
+import UserNotification from "@/models/UserNotification";
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -158,7 +160,10 @@ export async function DELETE(
     // 3. Delete all posts by this user
     await Post.deleteMany({ author: id });
 
-    // 4. Delete the user
+    // 4. Delete user notifications
+    await UserNotification.deleteOne({ user: id });
+
+    // 5. Delete the user
     await User.findByIdAndDelete(id);
 
     // ⚡ Socket Emit: Notify admins
