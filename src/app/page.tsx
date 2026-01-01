@@ -2,12 +2,44 @@
 
 import { useEffect, useState, Suspense } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { RefreshCw, Grid, Clock, Search, X, ArrowUp } from "lucide-react";
+import { RefreshCw, Grid, Clock, Search, X, ArrowUp, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSocket } from "@/components/SocketContext";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
+function PostSkeleton() {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 animate-pulse shadow-sm">
+      <div className="flex items-center gap-3">
+         <div className="w-10 h-10 rounded-full bg-slate-200"></div>
+         <div className="flex-1 space-y-2">
+            <div className="h-4 bg-slate-200 rounded w-1/3"></div>
+            <div className="h-3 bg-slate-200 rounded w-1/4"></div>
+         </div>
+      </div>
+      <div className="space-y-2">
+         <div className="h-4 bg-slate-200 rounded w-full"></div>
+         <div className="h-4 bg-slate-200 rounded w-5/6"></div>
+         <div className="h-4 bg-slate-200 rounded w-4/6"></div>
+      </div>
+      <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+         <div className="h-6 bg-slate-200 rounded w-16"></div>
+         <div className="h-6 bg-slate-200 rounded w-20"></div>
+      </div>
+    </div>
+  );
+}
+
+function FeedSkeleton() {
+  return (
+    <div className="space-y-6">
+      {[...Array(5)].map((_, i) => (
+        <PostSkeleton key={i} />
+      ))}
+    </div>
+  );
+}
 
 function FeedContent() {
   const router = useRouter();
@@ -18,10 +50,11 @@ function FeedContent() {
   const section = searchParams.get("section") || "ALL";
   const time = searchParams.get("time") || "ALL";
   const search = searchParams.get("search") || "";
+  const verifiedOnly = searchParams.get("verifiedOnly") === "true";
 
   const [posts, setPosts] = useState<any[]>([]);
   const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // Default to true to show skeleton on first load
   const [refreshKey, setRefreshKey] = useState(0);
   const [searchInput, setSearchInput] = useState(search);
   const [newPostsCount, setNewPostsCount] = useState(0);
@@ -82,7 +115,7 @@ function FeedContent() {
   }, [search]);
 
   // Helper to update URL
-  const updateFilters = (newParams: Partial<{ page: number; section: string; time: string; search: string }>) => {
+  const updateFilters = (newParams: Partial<{ page: number; section: string; time: string; search: string; verifiedOnly: boolean }>) => {
       const params = new URLSearchParams(searchParams.toString());
       if (newParams.page) params.set("page", String(newParams.page));
       if (newParams.section) params.set("section", newParams.section);
@@ -91,9 +124,13 @@ function FeedContent() {
         if (newParams.search) params.set("search", newParams.search);
         else params.delete("search");
       }
+      if (newParams.verifiedOnly !== undefined) {
+        if (newParams.verifiedOnly) params.set("verifiedOnly", "true");
+        else params.delete("verifiedOnly");
+      }
       
-      // Reset page to 1 if filters change (section or time or search), unless page is explicitly set
-      if ((newParams.section || newParams.time || newParams.search !== undefined) && !newParams.page) {
+      // Reset page to 1 if filters change (section or time or search or verified), unless page is explicitly set
+      if ((newParams.section || newParams.time || newParams.search !== undefined || newParams.verifiedOnly !== undefined) && !newParams.page) {
           params.set("page", "1");
       }
 
@@ -130,6 +167,7 @@ function FeedContent() {
         params.set("page", String(page));
         params.set("time", time);
         if (search) params.set("search", search);
+        if (verifiedOnly) params.set("verifiedOnly", "true");
         
         // If a specific section is selected, send it. If ALL, exclude harassment from public feed.
         if (section && section !== "ALL") {
@@ -169,7 +207,7 @@ function FeedContent() {
     }
 
     fetchPosts();
-  }, [page, section, time, search, refreshKey]);
+  }, [page, section, time, search, verifiedOnly, refreshKey]);
 
   
 
@@ -194,12 +232,12 @@ function FeedContent() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* SIDEBAR FILTERS - Sticky on Desktop */}
-        <div className="lg:col-span-1 space-y-8">
-          <div className="sticky top-24 space-y-4">
+        <div className="lg:col-span-1 space-y-4">
+          <div className="sticky top-24 space-y-3">
             {/* SEARCH */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Search className="w-4 h-4 text-slate-400" />
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-slate-400" />
                 Search
               </h3>
               <form onSubmit={handleSearchSubmit}>
@@ -209,8 +247,8 @@ function FeedContent() {
                     placeholder="Search posts..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className={`w-full pl-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all ${
-                      searchInput ? "pr-20" : "pr-10"
+                    className={`w-full pl-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-xs focus:outline-none focus:ring focus:ring-slate-900 focus:border-transparent transition-all ${
+                      searchInput ? "pr-8" : "pr-8"
                     }`}
                   />
                   
@@ -221,34 +259,27 @@ function FeedContent() {
                         setSearchInput("");
                         updateFilters({ search: "", page: 1 });
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
                     >
-                      <X size={16} />
+                      <X size={14} />
                     </button>
                   )}
-
-                  {/* <button 
-                    type="submit"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <Search size={16} />
-                  </button> */}
                 </div>
               </form>
             </div>
 
             {/* CATEGORY FILTER */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Grid className="w-4 h-4 text-slate-400" />
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Grid className="w-3.5 h-3.5 text-slate-400" />
                 Categories
               </h3>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {sections.map((s) => (
                   <button
                     key={s}
                     onClick={() => updateFilters({ section: s, page: 1 })}
-                    className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer ${
+                    className={`text-left px-3 py-2 rounded-md text-xs font-medium transition-all duration-200 cursor-pointer ${
                       section === s
                         ? "bg-slate-900 text-white shadow-md shadow-slate-200"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -257,21 +288,41 @@ function FeedContent() {
                     {formatLabel(s)}
                   </button>
                 ))}
+
+                {/* VERIFIED TOGGLE (NESTED) */}
+                <div className="mt-3 pt-3 border-t border-slate-100">
+                  <button 
+                    onClick={() => updateFilters({ verifiedOnly: !verifiedOnly, page: 1 })}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-md border transition-all cursor-pointer ${
+                      verifiedOnly 
+                      ? "bg-black/10 border-black text-black" 
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck size={14} className={verifiedOnly ? "text-black" : "text-slate-400"} />
+                      <span className="text-xs font-bold">Verified Only</span>
+                    </div>
+                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${verifiedOnly ? "bg-black border-black" : "bg-white border-slate-300"}`}>
+                       {verifiedOnly && <ShieldCheck size={10} className="text-white" />}
+                    </div>
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* TIME FILTER */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                 <Clock className="w-4 h-4 text-slate-400" />
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                 <Clock className="w-3.5 h-3.5 text-slate-400" />
                 Time Period
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {times.map((t) => (
                   <button
                     key={t}
                     onClick={() => updateFilters({ time: t, page: 1 })}
-                    className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 border cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all duration-200 border cursor-pointer ${
                       time === t
                         ? "bg-slate-900 text-white border-slate-900"
                         : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
@@ -286,63 +337,61 @@ function FeedContent() {
         </div>
 
         {/* MAIN FEED CONTENT */}
-        <div className="lg:col-span-3">
-          {/* LOADING STATE */}
-          {loading && (
-          <div className="flex flex-col items-center justify-center py-20 gap-4">
-            <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-            <p className="text-slate-500 font-medium animate-pulse">Loading Feed...</p>
-          </div>
-          )}
+        <div className="lg:col-span-3 min-h-screen">
+          {loading ? (
+            <FeedSkeleton />
+          ) : (
+            <>
+              {/* EMPTY STATE */}
+              {posts.length === 0 ? (
+                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
+                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                    📭
+                  </div>
+                  <h3 className="text-lg font-bold text-slate-900">No posts found</h3>
+                  <p className="text-slate-500 mt-1 max-w-xs mx-auto">
+                    Try adjusting your filters or be the first to create a post in this category!
+                  </p>
+                </div>
+              ) : (
+                /* POSTS LIST */
+                <div className="space-y-6">
+                  {posts.map((post) => (
+                    <PostCard
+                      key={post._id}
+                      post={post}
+                      onDelete={(postId) => setPosts(posts.filter(p => p._id !== postId))}
+                      onPin={() => setRefreshKey(k => k + 1)}
+                    />
+                  ))}
+                </div>
+              )}
 
-          {/* EMPTY STATE */}
-          {!loading && posts.length === 0 && (
-            <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
-              <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-                📭
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">No posts found</h3>
-              <p className="text-slate-500 mt-1 max-w-xs mx-auto">
-                Try adjusting your filters or be the first to create a post in this category!
-              </p>
-            </div>
-          )}
+              {/* PAGINATION */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-12 mb-8">
+                  <button
+                    onClick={() => updateFilters({ page: Math.max(1, page - 1) })}
+                    disabled={page === 1}
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  >
+                    &lt;
+                  </button>
 
-          {/* POSTS LIST */}
-          <div className="space-y-6">
-            {posts?.map((post) => (
-              <PostCard
-                key={post._id}
-                post={post}
-                onDelete={(postId) => setPosts(posts.filter(p => p._id !== postId))}
-                onPin={() => setRefreshKey(k => k + 1)}
-              />
-            ))}
-          </div>
+                  <div className="px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-sm text-sm">
+                    Page {page} of {totalPages}
+                  </div>
 
-          {/* PAGINATION */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 mt-12 mb-8">
-              <button
-                onClick={() => updateFilters({ page: Math.max(1, page - 1) })}
-                disabled={page === 1}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
-              >
-                &lt;
-              </button>
-
-              <div className="px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-sm text-sm">
-                Page {page} of {totalPages}
-              </div>
-
-              <button
-                onClick={() => updateFilters({ page: Math.min(totalPages, page + 1) })}
-                disabled={page === totalPages}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
-              >
-                &gt;
-              </button>
-            </div>
+                  <button
+                    onClick={() => updateFilters({ page: Math.min(totalPages, page + 1) })}
+                    disabled={page === totalPages}
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  >
+                    &gt;
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
