@@ -43,8 +43,9 @@ export default function RoleGuard({ allowedRoles = [], allowedBadges = [], child
   const hasRole = allowedRoles.length === 0 || allowedRoles.includes(userRole);
   const hasBadge = allowedBadges.length === 0 ? false : allowedBadges.some(b => userBadges.includes(b));
 
-  // If roles are specified, they must match UNLESS a badge match is found
-  const isAuthorized = allowedRoles.includes(userRole) || hasBadge;
+  // If roles are specified, they must match OR a badge match is found
+  // If neither are specified, hasRole will be true (allowing any auth user)
+  const isAuthorized = hasRole || hasBadge;
 
   if (!isAuthorized) {
     router.replace("/unauthorized");

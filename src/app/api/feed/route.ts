@@ -17,13 +17,32 @@ export async function GET(req: NextRequest) {
     const section = searchParams.get("section");
     const time = searchParams.get("time");
     const search = searchParams.get("search"); // 🔍 NEW
+    const author = searchParams.get("author"); // 👤 NEW: Filter by author ID
+    const statusParam = searchParams.get("status"); // 🆕 STATUS FILTER
     const excludeHarassment = searchParams.get("excludeHarassment") === "true";
 
-    console.log(`[Feed API] Fetching page=${page}, section=${section}, time=${time}, excludeHarassment=${excludeHarassment}, search=${search}`);
+    console.log(`[Feed API] Fetching page=${page}, section=${section}, time=${time}, excludeHarassment=${excludeHarassment}, search=${search}, author=${author}, status=${statusParam}`);
 
     const filter: Record<string, any> = {
       status: "APPROVED",
     };
+
+    // AUTHOR FILTER & STATUS PERMISSION CHECK
+    if (author) {
+      filter.author = author;
+      
+      // If requesting pending/rejected posts, verify the user is requesting their own data
+      if (statusParam && (statusParam === "PENDING" || statusParam === "REJECTED")) {
+        if (!session || session.user.id !== author) {
+           return NextResponse.json({ message: "Unauthorized to view these posts", posts: [] }, { status: 403 });
+        }
+        filter.status = statusParam;
+      }
+      console.log(`[Feed API] Filtering by author ${author} with status ${filter.status}`);
+    } else {
+       // If no author specified, enforce APPROVED only (public feed)
+       filter.status = "APPROVED";
+    }
 
     // SEARCH FILTER
     if (search) {

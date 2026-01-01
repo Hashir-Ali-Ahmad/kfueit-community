@@ -13,9 +13,10 @@ interface Props {
   post: any;
   onDelete?: (postId: string) => void;
   onPin?: (postId: string) => void;
+  hidePin?: boolean;
 }
 
-export default function PostCard({ post, onDelete, onPin }: Props) {
+export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
   const { socket } = useSocket();
@@ -341,7 +342,7 @@ export default function PostCard({ post, onDelete, onPin }: Props) {
 
         {/* Action Menu (Top Right) */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          {(canPin || (isSuperAdmin && post.isPinned)) && (
+          {!hidePin && (canPin || (isSuperAdmin && post.isPinned)) && (
              <Tooltip content={post.isPinned ? "Unpin Post" : "Pin Post"}>
                <button
                 onClick={canPin ? handlePin : undefined}

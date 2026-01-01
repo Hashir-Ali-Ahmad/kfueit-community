@@ -124,19 +124,19 @@ export default function Navbar() {
             {session ? (
               <div className="flex items-center gap-4">
                 <NotificationBell />
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200">
+                <Link href="/profile" className="flex items-center gap-3 group">
+                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200 group-hover:border-slate-300 transition-colors">
                     <User className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col items-start text-sm">
-                    <span className="font-semibold text-slate-800 leading-none">
+                    <span className="font-semibold text-slate-800 leading-none group-hover:text-slate-900 transition-colors">
                       {session.user?.name || "User"}
                     </span>
                     <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 font-medium mt-1">
                       {userRole}
                     </span>
                   </div>
-                </div>
+                </Link>
                 <Tooltip content="Logout" position="bottom">
                   <button
                     onClick={handleSignOut}
@@ -185,19 +185,21 @@ export default function Navbar() {
         <div className="flex flex-col h-full pt-20 px-6">
           {/* USER INFO MOBILE */}
           {session && (
-            <div className="mb-8 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-black/15 flex items-center justify-center text-black-600 border border-black-200 text-xl font-bold">
-                  {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
-                </div>
-                <div>
-                  <p className="font-bold text-slate-900 text-lg">{session.user?.name || "User"}</p>
-                  <p className="text-xs font-semibold text-black bg-blackpx-2 py-0.5 rounded-full inline-block mt-1">
-                    {userRole}
-                  </p>
-                </div>
+            <Link 
+              href="/profile" 
+              onClick={handleNavClick}
+              className="mb-8 p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-4 active:scale-95 transition-transform"
+            >
+              <div className="w-12 h-12 rounded-full bg-black/15 flex items-center justify-center text-black-600 border border-black-200 text-xl font-bold">
+                {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
               </div>
-            </div>
+              <div>
+                <p className="font-bold text-slate-900 text-lg">{session.user?.name || "User"}</p>
+                <p className="text-xs font-semibold text-black bg-blackpx-2 py-0.5 rounded-full inline-block mt-1">
+                  {userRole}
+                </p>
+              </div>
+            </Link>
           )}
 
           {/* NAVIGATION ITEMS */}
