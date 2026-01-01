@@ -144,7 +144,7 @@ export default function HarassmentPage() {
               {/* Filters Sidebar */}
               <div className="lg:col-span-1 space-y-6">
                  {/* SEARCH */}
-                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 sticky top-24">
+                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-24">
                   <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
                     <Search className="w-4 h-4 text-slate-400" />
                     Search
@@ -155,7 +155,7 @@ export default function HarassmentPage() {
                       placeholder="Search complaints..."
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
-                      className={`w-full pl-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all ${
+                      className={`w-full pl-4 py-3 bg-slate-50 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring focus:ring-slate-900 focus:border-transparent transition-all ${
                         searchInput ? "pr-10" : "pr-10"
                       }`}
                     />
@@ -176,7 +176,7 @@ export default function HarassmentPage() {
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 sticky top-64">
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-64">
                   <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-slate-400" />
                     Time Period
@@ -186,7 +186,7 @@ export default function HarassmentPage() {
                       <button
                         key={t}
                         onClick={() => { setPage(1); setTime(t); }}
-                        className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-200 border cursor-pointer ${
+                        className={`px-3 py-2 rounded-md text-xs font-semibold transition-all duration-200 border cursor-pointer ${
                           time === t
                             ? "bg-slate-900 text-white border-slate-900 shadow-md shadow-slate-900/20"
                             : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"

@@ -261,7 +261,7 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
   const totalVotes = pollOptions.reduce((acc: number, curr: any) => acc + (curr.voteCount || 0), 0);
 
   return (
-    <div className="group bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative">
+    <div className="group bg-white rounded-xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative">
       {post.isPinned && (
         <div className="absolute top-0 right-0 bg-blue-50 text-black text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
           <Pin size={12} fill="currentColor" />
@@ -325,9 +325,10 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
               </div>
             )}
           </h3>
-          <div className="flex flex-col gap-2 text-xs text-slate-500 mt-1">
+          <div className="flex items-center gap-2 text-xs text-slate-500 mt-2">
             <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
-            <span className={`px-2 py-0.5 rounded-full block w-fit text-[10px] font-bold tracking-wide uppercase border ${
+            <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span className={`px-2 py-0.5 rounded block w-fit text-[10px] font-bold tracking-wide uppercase border ${
               post.section === "ANNOUNCEMENT" ? "bg-purple-50 text-purple-700 border-purple-100" :
               post.section === "LOST_FOUND" ? "bg-orange-50 text-orange-700 border-orange-100" :
               post.section === "HELP_AND_SUPPORT" ? "bg-green-50 text-green-700 border-green-100" :
@@ -398,7 +399,7 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
               <div key={index} className="relative group">
                 {hasVoted ? (
                   // Result View
-                  <div className={`relative h-10 w-full rounded-xl overflow-hidden bg-slate-100 border ${isSelected ? "border-slate-300" : "border-transparent"}`}>
+                  <div className={`relative h-10 w-full rounded-md overflow-hidden bg-slate-100 border ${isSelected ? "border-slate-300" : "border-transparent"}`}>
                     <div 
                       className={`absolute top-0 left-0 h-full transition-all duration-500 ease-out ${
                         isSelected ? "bg-slate-200" : "bg-slate-200/50"
@@ -418,7 +419,7 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
                   <button
                     onClick={() => handleVote(index)}
                     disabled={isVoting}
-                    className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-slate-700 text-sm font-medium cursor-pointer"
+                    className="w-full text-left p-3 rounded-md border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-slate-700 text-sm font-medium cursor-pointer"
                   >
                     {option.text}
                   </button>
@@ -473,13 +474,26 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
         </button>
 
          {/* Author email mailto (hide for announcements) */}
-         {post.authorEmail && post.authorEmail !== "N/A" && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
+         {session && post.authorEmail && post.authorEmail !== "N/A" && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
           <a
-            href={`mailto:${post.authorEmail}`}
-            className="text-xs font-medium text-gray-700 hover:text-gray-800 hover:underline flex items-center gap-1"
-          >
-            Contact Author
-          </a>
+  href={`mailto:${post.authorEmail}`}
+  className="group flex items-center gap-2.5 px-3 py-1.5 
+             border bg-green-50 text-green-700 border-green-100 rounded
+             text-xs font-semibold
+             shadow-sm transition-all duration-200
+             hover:bg-green-100 hover:border-green-300 hover:shadow
+             active:scale-95 active:bg-gray-100"
+>
+  {/* Animated Dot Container */}
+  <span className="relative flex h-2 w-2">
+    {/* The actual blinking ring */}
+    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+    {/* The solid center dot */}
+    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+  </span>
+
+  Contact Author
+</a>
         )}
       </div>
     </div>
