@@ -193,10 +193,16 @@ export async function PATCH(
                 link
             );
             
-            // Notify Harassment Committee upon Approval
+            // Notify Harassment Committee, Super Admins, and Owners upon Approval
             if (action === "APPROVE" && post.section === "HARASSMENT") {
-               const committee = await User.find({ badges: "HARASSMENT_COMMITTEE" }).select("_id");
-               for (const member of committee) {
+               const recipients = await User.find({
+                   $or: [
+                       { badges: "HARASSMENT_COMMITTEE" },
+                       { role: { $in: ["SUPER_ADMIN", "OWNER"] } }
+                   ]
+               }).select("_id");
+
+               for (const member of recipients) {
                  await sendNotification(
                    member._id.toString(),
                    "HARASSMENT_REPORT",

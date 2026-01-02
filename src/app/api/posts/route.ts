@@ -141,25 +141,23 @@ export async function POST(req: Request) {
       }
 
       if (post.section === "HARASSMENT") {
-        // Notify Super Admins, Owners, AND Committee Members
-        const recipients = await User.find({
-          $or: [
-            { role: { $in: ["SUPER_ADMIN", "OWNER"] } },
-            { badges: "HARASSMENT_COMMITTEE" }
-          ]
-        }).select("_id role badges");
+        // Notify ONLY Super Admins and Owners for Pending Reports
+        if (post.status === "PENDING") {
+          const recipients = await User.find({
+            role: { $in: ["SUPER_ADMIN", "OWNER"] }
+          }).select("_id");
 
-        console.log(`[Harassment Notification] Found ${recipients.length} recipients.`);
-        recipients.forEach(r => console.log(` - Recipient: ${r._id} (${r.role}) [${r.badges}]`));
-        
-        for (const recipient of recipients) {
-          await sendNotification(
-            recipient._id.toString(),
-            "HARASSMENT_REPORT",
-            "New Harassment Report",
-            "A new harassment report has been submitted.",
-            "/moderation?section=HARASSMENT"
-          );
+          console.log(`[Harassment Notification] Found ${recipients.length} recipients.`);
+          
+          for (const recipient of recipients) {
+            await sendNotification(
+              recipient._id.toString(),
+              "HARASSMENT_REPORT",
+              "New Harassment Report",
+              "A new harassment report is pending for approval.",
+              "/moderation?section=HARASSMENT"
+            );
+          }
         }
 
         // Notify the Author (Confirmation)

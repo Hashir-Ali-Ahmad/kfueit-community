@@ -324,9 +324,9 @@ export default function PostDetailView({ postId }: { postId: string }) {
                 </div>
                 <div className="overflow-hidden">
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">Email</p>
-                  <Tooltip content={post.authorEmail}>
+                  
                     <p className="text-sm font-semibold text-slate-900 truncate">{post.authorEmail}</p>
-                  </Tooltip>
+                 
                 </div>
               </div>
             )}
