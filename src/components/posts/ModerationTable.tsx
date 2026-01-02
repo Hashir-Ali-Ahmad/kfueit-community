@@ -56,8 +56,9 @@ export default function ModerationTable() {
   });
   
   const [actionModal, setActionModal] = useState(false);
-  const [pendingAction, setPendingAction] = useState<{postId: string; action: "APPROVE" | "REJECT" | "DELETE"; post?: Post} | null>(null);
+  const [pendingAction, setPendingAction] = useState<{postId?: string; action: "APPROVE" | "REJECT" | "DELETE"; post?: Post; isBatch?: boolean} | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [selectedPosts, setSelectedPosts] = useState<Set<string>>(new Set());
 
   const statuses: Array<StatusFilter> = ["ALL", "PENDING", "APPROVED", "REJECTED"];
   
@@ -73,6 +74,7 @@ export default function ModerationTable() {
   const fetchPosts = useCallback(async () => {
     try {
       setLoading(true);
+      setSelectedPosts(new Set()); // Reset selection on fetch
       const params = new URLSearchParams();
       if (statusFilter !== "ALL") {
         params.set("status", statusFilter);
@@ -127,6 +129,11 @@ export default function ModerationTable() {
 
     const handlePostDeleted = (data: { postId: string }) => {
       setPosts((prev) => prev.filter((p) => p._id !== data.postId));
+      setSelectedPosts(prev => {
+        const next = new Set(prev);
+        next.delete(data.postId);
+        return next;
+      });
     };
 
     const handlePostPinned = () => {
@@ -148,6 +155,11 @@ export default function ModerationTable() {
           }
           return prev;
         });
+        setSelectedPosts(prev => {
+           const next = new Set(prev);
+           next.delete(data.postId);
+           return next;
+        });
         return;
       }
 
@@ -160,6 +172,11 @@ export default function ModerationTable() {
              return prev.filter((p) => p._id !== data.postId);
            }
            return prev;
+        });
+        setSelectedPosts(prev => {
+           const next = new Set(prev);
+           next.delete(data.postId);
+           return next;
         });
         return;
       }
@@ -185,6 +202,11 @@ export default function ModerationTable() {
               }
               return prev;
             });
+            setSelectedPosts(prev => {
+              const next = new Set(prev);
+              next.delete(data.postId);
+              return next;
+           });
          } else {
             // This case handles if a post somehow "entered" the view? 
             // Realistically we only update existing items here.
@@ -210,7 +232,7 @@ export default function ModerationTable() {
       socket.off("post-pinned", handlePostPinned);
       socket.off("post-status-changed", handleStatusChanged);
     };
-  }, [socket, fetchPosts]);
+  }, [socket, fetchPosts, statusFilter, categoryFilter]);
 
   // Handle URL updates
   const updateParams = (updates: Record<string, string | null>) => {
@@ -241,18 +263,83 @@ export default function ModerationTable() {
     updateParams({ page: newPage.toString() });
   };
 
+  // Selection Logic
+  const handleSelectAll = () => {
+    if (selectedPosts.size === posts.length) {
+      setSelectedPosts(new Set());
+    } else {
+      setSelectedPosts(new Set(posts.map(p => p._id)));
+    }
+  };
+
+  const handleSelectOne = (id: string) => {
+    setSelectedPosts(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  // Derived state for disabling buttons
+  const selectedPostsList = posts.filter(p => selectedPosts.has(p._id));
+  const allSelectedApproved = selectedPostsList.length > 0 && selectedPostsList.every(p => p.status === "APPROVED");
+  const allSelectedRejected = selectedPostsList.length > 0 && selectedPostsList.every(p => p.status === "REJECTED");
+
   function openActionModal(postId: string, action: "APPROVE" | "REJECT" | "DELETE", post?: Post) {
     setPendingAction({ postId, action, post });
+    setActionModal(true);
+  }
+
+  function openBatchActionModal(action: "APPROVE" | "REJECT" | "DELETE") {
+    setPendingAction({ action, isBatch: true });
     setActionModal(true);
   }
 
   async function confirmAction() {
     if (!pendingAction) return;
 
+    setActionLoading(true);
+
+    // BATCH ACTION
+    if (pendingAction.isBatch) {
+       try {
+          const res = await fetch(`/api/posts/batch`, {
+             method: "POST",
+             headers: { "Content-Type": "application/json" },
+             body: JSON.stringify({
+                postIds: Array.from(selectedPosts),
+                action: pendingAction.action
+             })
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+             toast.error(data.message || "Batch action failed");
+             setActionLoading(false);
+             setActionModal(false);
+             return;
+          }
+
+          toast.success(data.message);
+          setSelectedPosts(new Set());
+          await fetchPosts();
+       } catch (error) {
+          console.error("Batch Error:", error);
+          toast.error("Batch action failed");
+       } finally {
+          setActionLoading(false);
+          setActionModal(false);
+          setPendingAction(null);
+       }
+       return;
+    }
+
+    // SINGLE ACTION
     const { postId, action, post } = pendingAction;
 
     try {
-      setActionLoading(true);
       const res = await fetch(`/api/posts/${postId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -320,49 +407,85 @@ export default function ModerationTable() {
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       {/* Filter Header */}
       <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
-        <div className="grid gap-6 md:flex md:gap-8 ">
-          <div>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Filter className="w-3 h-3" /> Filter by Status
-            </h3>
-            <div className="flex gap-2 flex-wrap">
-              {statuses.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => handleStatusChange(s)}
-                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
-                    statusFilter === s
-                      ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  {s.charAt(0) + s.slice(1).toLowerCase()}
-                </button>
-              ))}
+        <div className="grid gap-6 md:flex md:gap-8 justify-between items-start">
+          <div className="md:flex space-y-5 gap-8">
+            <div>
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Filter className="w-3 h-3" /> Filter by Status
+              </h3>
+              <div className="flex gap-2 flex-wrap">
+                {statuses.map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => handleStatusChange(s)}
+                    className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                      statusFilter === s
+                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
+                        : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {s.charAt(0) + s.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Tag className="w-3 h-3" /> Filter by Category
-            </h3>
-            <div className="flex gap-2 flex-wrap">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => handleCategoryChange(c)}
-                  className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
-                    categoryFilter === c
-                      ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                  }`}
-                >
-                  {formatLabel(c)}
-                </button>
-              ))}
+            <div>
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Tag className="w-3 h-3" /> Filter by Category
+              </h3>
+              <div className="flex gap-2 flex-wrap">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => handleCategoryChange(c)}
+                    className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                      categoryFilter === c
+                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
+                        : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {formatLabel(c)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
+        
+        {/* Bulk Action Toolbar - Appears when items are selected */}
+        {selectedPosts.size > 0 && canModerate && (
+             <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 bg-black/5 border p-3 rounded-xl">
+                   <span className="text-sm font-semibold text-black ml-2 whitespace-nowrap">
+                     {selectedPosts.size} selected
+                   </span>
+                   <div className="h-6 w-px bg-black hidden sm:block"></div>
+                   <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end w-full sm:w-auto">
+                      <button
+                         onClick={() => openBatchActionModal("APPROVE")}
+                         disabled={allSelectedApproved}
+                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-green-700 border border-green-200 rounded-lg hover:bg-green-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedApproved ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      >
+                         <Check className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Approve All</span>
+                      </button>
+                      <button
+                         onClick={() => openBatchActionModal("REJECT")}
+                         disabled={allSelectedRejected}
+                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-red-700 border border-red-200 rounded-lg hover:bg-red-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedRejected ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      >
+                         <X className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Reject All</span>
+                      </button>
+                      <button
+                         onClick={() => openBatchActionModal("DELETE")}
+                         className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer"
+                      >
+                         <Trash2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Delete All</span>
+                      </button>
+                   </div>
+                </div>
+             </div>
+        )}
       </div>
 
       {/* Summary Info */}
@@ -389,6 +512,15 @@ export default function ModerationTable() {
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
+              <th className="px-6 py-4 w-[50px]">
+                <input 
+                  type="checkbox" 
+                  className="rounded cursor-pointer border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4"
+                  checked={posts.length > 0 && selectedPosts.size === posts.length}
+                  onChange={handleSelectAll}
+                  disabled={posts.length === 0}
+                />
+              </th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Author</th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Category</th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-1/3">Content</th>
@@ -402,6 +534,7 @@ export default function ModerationTable() {
             {loading && posts.length === 0 ? (
                Array.from({ length: 5 }).map((_, i) => (
                  <tr key={i} className="animate-pulse">
+                   <td className="px-6 py-4"><div className="w-4 h-4 bg-slate-200 rounded"></div></td>
                    <td className="px-6 py-4 whitespace-nowrap">
                      <div className="space-y-2">
                        <div className="w-24 h-4 bg-slate-200 rounded"></div>
@@ -417,7 +550,7 @@ export default function ModerationTable() {
                ))
             ) : posts.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
                   <div className="flex flex-col items-center gap-2">
                     <div className="p-3 bg-slate-50 rounded-full">
                       <Filter className="w-6 h-6 text-slate-300" />
@@ -428,7 +561,15 @@ export default function ModerationTable() {
               </tr>
             ) : (
               posts.map((post) => (
-                <tr key={post._id} className="hover:bg-slate-50/50 transition-colors duration-150">
+                <tr key={post._id} className={`hover:bg-slate-50/50 transition-colors duration-150 ${selectedPosts.has(post._id) ? "bg-blue-50/30" : ""}`}>
+                  <td className="px-6 py-4">
+                     <input 
+                        type="checkbox"
+                        className="rounded cursor-pointer border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4"
+                        checked={selectedPosts.has(post._id)}
+                        onChange={() => handleSelectOne(post._id)}
+                     />
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex flex-col">
                       <span className="text-sm font-semibold text-slate-900">{post.authorName || "Anonymous"}</span>
@@ -579,23 +720,31 @@ export default function ModerationTable() {
       <ConfirmationModal
         isOpen={actionModal}
         title={
-          pendingAction.action === "APPROVE"
+          pendingAction.isBatch
+            ? `${pendingAction.action === "APPROVE" ? "Approve" : pendingAction.action === "REJECT" ? "Reject" : "Delete"} ${selectedPosts.size} Posts?`
+            : pendingAction.action === "APPROVE"
             ? "Approve Post?"
             : pendingAction.action === "REJECT"
             ? "Reject Post?"
             : "Delete Post?"
         }
         message={
-          pendingAction.action === "APPROVE"
+          pendingAction.isBatch
+            ? `Are you sure you want to ${pendingAction.action.toLowerCase()} the ${selectedPosts.size} selected posts? This action will process all selected items at once.`
+            : pendingAction.action === "APPROVE"
             ? pendingAction.post?.section === "HARASSMENT"
-              ? "This post will be approved and become visible to all admins."
+              ? "This post will be approved and become visible to Harassment Committee & Admins."
               : "This post will be approved and become visible to all users."
             : pendingAction.action === "REJECT"
             ? "This post will be rejected and not shown to users."
             : "This post will be permanently deleted. This action cannot be undone."
         }
         isDangerous={pendingAction.action === "DELETE"}
-        confirmText={pendingAction.action === "DELETE" ? "Delete" : "Confirm"}
+        confirmText={
+          pendingAction.isBatch 
+            ? `${pendingAction.action === "DELETE" ? "Delete All" : "Confirm All"}`
+            : pendingAction.action === "DELETE" ? "Delete" : "Confirm"
+        }
         cancelText="Cancel"
         onConfirm={confirmAction}
         onCancel={() => {
