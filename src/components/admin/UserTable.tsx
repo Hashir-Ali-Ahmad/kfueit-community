@@ -2,8 +2,10 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import UserRow from "./UserRow";
-import { Search, Shield, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import BadgeModal from "./BadgeModal";
+import { Search, Shield, ChevronLeft, ChevronRight, ChevronDown, Users, Trash2, X, Check } from "lucide-react";
 import { useSocket } from "@/components/SocketContext";
 import { toast } from "sonner";
 
@@ -29,12 +31,29 @@ export default function UserTable() {
     currentPage: 1
   });
 
+  // Bulk Selection State
+  const [selectedUsers, setSelectedUsers] = useState<Set<string>>(new Set());
+  const [bulkActionModal, setBulkActionModal] = useState(false);
+  // Separate modal for selecting badges before confirmation
+  const [badgeSelectionModal, setBadgeSelectionModal] = useState(false);
+  
+  // Custom Dropdown State
+  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+
+  const [pendingBulkAction, setPendingBulkAction] = useState<{ action: "DELETE" | "UPDATE_ROLE" | "UPDATE_STATUS" | "ADD_BADGES" | "REMOVE_BADGES"; value?: string | string[] } | null>(null);
+  const [bulkLoading, setBulkLoading] = useState(false);
+
+  const { data: session } = useSession();
+  const currentUserRole = session?.user?.role;
+  const isOwner = currentUserRole === "OWNER";
+
   const { socket } = useSocket();
 
   const roles: Array<RoleFilter> = ["ALL", "USER", "ADMIN", "MODERATOR", "SUPER_ADMIN", "OWNER"];
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
+    setSelectedUsers(new Set()); // Reset selection on fetch
     try {
       const params = new URLSearchParams();
       if (urlSearch) params.set("search", urlSearch);
@@ -49,12 +68,10 @@ export default function UserTable() {
         setUsers(data.data.users || []);
         setPagination(data.data.pagination || { totalPages: 1, totalUsers: 0, currentPage: 1 });
       } else {
-        // Only clear if explicit failure, but usually we'd want to keep stale data or show error
          setUsers([]); 
       }
     } catch (err) {
       console.error("Failed to fetch users:", err);
-      // Don't clear users on error to prevent flash, just stop loading
     } finally {
       setLoading(false);
     }
@@ -67,51 +84,36 @@ export default function UserTable() {
 
   // Real-time updates
   useEffect(() => {
-    if (!socket) {
-        console.log("UserTable: Socket not available yet");
-        return;
-    }
+    if (!socket) return;
     
-    console.log("UserTable: Joining admin_dashboard room");
-    // Join the admin dashboard room for real-time updates
-    // Use a timeout to detect if the server is acknowledging the join
+    // Join room logic (existing) ...
     let joined = false;
     const joinTimeout = setTimeout(() => {
         if (!joined) {
-             console.warn("UserTable: Server did not acknowledge join-admin-room. Restart required?");
-             toast.warning("Real-time updates inactive. Please restart the dev server to apply server.ts changes.");
+             // console.warn("UserTable: Server did not acknowledge join-admin-room");
         }
     }, 2000);
 
     socket.emit("join-admin-room", (ack: boolean) => {
         joined = true;
         clearTimeout(joinTimeout);
-        console.log("UserTable: Successfully joined admin_dashboard room (Ack received)");
     });
 
     const handleNewUser = () => {
-      console.log("UserTable: new-user event received");
       toast.info("New user registered. Updating list...");
       fetchUsers();
     };
 
     const handleUserUpdated = (updatedUser: any) => {
-      console.log("UserTable: user-updated received", updatedUser);
       setUsers((prev) => {
-        // Robust ID comparison helper
         const isMatch = (u: any) => {
           const uId = typeof u._id === 'object' ? u._id.toString() : u._id;
           const upId = typeof updatedUser._id === 'object' ? updatedUser._id.toString() : updatedUser._id;
           return uId === upId;
         };
-
-        // If filtering by specific role, and the updated user's new role doesn't match, remove them
         if (urlRole !== "ALL" && updatedUser.role !== urlRole) {
-           // Also verify the user was actually in the list before checking strictly? 
-           // Filter removes them if they match ID.
            return prev.filter(u => !isMatch(u));
         }
-
         return prev.map((u) => {
           return isMatch(u) ? updatedUser : u;
         });
@@ -119,25 +121,33 @@ export default function UserTable() {
     };
 
     const handleUserDeleted = ({ userId }: { userId: string }) => {
-      console.log("UserTable: user-deleted received", userId);
       setUsers((prev) => prev.filter((u) => u._id !== userId));
-      // Optional: Update total count if we want strictly accurate numbers without refetch
-      setPagination(prev => ({
-        ...prev,
-        totalUsers: Math.max(0, prev.totalUsers - 1)
-      }));
+      setSelectedUsers(prev => {
+         const next = new Set(prev);
+         next.delete(userId);
+         return next;
+      });
+      setPagination(prev => ({ ...prev, totalUsers: Math.max(0, prev.totalUsers - 1) }));
+    };
+
+    // Bulk update handler
+    const handleBulkUpdate = () => {
+        toast.info("Bulk update detected. Refreshing list...");
+        fetchUsers();
     };
 
     socket.on("new-user", handleNewUser);
     socket.on("user-updated", handleUserUpdated);
     socket.on("user-deleted", handleUserDeleted);
+    socket.on("bulk-users-updated", handleBulkUpdate);
     
     return () => {
       socket.off("new-user", handleNewUser);
       socket.off("user-updated", handleUserUpdated);
       socket.off("user-deleted", handleUserDeleted);
+      socket.off("bulk-users-updated", handleBulkUpdate);
     };
-  }, [socket, fetchUsers]);
+  }, [socket, fetchUsers, urlRole]);
 
   // Update URL for search with debounce
   useEffect(() => {
@@ -167,6 +177,78 @@ export default function UserTable() {
     const params = new URLSearchParams(searchParams);
     params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`);
+  };
+
+  // Bulk Selection Logic
+  const handleSelectAll = () => {
+    if (selectedUsers.size === users.length && users.length > 0) {
+      setSelectedUsers(new Set());
+    } else {
+      // Only select users that are NOT the current user
+      const validUsers = users.filter(u => u._id !== session?.user?.id).map(u => u._id);
+      setSelectedUsers(new Set(validUsers));
+    }
+  };
+
+  const handleSelectOne = (id: string) => {
+    if (id === session?.user?.id) return; // Cannot select self
+    setSelectedUsers(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const openBulkModal = (action: "DELETE" | "UPDATE_ROLE" | "UPDATE_STATUS", value?: string) => {
+      setPendingBulkAction({ action, value });
+      setBulkActionModal(true);
+  };
+
+  const proceedWithBadges = (action: "ADD_BADGES" | "REMOVE_BADGES", badges: string[]) => {
+      if (badges.length === 0) {
+          toast.error("Please select at least one badge");
+          return;
+      }
+      setPendingBulkAction({ 
+          action, 
+          value: badges 
+      });
+      setBadgeSelectionModal(false);
+      setBulkActionModal(true);
+  };
+
+  const confirmBulkAction = async () => {
+      if (!pendingBulkAction) return;
+      setBulkLoading(true);
+
+      try {
+          const res = await fetch("/api/super-admin/users/batch", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                  userIds: Array.from(selectedUsers),
+                  action: pendingBulkAction.action,
+                  value: pendingBulkAction.value
+              })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+              toast.error(data.message || "Bulk action failed");
+          } else {
+              toast.success(data.message);
+              setSelectedUsers(new Set());
+              fetchUsers();
+          }
+      } catch (err) {
+          console.error(err);
+          toast.error("An error occurred");
+      } finally {
+          setBulkLoading(false);
+          setBulkActionModal(false);
+          setPendingBulkAction(null);
+      }
   };
 
   function updateUser(updatedUser: any) {
@@ -214,9 +296,17 @@ export default function UserTable() {
                 placeholder="Search users by name, email or badges..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all text-sm"
+                className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all text-sm"
               />
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              {searchInput && (
+                <button
+                  onClick={() => setSearchInput("")}
+                  className="absolute right-3 top-2.5 p-1 rounded-md cursor-pointer hover:bg-red-100 text-slate-400 hover:text-red-600 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -242,6 +332,108 @@ export default function UserTable() {
             </div>
           </div>
         </div>
+
+        {/* Bulk Actions Toolbar */}
+        {selectedUsers.size > 0 && (
+            <div className="animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white border border-slate-200 shadow-sm p-4 rounded-xl">
+                   
+                   {/* Selection Count */}
+                   <div className="flex items-center gap-3 min-w-fit">
+                       <div className="bg-black/5 text-black px-3 py-1 rounded-lg text-sm font-bold border">
+                         {selectedUsers.size} Selected
+                       </div>
+                       <span className="text-xs text-slate-400 hidden sm:inline">Apply actions to all selected users</span>
+                   </div>
+                   
+                   {/* Actions Group */}
+                   <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-end">
+                        
+                        {/* Role Assignment Custom Dropdown */}
+                        <div className="relative">
+                            <button 
+                                onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
+                                className="flex cursor-pointer items-center gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 text-xs font-medium transition-all shadow-sm w-36 justify-between"
+                            >
+                                <span>Assign Role</span>
+                                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${roleDropdownOpen ? 'rotate-180' : ''}`} />
+                            </button>
+                            
+                            {roleDropdownOpen && (
+                                <>
+                                    <div 
+                                        className="fixed inset-0 z-10" 
+                                        onClick={() => setRoleDropdownOpen(false)}
+                                    ></div>
+                                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1 z-20 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+                                        <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-50 mb-1 bg-slate-50/50">
+                                            Select Role
+                                        </div>
+                                        {["USER", "ADMIN", "MODERATOR", ...(isOwner ? ["SUPER_ADMIN"] : [])].map((role) => (
+                                            <button
+                                                key={role}
+                                                onClick={() => {
+                                                    openBulkModal("UPDATE_ROLE", role);
+                                                    setRoleDropdownOpen(false);
+                                                }}
+                                                className="w-full cursor-pointer text-left px-3 py-2.5 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-black transition-colors flex items-center gap-3"
+                                            >
+                                                <div className={`w-2 h-2 rounded-full ${
+                                                    role === "USER" ? "bg-slate-400" :
+                                                    role === "ADMIN" ? "bg-blue-500" :
+                                                    role === "MODERATOR" ? "bg-purple-500" : "bg-red-500"
+                                                }`}></div>
+                                                {role === "USER" ? "Student" : 
+                                                 role === "ADMIN" ? "Faculty" : 
+                                                 role === "SUPER_ADMIN" ? "Admin" : 
+                                                 role.charAt(0) + role.slice(1).toLowerCase()}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+
+                        {/* Badges */}
+                        <button 
+                            onClick={() => setBadgeSelectionModal(true)}
+                            className="flex items-center cursor-pointer gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 text-xs font-medium transition-all shadow-sm"
+                        >
+                            <Shield className="w-3.5 h-3.5" />
+                            <span>Badges</span>
+                        </button>
+
+                        <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
+
+                        {/* Status Actions */}
+                        <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-100">
+                            <button 
+                                onClick={() => openBulkModal("UPDATE_STATUS", "ACTIVE")}
+                                className="px-3 cursor-pointer py-1.5 rounded-md text-slate-600 hover:bg-white hover:text-green-600 hover:shadow-sm text-xs font-medium transition-all"
+                            >
+                                Activate
+                            </button>
+                            <div className="w-px bg-slate-200 my-1 mx-1"></div>
+                            <button 
+                                onClick={() => openBulkModal("UPDATE_STATUS", "BLOCKED")}
+                                className="px-3 cursor-pointer py-1.5 rounded-md text-slate-600 hover:bg-white hover:text-red-700 hover:shadow-sm text-xs font-medium transition-all"
+                            >
+                                Block
+                            </button>
+                        </div>
+
+                        {/* Delete Action */}
+                        <button 
+                            onClick={() => openBulkModal("DELETE")}
+                            className="ml-auto cursor-pointer sm:ml-2 px-3 py-2 rounded-lg bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:border-red-200 text-xs font-medium transition-all shadow-sm flex items-center gap-2"
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Delete</span>
+                        </button>
+                   </div>
+                </div>
+            </div>
+        )}
       </div>
 
       {/* Summary Info */}
@@ -276,6 +468,15 @@ export default function UserTable() {
         <table className="w-full">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
+              <th className="px-6 py-4 w-[50px]">
+                <input 
+                    type="checkbox"
+                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 cursor-pointer"
+                    checked={users.length > 0 && selectedUsers.size === users.filter(u => u._id !== session?.user?.id).length}
+                    onChange={handleSelectAll}
+                    disabled={users.length === 0}
+                />
+              </th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">User</th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Role</th>
               <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
@@ -286,7 +487,7 @@ export default function UserTable() {
           <tbody className="divide-y divide-slate-100">
             {users.length === 0 && !loading ? (
               <tr>
-                <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
                   <div className="flex flex-col items-center gap-2">
                     <div className="p-3 bg-slate-50 rounded-full">
                       <Search className="w-6 h-6 text-slate-300" />
@@ -310,6 +511,17 @@ export default function UserTable() {
                   user={user}
                   onUpdate={updateUser}
                   onDelete={deleteUser}
+                  renderPrefix={() => (
+                      <td className={`px-6 py-4 ${selectedUsers.has(user._id) ? "bg-indigo-50/30" : ""}`}>
+                        <input 
+                            type="checkbox"
+                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 cursor-pointer disabled:opacity-50"
+                            checked={selectedUsers.has(user._id)}
+                            onChange={() => handleSelectOne(user._id)}
+                            disabled={user._id === session?.user?.id}
+                        />
+                      </td>
+                  )}
                 />
               ))
             )}
@@ -344,6 +556,73 @@ export default function UserTable() {
           </button>
         </div>
       </div>
+
+      <BadgeModal
+        isOpen={badgeSelectionModal}
+        onClose={() => setBadgeSelectionModal(false)}
+        currentBadges={[]}
+        userName={`${selectedUsers.size} selected users`}
+        isOwner={!!isOwner}
+        isLoading={false}
+        mode="batch"
+        onBatchAction={(action, badges) => proceedWithBadges(action === "ADD" ? "ADD_BADGES" : "REMOVE_BADGES", badges)}
+      />
+
+      {/* Bulk Action Confirmation Modal */}
+      {bulkActionModal && pendingBulkAction && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200">
+              <h3 className="text-lg font-bold text-slate-900 mb-2">
+                  {pendingBulkAction.action === "DELETE" ? "Delete Users?" 
+                   : pendingBulkAction.action === "ADD_BADGES" ? "Add Badges?"
+                   : pendingBulkAction.action === "REMOVE_BADGES" ? "Remove Badges?"
+                   : "Confirm Bulk Update"}
+              </h3>
+              <div className="text-slate-600 text-sm mb-6">
+                  {pendingBulkAction.action === "DELETE" 
+                    ? `Are you sure you want to permanently delete ${selectedUsers.size} users? This action cannot be undone.`
+                    : `Are you sure you want to update ${selectedUsers.size} users?`
+                  }
+                  {pendingBulkAction.value && !Array.isArray(pendingBulkAction.value) && (
+                      <span className="block mt-2 font-medium text-slate-900">
+                          New Value: {pendingBulkAction.value}
+                      </span>
+                  )}
+                  {Array.isArray(pendingBulkAction.value) && (
+                      <div className="mt-2">
+                          <span className="font-medium text-slate-900 block mb-1">Badges to {pendingBulkAction.action === "ADD_BADGES" ? "Add" : "Remove"}:</span>
+                          <div className="flex flex-wrap gap-1">
+                              {pendingBulkAction.value.map(b => (
+                                  <span key={b} className="text-[10px] px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 border border-slate-200">
+                                      {b.replace(/_/g, " ")}
+                                  </span>
+                              ))}
+                          </div>
+                      </div>
+                  )}
+              </div>
+              
+              <div className="flex justify-end gap-3">
+                  <button 
+                      onClick={() => setBulkActionModal(false)}
+                      className="px-4 cursor-pointer py-2 rounded-xl text-slate-600 font-medium hover:bg-slate-100 transition-colors"
+                  >
+                      Cancel
+                  </button>
+                  <button 
+                      onClick={confirmBulkAction}
+                      disabled={bulkLoading}
+                      className={`px-4 cursor-pointer py-2 rounded-xl text-white font-medium shadow-sm transition-all flex items-center gap-2 ${
+                          pendingBulkAction.action === "DELETE" || pendingBulkAction.action === "REMOVE_BADGES" ? "bg-red-600 hover:bg-red-700" : "bg-slate-900 hover:bg-slate-800"
+                      }`}
+                  >
+                      {bulkLoading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}
+                      {pendingBulkAction.action === "DELETE" ? "Delete All" : "Confirm Update"}
+                  </button>
+              </div>
+           </div>
+        </div>
+      )}
     </>
   );
 }

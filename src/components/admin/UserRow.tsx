@@ -14,10 +14,12 @@ export default function UserRow({
   user,
   onUpdate,
   onDelete,
+  renderPrefix,
 }: {
   user: any;
   onUpdate: (u: any) => void;
   onDelete: (id: string) => void;
+  renderPrefix?: () => React.ReactNode;
 }) {
   const { data: session } = useSession();
   const [deleteModal, setDeleteModal] = useState(false);
@@ -156,6 +158,7 @@ export default function UserRow({
   return (
     <>
       <tr className="hover:bg-slate-50/50 transition-colors duration-150">
+        {renderPrefix && renderPrefix()}
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-slate-900">
