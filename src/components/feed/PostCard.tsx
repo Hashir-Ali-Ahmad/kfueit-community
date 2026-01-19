@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Trash2, Pin, CheckCircle2 } from "lucide-react";
+import { Heart, Trash2, Pin, CheckCircle2, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -13,10 +13,11 @@ interface Props {
   post: any;
   onDelete?: (postId: string) => void;
   onPin?: (postId: string) => void;
+  onChat?: (postId: string) => void;
   hidePin?: boolean;
 }
 
-export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
+export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Props) {
   const router = useRouter();
   const { data: session } = useSession();
   const { socket } = useSocket();
@@ -472,6 +473,20 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
           />
           <span className="font-semibold text-sm">{count}</span>
         </button>
+{/* Buttons for contact and discussion */}
+        <div className=" flex gap-2">
+
+
+        {/* Chat Discussion Button - Only for Harassment */}
+        {post.section === "HARASSMENT" && onChat && (
+          <button
+            onClick={() => onChat(post._id)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <MessageCircle size={14} />
+            Discussion
+          </button>
+        )}
 
          {/* Author email mailto (hide for announcements) */}
          {session && post.authorEmail && post.authorEmail !== "N/A" && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
@@ -495,6 +510,9 @@ export default function PostCard({ post, onDelete, onPin, hidePin }: Props) {
   Contact Author
 </a>
         )}
+
+        </div>
+
       </div>
     </div>
   );

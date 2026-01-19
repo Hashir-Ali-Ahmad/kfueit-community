@@ -1,9 +1,11 @@
 'use client'
 import RoleGuard from "@/components/RoleGuard";
 import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import PostCard from "@/components/feed/PostCard";
 import { AlertTriangle, Clock, Search, X, ArrowUp } from "lucide-react";
 import { useSocket } from "@/components/SocketContext";
+import HarassmentChatPanel from "@/components/HarassmentChatPanel";
 
 export default function HarassmentPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -15,9 +17,20 @@ export default function HarassmentPage() {
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [newPostsCount, setNewPostsCount] = useState(0);
+  const [chatPostId, setChatPostId] = useState<string | null>(null);
   const { socket } = useSocket();
+  const searchParams = useSearchParams();
+  const router = useRouter();
 
   const times = ["ALL", "TODAY", "WEEK", "MONTH"];
+
+  // Check for deep-link chat param from notifications
+  useEffect(() => {
+    const chatParam = searchParams.get("chat");
+    if (chatParam) {
+      setChatPostId(chatParam);
+    }
+  }, [searchParams]);
 
   // Real-time updates
   useEffect(() => {
@@ -253,6 +266,7 @@ export default function HarassmentPage() {
                       post={p}
                       onDelete={(postId) => setPosts(posts.filter(x => x._id !== postId))}
                       onPin={() => setRefreshKey(prev => prev + 1)}
+                      onChat={(postId) => setChatPostId(postId)}
                     />
                   ))}
                 </div>
@@ -283,6 +297,20 @@ export default function HarassmentPage() {
             </div>
           </div>
         </div>
+
+        {/* Chat Panel Modal */}
+        {chatPostId && (
+          <HarassmentChatPanel
+            postId={chatPostId}
+            onClose={() => {
+              setChatPostId(null);
+              // Clean up URL if opened via deep link
+              if (searchParams.get("chat")) {
+                router.replace("/harassment", { scroll: false });
+              }
+            }}
+          />
+        )}
     </RoleGuard>
   );
 }

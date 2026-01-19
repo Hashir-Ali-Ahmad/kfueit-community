@@ -48,6 +48,37 @@ app.prepare().then(() => {
       if (typeof callback === "function") callback(true);
     });
 
+    // Join harassment case chat room
+    socket.on("join-harassment-chat", (postId: string) => {
+      if (postId) {
+        socket.join(`harassment_chat_${postId}`);
+        console.log(
+          `Socket ${socket.id} joined harassment chat room ${postId}`,
+        );
+      }
+    });
+
+    // Leave harassment case chat room
+    socket.on("leave-harassment-chat", (postId: string) => {
+      if (postId) {
+        socket.leave(`harassment_chat_${postId}`);
+        console.log(`Socket ${socket.id} left harassment chat room ${postId}`);
+      }
+    });
+
+    // Typing indicator for harassment chat
+    socket.on(
+      "typing-harassment",
+      (data: { postId: string; userId: string; userName: string }) => {
+        if (data.postId) {
+          socket.to(`harassment_chat_${data.postId}`).emit("user-typing", {
+            userId: data.userId,
+            userName: data.userName,
+          });
+        }
+      },
+    );
+
     socket.on("disconnect", () => {
       // console.log("Client disconnected", socket.id);
     });

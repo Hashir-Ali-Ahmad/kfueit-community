@@ -5,21 +5,22 @@ import mongoose from "mongoose";
 // Access global io
 const getIO = () => (global as any).io;
 
-export type NotificationType = 
-  | "POST_APPROVED" 
-  | "POST_REJECTED" 
-  | "HARASSMENT_REPORT" 
-  | "NEW_POST" 
-  | "ANNOUNCEMENT" 
-  | "MENTION" 
-  | "REPLY";
+export type NotificationType =
+  | "POST_APPROVED"
+  | "POST_REJECTED"
+  | "HARASSMENT_REPORT"
+  | "NEW_POST"
+  | "ANNOUNCEMENT"
+  | "MENTION"
+  | "REPLY"
+  | "HARASSMENT_CHAT";
 
 export async function sendNotification(
   recipientId: string,
   type: NotificationType,
   title: string,
   message: string,
-  link?: string
+  link?: string,
 ) {
   try {
     await connectDB();
@@ -41,12 +42,12 @@ export async function sendNotification(
           notifications: {
             $each: [newNotification],
             $position: 0, // Add to top
-            $slice: 50    // Keep only last 50
-          }
+            $slice: 50, // Keep only last 50
+          },
         },
-        $inc: { unreadCount: 1 }
+        $inc: { unreadCount: 1 },
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, new: true, setDefaultsOnInsert: true },
     );
 
     const io = getIO();
