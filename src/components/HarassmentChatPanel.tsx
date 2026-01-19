@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useSocket } from "@/components/SocketContext";
 import { useSession } from "next-auth/react";
-import { X, Send, Reply, Users, Loader2, MessageCircle, ChevronDown, ChevronUp, AlertTriangle } from "lucide-react";
+import { X, Send, Reply, Users, Loader2, MessageCircle, ChevronDown, ChevronUp, AlertTriangle, Search } from "lucide-react";
 
 interface ChatMessage {
   _id: string;
@@ -42,9 +42,71 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
   const [sending, setSending] = useState(false);
   const [typingUser, setTypingUser] = useState<string | null>(null);
   const [showMembers, setShowMembers] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Helper function to highlight search matches in text
+  const highlightText = (text: string, query: string) => {
+    if (!query.trim()) return text;
+  
+    // Function to escape HTML
+    const escape = (str: string) => 
+      str.replace(/&/g, "&amp;")
+         .replace(/</g, "&lt;")
+         .replace(/>/g, "&gt;")
+         .replace(/"/g, "&quot;")
+         .replace(/'/g, "&#039;");
+
+    // Split by query first
+    const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
+    
+    return parts.map((part) => {
+      if (part.toLowerCase() === query.toLowerCase()) {
+        // Highlighting the match - we still escape it to be safe, though usually it's plain text
+        return `<mark class="bg-amber-200 text-slate-900 px-0.5 rounded">${escape(part)}</mark>`;
+      }
+      return escape(part);
+    }).join('');
+  };
+  // Get sender info from message
+  const getSenderInfo = (msg: ChatMessage) => {
+    if (typeof msg.sender === "object" && msg.sender !== null) {
+      return { name: msg.sender.name, role: msg.sender.role };
+    }
+    return { name: msg.senderName || "Unknown", role: msg.senderRole || "USER" };
+  };
+
+  const isOwnMessage = (msg: ChatMessage) => {
+    const senderId = typeof msg.sender === "object" ? msg.sender._id : msg.sender;
+    return senderId === session?.user?.id;
+  };
+
+  // Filter messages based on search query
+  const filteredMessages = useMemo(() => {
+    if (!searchQuery.trim()) return messages;
+    
+    const query = searchQuery.toLowerCase();
+    return messages.filter((msg) => {
+      const content = msg.content.toLowerCase();
+      const senderInfo = getSenderInfo(msg);
+      const senderName = senderInfo.name.toLowerCase();
+      
+      return content.includes(query) || senderName.includes(query);
+    });
+  }, [messages, searchQuery]);
+
+  // Focus search input when searching starts
+  useEffect(() => {
+    if (isSearching) {
+      setTimeout(() => searchInputRef.current?.focus(), 100);
+    } else {
+      setSearchQuery("");
+    }
+  }, [isSearching]);
 
   // Fetch chat on mount
   useEffect(() => {
@@ -158,40 +220,82 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
     }
   };
 
-  // Get sender info from message
-  const getSenderInfo = (msg: ChatMessage) => {
-    if (typeof msg.sender === "object" && msg.sender !== null) {
-      return { name: msg.sender.name, role: msg.sender.role };
-    }
-    return { name: msg.senderName || "Unknown", role: msg.senderRole || "USER" };
-  };
-
-  const isOwnMessage = (msg: ChatMessage) => {
-    const senderId = typeof msg.sender === "object" ? msg.sender._id : msg.sender;
-    return senderId === session?.user?.id;
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
       <div className="w-full max-w-2xl h-[80vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-slate-900 text-white p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-lg">
-              <MessageCircle className="w-5 h-5" />
+        <div className="bg-slate-900 text-white p-4 flex items-center justify-between min-h-[72px]">
+          {!isSearching ? (
+            <>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white/10 rounded-lg">
+                  <MessageCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold">Case Discussion</h3>
+                  <p className="text-xs text-slate-400">Post ID: {postId.slice(-8)}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsSearching(true)}
+                  className="p-2 cursor-pointer hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white"
+                  title="Search messages"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={onClose}
+                  className="p-2 cursor-pointer hover:bg-white/10 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center gap-3 animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="relative flex-1">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <Search className="w-4 h-4 text-slate-400" />
+                </div>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setIsSearching(false);
+                  }}
+                  placeholder="Search messages..."
+                  className="w-full pl-10 pr-10 py-2 bg-white/10 border border-white/20 rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 cursor-pointer hover:bg-white/10 rounded transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5 text-slate-400" />
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={() => setIsSearching(false)}
+                className="text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer px-2"
+              >
+                Cancel
+              </button>
             </div>
-            <div>
-              <h3 className="font-bold">Case Discussion</h3>
-              <p className="text-xs text-slate-400">Post ID: {postId.slice(-8)}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 cursor-pointer hover:bg-white/10 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          )}
         </div>
+
+        {/* Search Results Count (Only when searching) */}
+        {isSearching && searchQuery && (
+          <div className="bg-amber-50 border-b border-amber-100 px-4 py-1.5 flex justify-between items-center animate-in slide-in-from-top duration-200">
+            <span className="text-[10px] font-bold text-amber-700 uppercase tracking-tight">
+              {filteredMessages.length} message{filteredMessages.length !== 1 ? 's' : ''} found
+            </span>
+          </div>
+        )}
 
         {/* Members Strip - Compact & Expandable */}
         <div className="bg-slate-50 border-b border-slate-200">
@@ -275,7 +379,15 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
             </div>
           )}
 
-          {messages.map((msg) => {
+          {!loading && !error && searchQuery && filteredMessages.length === 0 && messages.length > 0 && (
+            <div className="flex flex-col items-center justify-center h-full text-center">
+              <Search className="w-12 h-12 text-slate-200 mb-3" />
+              <p className="text-slate-400 font-medium">No messages found</p>
+              <p className="text-xs text-slate-300">Try a different search term.</p>
+            </div>
+          )}
+
+          {filteredMessages.map((msg) => {
             const { name, role } = getSenderInfo(msg);
             const own = isOwnMessage(msg);
             
@@ -316,9 +428,16 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                   )}
 
                   {/* Message Content */}
-                  <p className={`text-sm ${own ? "text-white" : "text-slate-700"}`}>
-                    {msg.content}
-                  </p>
+                  {searchQuery ? (
+                    <p 
+                      className={`text-sm ${own ? "text-white" : "text-slate-700"}`}
+                      dangerouslySetInnerHTML={{ __html: highlightText(msg.content, searchQuery) }}
+                    />
+                  ) : (
+                    <p className={`text-sm ${own ? "text-white" : "text-slate-700"}`}>
+                      {msg.content}
+                    </p>
+                  )}
 
                   {/* Timestamp & Reply Button */}
                   <div className={`flex items-center justify-between mt-1 gap-3`}>
