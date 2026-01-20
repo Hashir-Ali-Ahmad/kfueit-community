@@ -404,13 +404,13 @@ export default function ModerationTable() {
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden transition-colors">
       {/* Filter Header */}
-      <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
+      <div className="p-6 border-b border-border bg-secondary/50 space-y-6">
         <div className="grid gap-6 md:flex md:gap-8 justify-between items-start">
           <div className="md:flex space-y-5 gap-8">
             <div>
-              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
                 <Filter className="w-3 h-3" /> Filter by Status
               </h3>
               <div className="flex gap-2 flex-wrap">
@@ -420,8 +420,8 @@ export default function ModerationTable() {
                     onClick={() => handleStatusChange(s)}
                     className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
                       statusFilter === s
-                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                        : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                        ? "bg-primary text-primary-foreground shadow-md shadow-accent/10"
+                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-foreground hover:bg-secondary"
                     }`}
                   >
                     {s.charAt(0) + s.slice(1).toLowerCase()}
@@ -431,7 +431,7 @@ export default function ModerationTable() {
             </div>
 
             <div>
-              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
                 <Tag className="w-3 h-3" /> Filter by Category
               </h3>
               <div className="flex gap-2 flex-wrap">
@@ -441,8 +441,8 @@ export default function ModerationTable() {
                     onClick={() => handleCategoryChange(c)}
                     className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
                       categoryFilter === c
-                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                        : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                        ? "bg-primary text-primary-foreground shadow-md shadow-accent/10"
+                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-foreground hover:bg-secondary"
                     }`}
                   >
                     {formatLabel(c)}
@@ -456,29 +456,29 @@ export default function ModerationTable() {
         {/* Bulk Action Toolbar - Appears when items are selected */}
         {selectedPosts.size > 0 && canModerate && (
              <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4 bg-black/5 border p-3 rounded-xl">
-                   <span className="text-sm font-semibold text-black ml-2 whitespace-nowrap">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 bg-secondary border border-border p-3 rounded-xl">
+                   <span className="text-sm font-semibold text-foreground ml-2 whitespace-nowrap">
                      {selectedPosts.size} selected
                    </span>
-                   <div className="h-6 w-px bg-black hidden sm:block"></div>
+                   <div className="h-6 w-px bg-border hidden sm:block"></div>
                    <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end w-full sm:w-auto">
                       <button
                          onClick={() => openBatchActionModal("APPROVE")}
                          disabled={allSelectedApproved}
-                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-green-700 border border-green-200 rounded-lg hover:bg-green-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedApproved ? 'opacity-50 cursor-not-allowed' : ''}`}
+                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-card text-green-600 border border-green-500/20 rounded-lg hover:bg-green-500/10 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedApproved ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                          <Check className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Approve All</span>
                       </button>
                       <button
                          onClick={() => openBatchActionModal("REJECT")}
                          disabled={allSelectedRejected}
-                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-red-700 border border-red-200 rounded-lg hover:bg-red-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedRejected ? 'opacity-50 cursor-not-allowed' : ''}`}
+                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-card text-destructive border border-destructive/20 rounded-lg hover:bg-destructive/10 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedRejected ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                          <X className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Reject All</span>
                       </button>
                       <button
                          onClick={() => openBatchActionModal("DELETE")}
-                         className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer"
+                         className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-card text-foreground border border-border rounded-lg hover:bg-secondary transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer"
                       >
                          <Trash2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Delete All</span>
                       </button>
@@ -489,11 +489,11 @@ export default function ModerationTable() {
       </div>
 
       {/* Summary Info */}
-      <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400 min-h-[45px]">
+      <div className="px-6 py-3 bg-secondary/50 border-b border-border flex items-center gap-4 text-xs font-medium text-muted-foreground min-h-[45px]">
         {!loading && (
           <div className="flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5" />
-            <span>Total: <span className="text-slate-900">{pagination.totalPosts}</span> posts found</span>
+            <span>Total: <span className="text-foreground">{pagination.totalPosts}</span> posts found</span>
           </div>
         )}
       </div>
@@ -501,59 +501,60 @@ export default function ModerationTable() {
       <div className="overflow-x-auto relative min-h-[400px]">
         {/* Overlay Spinner - Only when we have data and are updating */}
         {loading && posts.length > 0 && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-3 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                <span className="text-xs font-bold text-slate-500 tracking-wide uppercase">Updating...</span>
+                <div className="w-8 h-8 border-3 border-border border-t-accent rounded-full animate-spin"></div>
+                <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase">Updating...</span>
              </div>
           </div>
         )}
 
         <table className="w-full">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-secondary/50 border-b border-border">
             <tr>
               <th className="px-6 py-4 w-[50px]">
                 <input 
                   type="checkbox" 
-                  className="rounded cursor-pointer border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4"
+                  className="rounded cursor-pointer border-border text-accent focus:ring-accent w-4 h-4"
                   checked={posts.length > 0 && selectedPosts.size === posts.length}
                   onChange={handleSelectAll}
                   disabled={posts.length === 0}
                 />
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Author</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Category</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-1/3">Content</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Author</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Category</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider w-1/3">Content</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Date</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Status</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {/* Initial Loading Skeleton */}
             {loading && posts.length === 0 ? (
                Array.from({ length: 5 }).map((_, i) => (
                  <tr key={i} className="animate-pulse">
-                   <td className="px-6 py-4"><div className="w-4 h-4 bg-slate-200 rounded"></div></td>
+                   <td className="px-6 py-4"><div className="w-4 h-4 bg-muted rounded"></div></td>
                    <td className="px-6 py-4 whitespace-nowrap">
                      <div className="space-y-2">
-                       <div className="w-24 h-4 bg-slate-200 rounded"></div>
-                       <div className="w-32 h-3 bg-slate-100 rounded"></div>
+                       <div className="w-24 h-4 bg-muted rounded"></div>
+                       <div className="w-32 h-3 bg-muted rounded opacity-50"></div>
                      </div>
                    </td>
-                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-6 bg-slate-100 rounded-full"></div></td>
-                   <td className="px-6 py-4"><div className="w-full h-4 bg-slate-100 rounded"></div></td>
-                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-3 bg-slate-100 rounded"></div></td>
-                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-20 h-6 bg-slate-100 rounded-full"></div></td>
-                   <td className="px-6 py-4 whitespace-nowrap text-right"><div className="w-8 h-8 bg-slate-100 rounded-lg ml-auto"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-6 bg-muted rounded-full"></div></td>
+                   <td className="px-6 py-4"><div className="w-full h-4 bg-muted rounded"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-24 h-3 bg-muted rounded"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap"><div className="w-20 h-6 bg-muted rounded-full"></div></td>
+                   <td className="px-6 py-4 whitespace-nowrap text-right"><div className="w-8 h-8 bg-muted rounded-lg ml-auto"></div></td>
                  </tr>
                ))
-            ) : posts.length === 0 ? (
+            )
+ : posts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                   <div className="flex flex-col items-center gap-2">
-                    <div className="p-3 bg-slate-50 rounded-full">
-                      <Filter className="w-6 h-6 text-slate-300" />
+                    <div className="p-3 bg-secondary rounded-full">
+                      <Filter className="w-6 h-6 text-muted-foreground/30" />
                     </div>
                     <p>No posts found matching current filters</p>
                   </div>
@@ -561,31 +562,31 @@ export default function ModerationTable() {
               </tr>
             ) : (
               posts.map((post) => (
-                <tr key={post._id} className={`hover:bg-slate-50/50 transition-colors duration-150 ${selectedPosts.has(post._id) ? "bg-blue-50/30" : ""}`}>
+                <tr key={post._id} className={`hover:bg-secondary/50 transition-colors duration-150 ${selectedPosts.has(post._id) ? "bg-accent/5" : ""}`}>
                   <td className="px-6 py-4">
                      <input 
                         type="checkbox"
-                        className="rounded cursor-pointer border-slate-300 text-slate-900 focus:ring-slate-900 w-4 h-4"
+                        className="rounded cursor-pointer border-border text-accent focus:ring-accent w-4 h-4"
                         checked={selectedPosts.has(post._id)}
                         onChange={() => handleSelectOne(post._id)}
                      />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-slate-900">{post.authorName || "Anonymous"}</span>
-                      <span className="text-xs text-slate-500">{post.authorEmail || "No email"}</span>
+                      <span className="text-sm font-semibold text-foreground">{post.authorName || "Anonymous"}</span>
+                      <span className="text-xs text-muted-foreground">{post.authorEmail || "No email"}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="px-3 py-1 rounded-full text-xs font-medium bg-secondary text-foreground border border-border">
                       {formatLabel(post.section)}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <p className="text-sm text-slate-600 line-clamp-2 max-w-md">{post.content}</p>
+                    <p className="text-sm text-muted-foreground line-clamp-2 max-w-md">{post.content}</p>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Clock className="w-3 h-3" />
                       {formatDate(post.createdAt)}
                     </div>
@@ -594,10 +595,10 @@ export default function ModerationTable() {
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                         post.status === "PENDING"
-                          ? "bg-yellow-50 text-yellow-700 border-yellow-200"
+                          ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
                           : post.status === "APPROVED"
-                          ? "bg-green-50 text-green-700 border-green-200"
-                          : "bg-red-50 text-red-700 border-red-200"
+                          ? "bg-green-500/10 text-green-600 border-green-500/20"
+                          : "bg-destructive/10 text-destructive border-destructive/20"
                       }`}
                     >
                       {post.status.charAt(0) + post.status.slice(1).toLowerCase()}
@@ -608,7 +609,7 @@ export default function ModerationTable() {
                       <Tooltip content="View Details">
                         <button
                           onClick={() => router.push(`/moderation/${post._id}`)}
-                          className="p-2 text-slate-400 hover:text-blue-600 cursor-pointer hover:bg-blue-50 rounded-lg transition-colors"
+                          className="p-2 text-muted-foreground hover:text-accent cursor-pointer hover:bg-accent/10 rounded-lg transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
@@ -619,7 +620,7 @@ export default function ModerationTable() {
                           <Tooltip content="Approve">
                             <button
                               onClick={() => openActionModal(post._id, "APPROVE", post)}
-                              className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-green-600 hover:bg-green-500/10 cursor-pointer rounded-lg transition-colors"
                             >
                               <Check className="w-4 h-4" />
                             </button>
@@ -627,7 +628,7 @@ export default function ModerationTable() {
                           <Tooltip content="Reject">
                             <button
                               onClick={() => openActionModal(post._id, "REJECT", post)}
-                              className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-destructive cursor-pointer hover:bg-destructive/10 rounded-lg transition-colors"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -640,7 +641,7 @@ export default function ModerationTable() {
                            <Tooltip content="Reject">
                             <button
                               onClick={() => openActionModal(post._id, "REJECT", post)}
-                              className="p-2 text-slate-400 hover:text-red-600 cursor-pointer hover:bg-red-50 rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-destructive cursor-pointer hover:bg-destructive/10 rounded-lg transition-colors"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -648,7 +649,7 @@ export default function ModerationTable() {
                           <Tooltip content="Delete">
                             <button
                               onClick={() => openActionModal(post._id, "DELETE", post)}
-                              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer rounded-lg transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -661,7 +662,7 @@ export default function ModerationTable() {
                           <Tooltip content="Re-Approve">
                             <button
                               onClick={() => openActionModal(post._id, "APPROVE", post)}
-                              className="p-2 text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-green-600 hover:bg-green-500/10 cursor-pointer rounded-lg transition-colors"
                             >
                               <Check className="w-4 h-4" />
                             </button>
@@ -669,7 +670,7 @@ export default function ModerationTable() {
                           <Tooltip content="Delete">
                             <button
                               onClick={() => openActionModal(post._id, "DELETE", post)}
-                              className="p-2 text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer rounded-lg transition-colors"
+                              className="p-2 text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer rounded-lg transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -686,27 +687,27 @@ export default function ModerationTable() {
       </div>
 
       {/* Pagination Controls */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-between">
-        <div className="text-sm text-slate-500">
-          Showing <span className="font-bold text-slate-900">{posts.length}</span> of <span className="font-bold text-slate-900">{pagination.totalPosts}</span> posts
+      <div className="p-4 border-t border-border bg-secondary/30 flex items-center justify-between">
+        <div className="text-sm text-muted-foreground">
+          Showing <span className="font-bold text-foreground">{posts.length}</span> of <span className="font-bold text-foreground">{pagination.totalPosts}</span> posts
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage <= 1 || loading}
-            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+            className="p-2 cursor-pointer rounded-lg border border-border bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-muted-foreground"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           
-          <span className="text-sm font-medium text-slate-700 px-2">
+          <span className="text-sm font-medium text-foreground px-2">
             Page {currentPage} of {pagination.totalPages}
           </span>
 
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage >= pagination.totalPages || loading}
-            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+            className="p-2 cursor-pointer rounded-lg border border-border bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-muted-foreground"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

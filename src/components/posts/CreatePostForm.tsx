@@ -22,10 +22,10 @@ interface Props {
 }
 
 const CATEGORIES = [
-  { id: "LOST_FOUND", label: "Lost & Found", icon: Search, color: "text-orange-500", bg: "bg-orange-50", border: "border-orange-100" },
-  { id: "HELP_AND_SUPPORT", label: "Help & Support", icon: HelpCircle, color: "text-green-500", bg: "bg-green-50", border: "border-green-100" },
-  { id: "ANNOUNCEMENT", label: "Announcement", icon: Megaphone, color: "text-purple-500", bg: "bg-purple-50", border: "border-purple-100", adminOnly: true },
-  { id: "HARASSMENT", label: "Harassment", icon: AlertTriangle, color: "text-red-500", bg: "bg-red-50", border: "border-red-100" },
+  { id: "LOST_FOUND", label: "Lost & Found", icon: Search, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20" },
+  { id: "HELP_AND_SUPPORT", label: "Help & Support", icon: HelpCircle, color: "text-green-500", bg: "bg-green-500/10", border: "border-green-500/20" },
+  { id: "ANNOUNCEMENT", label: "Announcement", icon: Megaphone, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20", adminOnly: true },
+  { id: "HARASSMENT", label: "Harassment", icon: AlertTriangle, color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
 ];
 
 export default function CreatePostForm({ allowAnnouncement = true }: Props) {
@@ -130,17 +130,17 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
   const selectedCategory = CATEGORIES.find(c => c.id === category);
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+    <div className="bg-card rounded-3xl shadow-xl shadow-black/5 border border-border overflow-hidden transition-colors">
       
       {/* Post Type Selector (Only for Super Admin) */}
       {isSuperAdmin && (
-        <div className="flex border-b border-slate-100">
+        <div className="flex border-b border-border">
           <button
             onClick={() => setPostType("TEXT")}
             className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold cursor-pointer text-sm transition-colors ${
               postType === "TEXT" 
-                ? "bg-white text-slate-900 border-b-2 border-slate-900" 
-                : "bg-slate-50 text-slate-500 hover:bg-slate-100"
+                ? "bg-card text-foreground border-b-2 border-accent" 
+                : "bg-secondary text-muted-foreground hover:bg-secondary/50"
             }`}
           >
             <FileText size={18} />
@@ -150,8 +150,8 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
             onClick={() => setPostType("POLL")}
             className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold cursor-pointer text-sm transition-colors ${
               postType === "POLL" 
-                ? "bg-white text-slate-900 border-b-2 border-slate-900" 
-                : "bg-slate-50 text-slate-500 hover:bg-slate-100"
+                ? "bg-card text-foreground border-b-2 border-accent" 
+                : "bg-secondary text-muted-foreground hover:bg-secondary/50"
             }`}
           >
             <BarChart2 size={18} />
@@ -162,8 +162,8 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
 
       {/* Category Selection Section (Hidden for Polls) */}
       {postType === "TEXT" && (
-        <div className="p-6 sm:p-8 border-b border-slate-50">
-          <label className="block text-sm font-bold text-slate-900 mb-4 tracking-tight uppercase">
+        <div className="p-6 sm:p-8 border-b border-border">
+          <label className="block text-sm font-bold text-foreground mb-4 tracking-tight uppercase">
             Select Category
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -176,14 +176,14 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
                   onClick={() => setCategory(cat.id)}
                   className={`flex items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 text-left group cursor-pointer ${
                     isSelected
-                      ? `${cat.border} ${cat.bg} ring-2 ring-offset-2 ring-slate-100`
-                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50"
+                      ? `${cat.border} ${cat.bg} ring-2 ring-offset-2 ring-accent/10`
+                      : "border-border hover:border-accent/40 hover:bg-secondary"
                   }`}
                 >
-                  <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? cat.color : "text-slate-400 group-hover:text-slate-600"}`}>
+                  <div className={`p-2 rounded-lg bg-card shadow-sm ${isSelected ? cat.color : "text-muted-foreground group-hover:text-foreground"}`}>
                     <Icon size={20} />
                   </div>
-                  <span className={`font-semibold ${isSelected ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"}`}>
+                  <span className={`font-semibold ${isSelected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
                     {cat.label}
                   </span>
                 </button>
@@ -195,18 +195,18 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
 
       {/* Content Entry Section */}
       <div className="p-6 sm:p-8">
-        <label className="block text-sm font-bold text-slate-900 mb-4 tracking-tight uppercase">
+        <label className="block text-sm font-bold text-foreground mb-4 tracking-tight uppercase">
           {postType === "POLL" ? "Poll Question" : "Your Message"}
         </label>
         <div className="relative">
           <textarea
-            className="w-full min-h-[150px] resize-none p-5 rounded-2xl bg-slate-50 border-2 border-slate-100 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all duration-200 leading-relaxed text-base"
+            className="w-full min-h-[150px] resize-none p-5 rounded-2xl bg-secondary border-2 border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/5 transition-all duration-200 leading-relaxed text-base"
             maxLength={MAX_LENGTH}
             placeholder={postType === "POLL" ? "Ask a question..." : `What's on your mind? Share details about your ${selectedCategory?.label.toLowerCase()}...`}
             value={content}
             onChange={(e) => setContent(e.target.value)}
           />
-          <div className="absolute bottom-4 right-4 text-xs font-semibold px-2 py-1 rounded-md bg-white/80 backdrop-blur-sm border border-slate-100 text-slate-400 shadow-sm">
+          <div className="absolute bottom-4 right-4 text-xs font-semibold px-2 py-1 rounded-md bg-card/80 backdrop-blur-sm border border-border text-muted-foreground shadow-sm">
             {content.length} / {MAX_LENGTH}
           </div>
         </div>
@@ -214,7 +214,7 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
         {/* Poll Options */}
         {postType === "POLL" && (
           <div className="mt-6 space-y-3">
-            <label className="block text-sm font-bold text-slate-900 mb-2 tracking-tight uppercase">
+            <label className="block text-sm font-bold text-foreground mb-2 tracking-tight uppercase">
               Poll Options
             </label>
             {pollOptions.map((option, index) => (
@@ -224,12 +224,12 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
                   placeholder={`Option ${index + 1}`}
                   value={option}
                   onChange={(e) => handleOptionChange(index, e.target.value)}
-                  className="flex-1 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-200"
+                  className="flex-1 p-3 bg-secondary border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
                 {pollOptions.length > 2 && (
                   <button
                     onClick={() => removeOption(index)}
-                    className="p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl cursor-pointer transition-colors"
+                    className="p-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl cursor-pointer transition-colors"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -239,7 +239,7 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
             {pollOptions.length < 5 && (
               <button
                 onClick={addOption}
-                className="flex items-center gap-2 text-sm font-bold text-gray-800 hover:text-gray-950 mt-2 px-2 py-1 rounded-lg hover:bg-blue-50 transition-colors w-fit"
+                className="flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground mt-2 px-2 py-1 rounded-lg hover:bg-secondary transition-colors w-fit cursor-pointer"
               >
                 <Plus size={16} />
                 Add Option
@@ -253,14 +253,14 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
            <button
             onClick={() => router.back()}
             disabled={loading}
-            className="px-6 py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-50 hover:text-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-6 py-3 rounded-xl text-muted-foreground font-bold hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>
           <button
             disabled={loading || !content.trim() || (postType === "POLL" && pollOptions.filter(o => o.trim()).length < 2)}
             onClick={submit}
-            className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-black/10 hover:shadow-black/20 hover:-translate-y-0.5 cursor-pointer"
           >
             {loading ? (
               <>

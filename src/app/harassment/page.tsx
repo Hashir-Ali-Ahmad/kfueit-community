@@ -124,11 +124,11 @@ export default function HarassmentPage() {
       allowedRoles={["SUPER_ADMIN", "OWNER"]} 
       allowedBadges={["HARASSMENT_COMMITTEE"]}
     >
-      <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative">
+      <div className="min-h-screen bg-background pt-24 pb-12 px-4 sm:px-6 lg:px-8 relative">
           {newPostsCount > 0 && (
             <button 
               onClick={handleShowNewPosts}
-              className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-slate-700"
+              className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-border"
             >
               <ArrowUp size={20} />
               See {newPostsCount} New Complaint{newPostsCount > 1 ? 's' : ''}
@@ -139,14 +139,14 @@ export default function HarassmentPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
               <div>
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="p-2.5 bg-red-100 text-red-600 rounded-xl">
+                  <div className="p-2.5 bg-destructive/10 text-destructive rounded-xl">
                     <AlertTriangle className="w-6 h-6" />
                   </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold sm:font-extrabold text-slate-900 tracking-tight">
+                  <h1 className="text-2xl sm:text-3xl font-bold sm:font-extrabold text-foreground tracking-tight">
                     Harassment Complaints
                   </h1>
                 </div>
-                <p className="text-slate-500 text-lg max-w-2xl leading-relaxed">
+                <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
                   Review and manage anonymous harassment reports submitted by students. <br /> 
                   Strict confidentiality is required.
                 </p>
@@ -157,9 +157,9 @@ export default function HarassmentPage() {
               {/* Filters Sidebar */}
               <div className="lg:col-span-1 space-y-6">
                  {/* SEARCH */}
-                 <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-24">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Search className="w-4 h-4 text-slate-400" />
+                 <div className="bg-card p-6 rounded-xl shadow-sm border border-border sticky top-24">
+                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <Search className="w-4 h-4 text-muted-foreground" />
                     Search
                   </h3>
                   <div className="relative">
@@ -168,7 +168,7 @@ export default function HarassmentPage() {
                       placeholder="Search complaints..."
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
-                      className={`w-full pl-4 py-3 bg-slate-50 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring focus:ring-slate-900 focus:border-transparent transition-all ${
+                      className={`w-full pl-4 py-3 bg-secondary border border-border rounded-md text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${
                         searchInput ? "pr-10" : "pr-10"
                       }`}
                     />
@@ -177,7 +177,7 @@ export default function HarassmentPage() {
                       <button
                         type="button"
                         onClick={() => setSearchInput("")}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
                       >
                         <X size={16} />
                       </button>
@@ -189,9 +189,9 @@ export default function HarassmentPage() {
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 sticky top-64">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-slate-400" />
+                <div className="bg-card p-6 rounded-xl shadow-sm border border-border sticky top-64">
+                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-muted-foreground" />
                     Time Period
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -201,8 +201,8 @@ export default function HarassmentPage() {
                         onClick={() => { setPage(1); setTime(t); }}
                         className={`px-3 py-2 rounded-md text-xs font-semibold transition-all duration-200 border cursor-pointer ${
                           time === t
-                            ? "bg-slate-900 text-white border-slate-900 shadow-md shadow-slate-900/20"
-                            : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                            ? "bg-accent text-accent-foreground border-accent shadow-md shadow-accent/20"
+                            : "bg-card text-muted-foreground border-border hover:border-accent hover:text-foreground"
                         }`}
                       >
                         {t}
@@ -217,21 +217,21 @@ export default function HarassmentPage() {
                 {loading && posts.length === 0 && (
                    <div className="space-y-6">
                      {[1, 2, 3].map((i) => (
-                       <div key={i} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm animate-pulse">
+                       <div key={i} className="bg-card p-6 rounded-2xl border border-border shadow-sm animate-pulse">
                          <div className="flex justify-between items-start mb-4">
                            <div className="flex gap-3">
-                             <div className="w-12 h-12 bg-slate-100 rounded-full"></div>
+                             <div className="w-12 h-12 bg-muted rounded-full"></div>
                              <div className="space-y-2">
-                               <div className="w-32 h-4 bg-slate-100 rounded"></div>
-                               <div className="w-24 h-3 bg-slate-50 rounded"></div>
+                               <div className="w-32 h-4 bg-muted rounded"></div>
+                               <div className="w-24 h-3 bg-muted rounded"></div>
                              </div>
                            </div>
-                           <div className="w-8 h-8 bg-slate-50 rounded-lg"></div>
+                           <div className="w-8 h-8 bg-muted rounded-lg"></div>
                          </div>
                          <div className="space-y-3">
-                           <div className="w-full h-4 bg-slate-100 rounded"></div>
-                           <div className="w-3/4 h-4 bg-slate-100 rounded"></div>
-                           <div className="w-1/2 h-4 bg-slate-100 rounded"></div>
+                           <div className="w-full h-4 bg-muted rounded"></div>
+                           <div className="w-3/4 h-4 bg-muted rounded"></div>
+                           <div className="w-1/2 h-4 bg-muted rounded"></div>
                          </div>
                        </div>
                      ))}
@@ -239,21 +239,21 @@ export default function HarassmentPage() {
                 )}
 
                 {loading && posts.length > 0 && (
-                   <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px] z-10 flex items-start justify-center pt-24">
-                      <div className="flex items-center gap-3 px-5 py-2.5 bg-white rounded-full shadow-xl border border-slate-100">
-                        <div className="w-4 h-4 border-2 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                        <span className="text-xs font-bold text-slate-700 tracking-wide uppercase">Updating...</span>
+                   <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-10 flex items-start justify-center pt-24">
+                      <div className="flex items-center gap-3 px-5 py-2.5 bg-card rounded-full shadow-xl border border-border">
+                        <div className="w-4 h-4 border-2 border-border border-t-accent rounded-full animate-spin"></div>
+                        <span className="text-xs font-bold text-foreground tracking-wide uppercase">Updating...</span>
                       </div>
                    </div>
                 )}
 
                 {!loading && posts.length === 0 && (
-                  <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
-                    <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <AlertTriangle className="w-8 h-8 text-slate-300" />
+                  <div className="text-center py-20 bg-card rounded-3xl border border-dashed border-border">
+                    <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                      <AlertTriangle className="w-8 h-8 text-muted-foreground/30" />
                     </div>
-                    <h3 className="text-lg font-bold text-slate-900">No complaints found</h3>
-                    <p className="text-slate-500 mt-1">
+                    <h3 className="text-lg font-bold text-foreground">No complaints found</h3>
+                    <p className="text-muted-foreground mt-1">
                       There are no harassment reports for this time period.
                     </p>
                   </div>
@@ -277,17 +277,17 @@ export default function HarassmentPage() {
                     <button 
                       onClick={() => setPage((c) => Math.max(1, c - 1))} 
                       disabled={page === 1} 
-                      className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                     >
                       &lt;
                     </button>
-                    <div className="px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-sm text-sm">
+                    <div className="px-6 py-2 rounded-full bg-card border border-border text-foreground font-semibold shadow-sm text-sm">
                       Page {page} of {totalPages}
                     </div>
                     <button 
                       onClick={() => setPage((c) => Math.min(totalPages, c + 1))} 
                       disabled={page === totalPages} 
-                      className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                     >
                       &gt;
                     </button>

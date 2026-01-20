@@ -262,9 +262,9 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
   const totalVotes = pollOptions.reduce((acc: number, curr: any) => acc + (curr.voteCount || 0), 0);
 
   return (
-    <div className="group bg-white rounded-xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-all duration-300 relative">
+    <div className="group bg-card rounded-xl p-6 shadow-sm border border-border hover:shadow-md transition-all duration-300 relative">
       {post.isPinned && (
-        <div className="absolute top-0 right-0 bg-blue-50 text-black text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
+        <div className="absolute top-0 right-0 bg-accent/10 text-accent text-xs font-bold px-3 py-1 rounded-bl-xl flex items-center gap-1">
           <Pin size={12} fill="currentColor" />
           Pinned
         </div>
@@ -290,32 +290,32 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex flex-col">
-          <h3 className="font-bold text-slate-900 leading-tight flex flex-wrap items-center gap-2">
+          <h3 className="font-bold text-foreground leading-tight flex flex-wrap items-center gap-2">
             {displayName}
             {/* Badges - Show only 1st and +N for others */}
             {!post.isAnonymous && post.authorBadges && post.authorBadges.length > 0 && (
               <div className="flex items-center gap-1.5 select-none">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-sm">
-                  <CheckCircle2 size={10} className="text-indigo-500" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/10 text-accent border border-accent/20 shadow-sm">
+                  <CheckCircle2 size={10} className="text-accent" />
                   {formatBadge(post.authorBadges[0])}
                 </span>
                 
                 {post.authorBadges.length > 1 && (
                   <div className="relative group/tooltip">
-                    <span className="flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full text-[10px] font-bold bg-slate-50 text-slate-400 border border-slate-200 cursor-help hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-all duration-200">
+                    <span className="flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full text-[10px] font-bold bg-secondary text-muted-foreground border border-border cursor-help hover:bg-accent/10 hover:text-accent hover:border-accent/20 transition-all duration-200">
                       +{post.authorBadges.length - 1}
                     </span>
                     
                     {/* Tooltip */}
-                    <div className="absolute bottom-full left-0 mb-2.5 hidden group-hover/tooltip:block w-max bg-slate-900 text-white text-[10px] p-2.5 rounded-xl shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-1 duration-200">
+                    <div className="absolute bottom-full left-0 mb-2.5 hidden group-hover/tooltip:block w-max bg-foreground text-background text-[10px] p-2.5 rounded-xl shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-1 duration-200">
                       {/* Arrow */}
-                      <div className="absolute -bottom-1 left-2 w-2.5 h-2.5 bg-slate-900 rotate-45"></div>
+                      <div className="absolute -bottom-1 left-2 w-2.5 h-2.5 bg-foreground rotate-45"></div>
                       
                       {/* Content */}
                       <div className="flex flex-col gap-1.5 relative z-10">
                         {post.authorBadges.slice(1).map((badge: string) => (
                           <div key={badge} className="flex items-center gap-1.5 whitespace-nowrap px-1">
-                            <CheckCircle2 size={10} className="text-indigo-400" />
+                            <CheckCircle2 size={10} className="text-accent" />
                             <span className="font-medium uppercase tracking-wide">{formatBadge(badge)}</span>
                           </div>
                         ))}
@@ -326,19 +326,17 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
               </div>
             )}
           </h3>
-          <div className="flex items-center gap-2 text-xs text-slate-500 mt-2">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
             <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : "Unknown date"}</span>
-            <span className="w-1 h-1 rounded-full bg-gray-600"></span>
+            <span className="w-1 h-1 rounded-full bg-border"></span>
             <span className={`px-2 py-0.5 rounded block w-fit text-[10px] font-bold tracking-wide uppercase border ${
-              post.section === "ANNOUNCEMENT" ? "bg-purple-50 text-purple-700 border-purple-100" :
-              post.section === "LOST_FOUND" ? "bg-orange-50 text-orange-700 border-orange-100" :
-              post.section === "HELP_AND_SUPPORT" ? "bg-green-50 text-green-700 border-green-100" :
-              "bg-slate-50 text-slate-600 border-slate-100"
+              post.section === "ANNOUNCEMENT" ? "bg-purple-500/10 text-purple-500 border-purple-500/20" :
+              post.section === "LOST_FOUND" ? "bg-orange-500/10 text-orange-500 border-orange-500/20" :
+              post.section === "HELP_AND_SUPPORT" ? "bg-green-500/10 text-green-500 border-green-500/20" :
+              "bg-secondary text-muted-foreground border-border"
             }`}>
               {formatLabel(post.section)}
             </span>
-            
-            
           </div>
         </div>
 
@@ -351,8 +349,8 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
                 disabled={!canPin || isPinning}
                 className={`p-2 rounded-lg transition-colors cursor-pointer ${
                   post.isPinned
-                    ? "text-gray-800 bg-gray-50 hover:bg-gray-100"
-                    : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                    ? "text-accent bg-accent/10 hover:bg-accent/20"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                 }`}
               >
                 <Pin size={18} fill={post.isPinned ? "currentColor" : "none"} />
@@ -365,7 +363,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
               <button
                 onClick={handleDeleteClick}
                 disabled={isDeleting}
-                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors cursor-pointer"
               >
                 <Trash2 size={18} />
               </button>
@@ -376,13 +374,13 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
 
       {/* Content */}
       <div className="mb-5">
-        <p className="text-slate-700 text-base leading-relaxed whitespace-pre-wrap">
+        <p className="text-foreground/90 text-base leading-relaxed whitespace-pre-wrap">
           {displayContent}
         </p>
         {isLongContent && (
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-gray-850 text-sm font-bold mt-2 hover:text-gray-950 transition-colors cursor-pointer"
+            className="text-foreground font-bold mt-2 hover:opacity-80 transition-opacity cursor-pointer underline decoration-accent/30 underline-offset-4"
           >
             {isExpanded ? "Show Less" : "Read More"}
           </button>
@@ -400,19 +398,19 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
               <div key={index} className="relative group">
                 {hasVoted ? (
                   // Result View
-                  <div className={`relative h-10 w-full rounded-md overflow-hidden bg-slate-100 border ${isSelected ? "border-slate-300" : "border-transparent"}`}>
+                  <div className={`relative h-10 w-full rounded-md overflow-hidden bg-secondary border ${isSelected ? "border-accent/30" : "border-transparent"}`}>
                     <div 
                       className={`absolute top-0 left-0 h-full transition-all duration-500 ease-out ${
-                        isSelected ? "bg-slate-200" : "bg-slate-200/50"
+                        isSelected ? "bg-accent/20" : "bg-muted"
                       }`}
                       style={{ width: `${percentage}%` }}
                     />
                     <div className="absolute inset-0 flex items-center justify-between px-4">
-                      <span className={`text-sm font-medium z-10 flex items-center gap-2 ${isSelected ? "text-slate-900" : "text-slate-700"}`}>
+                      <span className={`text-sm font-medium z-10 flex items-center gap-2 ${isSelected ? "text-foreground" : "text-muted-foreground"}`}>
                         {option.text}
-                        {isSelected && <CheckCircle2 size={14} className="text-slate-600" />}
+                        {isSelected && <CheckCircle2 size={14} className="text-accent" />}
                       </span>
-                      <span className="text-sm font-bold text-slate-900 z-10">{percentage}%</span>
+                      <span className="text-sm font-bold text-foreground z-10">{percentage}%</span>
                     </div>
                   </div>
                 ) : (
@@ -420,7 +418,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
                   <button
                     onClick={() => handleVote(index)}
                     disabled={isVoting}
-                    className="w-full text-left p-3 rounded-md border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-slate-700 text-sm font-medium cursor-pointer"
+                    className="w-full text-left p-3 rounded-md border border-border hover:border-accent/40 hover:bg-secondary transition-all text-foreground text-sm font-medium cursor-pointer"
                   >
                     {option.text}
                   </button>
@@ -428,21 +426,21 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
               </div>
             );
           })}
-          <div className="text-xs text-slate-400 font-medium px-1 mt-1">
+          <div className="text-xs text-muted-foreground font-medium px-1 mt-1">
             {totalVotes} {totalVotes === 1 ? "vote" : "votes"}
           </div>
         </div>
       )}
 
       {/* Footer / Actions */}
-      <div className="flex items-center justify-between pt-4 border-t border-slate-50">
+      <div className="flex items-center justify-between pt-4 border-t border-border">
         <button
           onClick={toggleHeart}
           disabled={isLoading}
           className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
             liked
-              ? "bg-red-50 text-red-600"
-              : "text-slate-500 hover:bg-slate-50 hover:text-red-500"
+              ? "bg-destructive/10 text-destructive"
+              : "text-muted-foreground hover:bg-secondary hover:text-destructive"
           }`}
         >
           {/* Particles */}
@@ -481,7 +479,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
         {post.section === "HARASSMENT" && onChat && (
           <button
             onClick={() => onChat(post._id)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white rounded-full text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-full text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
           >
             <MessageCircle size={14} />
             Discussion
@@ -493,18 +491,18 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
           <a
   href={`mailto:${post.authorEmail}`}
   className="group flex items-center gap-2.5 px-3 py-1.5 
-             border bg-green-50 text-green-700 border-green-100 rounded
+             border bg-accent/10 text-accent border-accent/20 rounded
              text-xs font-semibold
              shadow-sm transition-all duration-200
-             hover:bg-green-100 hover:border-green-300 hover:shadow
-             active:scale-95 active:bg-gray-100"
+             hover:bg-accent/20 hover:border-accent/30 hover:shadow
+             active:scale-95 active:bg-secondary"
 >
   {/* Animated Dot Container */}
   <span className="relative flex h-2 w-2">
     {/* The actual blinking ring */}
-    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
     {/* The solid center dot */}
-    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+    <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
   </span>
 
   Contact Author

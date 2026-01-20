@@ -6,9 +6,11 @@ import NotificationListener from '@/components/NotificationListener'
 import { Toaster } from 'sonner'
 import React from 'react'
 
+import { ThemeProvider } from '@/components/ThemeProvider'
+
 const ClientProvider = ({children}:{children:React.ReactNode}) => {
   return (
-    <div>
+    <ThemeProvider>
         <SessionProvider>
           <SocketProvider>
             <SessionValidator />
@@ -21,7 +23,7 @@ const ClientProvider = ({children}:{children:React.ReactNode}) => {
             {children}
           </SocketProvider>
         </SessionProvider>
-    </div>
+    </ThemeProvider>
   )
 }
 

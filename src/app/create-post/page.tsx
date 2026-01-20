@@ -11,16 +11,16 @@ export default async function CreatePostPage() {
 
   return (
     <RoleGuard allowedRoles={["USER", "MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"]}>
-      <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6">
+      <div className="min-h-screen bg-background pt-24 pb-12 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-200 text-slate-900 mb-6 rotate-[-5deg] hover:rotate-0 transition-transform duration-300">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-card shadow-sm border border-border text-foreground mb-6 rotate-[-5deg] hover:rotate-0 transition-transform duration-300">
               <PenSquare className="w-8 h-8" />
             </div>
-            <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight mb-3">
+            <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-foreground tracking-tight mb-3">
               Create a New Post
             </h1>
-            <p className="text-slate-500 text-lg max-w-lg mx-auto">
+            <p className="text-muted-foreground text-lg max-w-lg mx-auto">
               Share your thoughts, ask for help, or announce something important to the community.
             </p>
           </div>

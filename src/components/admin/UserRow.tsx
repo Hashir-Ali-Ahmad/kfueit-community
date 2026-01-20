@@ -157,23 +157,23 @@ export default function UserRow({
 
   return (
     <>
-      <tr className="hover:bg-slate-50/50 transition-colors duration-150">
+      <tr className="hover:bg-secondary/30 transition-colors duration-150">
         {renderPrefix && renderPrefix()}
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex flex-col">
-            <span className="text-sm font-semibold text-slate-900">
-              {user.name} {isSelf && <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full ml-1 uppercase tracking-wider font-bold">You</span>}
+            <span className="text-sm font-semibold text-foreground">
+              {user.name} {isSelf && <span className="text-[10px] bg-secondary text-muted-foreground px-1.5 py-0.5 rounded-full ml-1 uppercase tracking-wider font-bold">You</span>}
             </span>
-            <span className="text-xs text-slate-500">{user.email}</span>
+            <span className="text-xs text-muted-foreground">{user.email}</span>
             {user.badges && user.badges.length > 0 && (
               <div className="flex gap-1 mt-1 flex-wrap max-w-[200px]">
                 {user.badges.slice(0, 3).map((b: string) => (
-                   <span key={b} className="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-100 font-medium">
+                   <span key={b} className="text-[10px] px-1.5 py-0.5 bg-accent/10 text-accent rounded border border-accent/20 font-medium">
                      {b.replace("HARASSMENT_COMMITTEE", "HC").replace("_", " ")}
                    </span>
                 ))}
                 {user.badges.length > 3 && (
-                  <span className="text-[10px] text-slate-400">+{user.badges.length - 3}</span>
+                   <span className="text-[10px] text-muted-foreground/60">+{user.badges.length - 3}</span>
                 )}
               </div>
             )}
@@ -220,10 +220,10 @@ export default function UserRow({
                     disabled={isDisabled}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
                       user.role === role
-                        ? "bg-slate-900 text-white border-slate-900 shadow-sm cursor-default"
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm cursor-default"
                         : isDisabled
-                        ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed opacity-60"
-                        : "bg-white text-slate-500 border-slate-200 hover:border-slate-300 hover:text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        ? "bg-secondary/50 text-muted-foreground/40 border-border cursor-not-allowed opacity-60"
+                        : "bg-card text-muted-foreground border-border hover:border-accent hover:text-foreground hover:bg-secondary cursor-pointer"
                     }`}
                   >
                     {formatRole(role)}
@@ -238,8 +238,8 @@ export default function UserRow({
            <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
                 user.status === "ACTIVE"
-                  ? "bg-green-50 text-green-700 border-green-200"
-                  : "bg-red-50 text-red-700 border-red-200"
+                  ? "bg-green-500/10 text-green-500 border-green-500/20"
+                  : "bg-destructive/10 text-destructive border-destructive/20"
               }`}
             >
               {user.status}
@@ -247,7 +247,7 @@ export default function UserRow({
         </td>
 
         <td className="px-6 py-4 whitespace-nowrap hidden lg:table-cell">
-           <span className="text-sm text-slate-600">
+           <span className="text-sm text-muted-foreground">
              {user.createdBy?.name || "-"}
            </span>
         </td>
@@ -257,7 +257,7 @@ export default function UserRow({
             <Tooltip content="Manage Badges">
               <button
                 onClick={() => setBadgeModal(true)}
-                className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                className="p-2 text-muted-foreground hover:text-accent hover:bg-accent/10 rounded-lg transition-colors cursor-pointer"
               >
                 <Award className="w-4 h-4" />
               </button>
@@ -285,10 +285,10 @@ export default function UserRow({
                 disabled={isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner)}
                 className={`p-2 rounded-lg transition-colors ${
                     (isSelf || isTargetOwner || (isTargetSuperAdmin && !isOwner))
-                    ? "text-slate-200 cursor-not-allowed"
+                    ? "text-muted-foreground/20 cursor-not-allowed"
                     : user.status === "ACTIVE" 
-                    ? "text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer" 
-                    : "text-slate-400 hover:text-green-600 hover:bg-green-50 cursor-pointer"
+                    ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer" 
+                    : "text-muted-foreground hover:text-green-500 hover:bg-green-500/10 cursor-pointer"
                 }`}
               >
                 {user.status === "ACTIVE" ? <Ban className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
@@ -315,8 +315,8 @@ export default function UserRow({
                 disabled={(isTargetSuperAdmin && !isOwner) || isTargetOwner}
                 className={`p-2 rounded-lg transition-colors ${
                   ((isTargetSuperAdmin && !isOwner) || isTargetOwner)
-                  ? "text-slate-200 cursor-not-allowed" 
-                  : "text-slate-400 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                  ? "text-muted-foreground/20 cursor-not-allowed" 
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer"
                 }`}
               >
                 <Trash2 className="w-4 h-4" />

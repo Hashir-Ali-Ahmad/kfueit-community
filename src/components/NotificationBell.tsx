@@ -144,31 +144,31 @@ export default function NotificationBell() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 cursor-pointer rounded-full text-slate-600 hover:bg-slate-100 transition-colors"
+        className="relative p-2 cursor-pointer rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground transition-all duration-300"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-accent rounded-full border-2 border-card animate-pulse shadow-sm" />
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-[60]">
-          <div className="flex justify-between items-center px-4 py-3 border-b border-slate-100 bg-slate-50">
-            <h3 className="font-semibold text-slate-800 text-sm">Notifications</h3>
-            <div className="flex items-center gap-3">
+        <div className="fixed sm:absolute left-4 right-4 sm:left-auto sm:right-0 mt-3 sm:w-85 bg-card/95 backdrop-blur-md rounded-2xl shadow-2xl border border-border overflow-hidden z-[60] animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex justify-between items-center px-4 py-3.5 border-b border-border bg-secondary/30">
+            <h3 className="font-bold text-foreground text-sm uppercase tracking-wider">Notifications</h3>
+            <div className="flex items-center gap-4">
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-xs cursor-pointer text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-[10px] font-bold cursor-pointer text-accent hover:opacity-80 transition-opacity uppercase tracking-tighter"
                 >
-                  Mark read
+                  Mark all as read
                 </button>
               )}
               {notifications.length > 0 && (
                 <button
                   onClick={deleteAllNotifications}
-                  className="text-slate-400 cursor-pointer hover:text-red-600 transition-colors"
+                  className="text-muted-foreground cursor-pointer hover:text-destructive transition-colors p-1 hover:bg-destructive/10 rounded-lg"
                   title="Clear all"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -177,10 +177,13 @@ export default function NotificationBell() {
             </div>
           </div>
 
-          <div className="max-h-[400px] overflow-y-auto">
+          <div className="max-h-[450px] overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 text-sm">
-                No notifications yet.
+              <div className="flex flex-col items-center justify-center p-12 text-center text-muted-foreground gap-3">
+                <div className="p-3 bg-secondary rounded-full">
+                  <Bell className="w-6 h-6 opacity-20" />
+                </div>
+                <p className="text-sm font-medium">Your feed is clean!</p>
               </div>
             ) : (
               notifications.map((notification) => (
@@ -188,31 +191,40 @@ export default function NotificationBell() {
                   key={notification._id}
                   onClick={() => markAsRead(notification._id, notification.link)}
                   className={`
-                    p-4 border-b border-slate-50 cursor-pointer transition-colors group relative
-                    ${notification.isRead ? "bg-white hover:bg-slate-50" : "bg-blue-50/50 hover:bg-blue-50"}
+                    p-4 border-b border-border/50 cursor-pointer transition-all group relative
+                    ${notification.isRead 
+                      ? "bg-transparent hover:bg-secondary/50" 
+                      : "bg-accent/5 hover:bg-accent/10"}
                   `}
                 >
-                  <div className="flex gap-3">
-                    <div className="flex-1 space-y-1">
-                      <p className={`text-sm leading-snug pr-6 ${notification.isRead ? 'text-slate-700' : 'text-slate-900 font-semibold'}`}>
-                        {notification.title}
-                      </p>
-                      <p className="text-xs text-slate-500 line-clamp-2">
+                  <div className="flex gap-4">
+                    <div className="flex-1 space-y-1.5">
+                      <div className="flex justify-between items-start gap-2">
+                        <p className={`text-sm leading-snug pr-6 transition-colors ${notification.isRead ? 'text-foreground/80' : 'text-foreground font-bold'}`}>
+                          {notification.title}
+                        </p>
+                        {!notification.isRead && (
+                          <div className="w-2 h-2 rounded-full bg-accent mt-1.5 shrink-0 shadow-[0_0_10px_rgba(var(--accent-rgb),0.5)]" />
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-normal">
                         {notification.message}
                       </p>
-                      <p className="text-[10px] text-slate-400">
-                        {new Date(notification.createdAt).toLocaleDateString()}
+                      <p className="text-[10px] font-medium text-muted-foreground opacity-60">
+                        {new Date(notification.createdAt).toLocaleDateString(undefined, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
                       </p>
                     </div>
-                    {!notification.isRead && (
-                      <div className="w-2 h-2 rounded-full bg-blue-500 mt-1.5 shrink-0" />
-                    )}
                   </div>
                   
                   {/* Delete Button (Visible on Hover) */}
                   <button
                     onClick={(e) => deleteNotification(e, notification._id)}
-                    className="absolute top-3 cursor-pointer right-3 p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                    className="absolute top-3 right-3 p-2 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all duration-200 cursor-pointer"
                     title="Delete"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -221,6 +233,14 @@ export default function NotificationBell() {
               ))
             )}
           </div>
+          
+          {notifications.length > 0 && (
+            <div className="p-2 bg-secondary/20 border-t border-border">
+               <p className="text-[10px] text-center font-bold text-muted-foreground opacity-50 uppercase tracking-widest py-1">
+                 End of notifications
+               </p>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -74,20 +74,20 @@ export default function BadgeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-card rounded-2xl sm:rounded-3xl w-full max-w-lg shadow-2xl border border-border overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
         
         {/* Header */}
-        <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
+        <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-border flex items-center justify-between bg-secondary/50 shrink-0">
           <div className="min-w-0 flex-1 mr-2">
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900 truncate">Manage Badges</h3>
-            <p className="text-xs sm:text-sm text-slate-500 truncate">
+            <h3 className="text-lg sm:text-xl font-bold text-foreground truncate">Manage Badges</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">
               {mode === "batch" ? `Apply to ${userName}` : `Assign roles & badges to ${userName}`}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full cursor-pointer hover:bg-red-100 text-slate-400 hover:text-red-600 transition-colors shrink-0"
+            className="p-2 rounded-full cursor-pointer hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -114,20 +114,20 @@ export default function BadgeModal({
                   disabled={isRestricted}
                   className={`w-full flex items-center gap-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 text-left relative ${
                     isSelected
-                      ? "border-slate-900 bg-slate-50 ring-1 ring-slate-900/10"
-                      : "border-slate-100 hover:border-slate-200 hover:bg-slate-50"
+                      ? "border-accent bg-accent/5 ring-1 ring-accent/10"
+                      : "border-border hover:border-accent/30 hover:bg-secondary"
                   } ${isRestricted ? "opacity-50 cursor-not-allowed" : "cursor-pointer group"}`}
                 >
                   <div className={`p-2 sm:p-2.5 rounded-lg sm:rounded-xl shrink-0 transition-transform duration-200 ${badge.color} ${isSelected ? "scale-110" : "group-hover:scale-105"}`}>
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <span className={`block font-bold text-xs sm:text-sm truncate ${isSelected ? "text-slate-900" : "text-slate-700"}`}>
+                    <span className={`block font-bold text-xs sm:text-sm truncate ${isSelected ? "text-foreground" : "text-muted-foreground"}`}>
                       {badge.label}
                     </span>
                   </div>
                   {isSelected && (
-                    <div className="shrink-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 shadow-sm animate-in fade-in zoom-in-50 duration-200" />
+                    <div className="shrink-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-accent shadow-sm animate-in fade-in zoom-in-50 duration-200" />
                   )}
                 </button>
               );
@@ -136,10 +136,10 @@ export default function BadgeModal({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-4 sm:px-6 sm:py-5 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-3 shrink-0">
+        <div className="px-4 py-4 sm:px-6 sm:py-5 bg-secondary/50 border-t border-border flex flex-col sm:flex-row justify-end gap-3 shrink-0">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold cursor-pointer text-slate-500 hover:bg-slate-100 hover:text-slate-700 border transition-colors order-last sm:order-none text-sm sm:text-base"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold cursor-pointer text-muted-foreground hover:bg-secondary hover:text-foreground border border-border transition-colors order-last sm:order-none text-sm sm:text-base"
           >
             Cancel
           </button>
@@ -149,14 +149,14 @@ export default function BadgeModal({
               <button 
                   onClick={() => onBatchAction?.("REMOVE", selectedBadges)}
                   disabled={selectedBadges.length === 0}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-destructive bg-destructive/10 hover:bg-destructive/20 border border-destructive/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
               >
                   Remove Selected
               </button>
               <button 
                   onClick={() => onBatchAction?.("ADD", selectedBadges)}
                   disabled={selectedBadges.length === 0}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-white bg-black shadow-lg shadow-indigo-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-primary-foreground bg-primary shadow-lg shadow-accent/20 transition-all hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
               >
                   Add Selected
               </button>
@@ -165,9 +165,9 @@ export default function BadgeModal({
             <button
               onClick={handleSave}
               disabled={isLoading}
-              className="w-full sm:w-auto px-6 py-2.5 cursor-pointer rounded-xl font-bold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/20 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
+              className="w-full sm:w-auto px-6 py-2.5 cursor-pointer rounded-xl font-bold bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-lg shadow-accent/20 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
             >
-              {isLoading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              {isLoading && <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />}
               Save Changes
             </button>
           )}

@@ -85,43 +85,43 @@ export default function CreateUserForm() {
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+    <div className="bg-card rounded-3xl shadow-xl shadow-accent/5 border border-border overflow-hidden">
       <form onSubmit={handleSubmit} noValidate>
         {/* User Info Section */}
-        <div className="p-6 sm:p-8 border-b border-slate-50 space-y-6">
-          <label className="block text-sm font-bold text-slate-900 tracking-tight uppercase">
+        <div className="p-6 sm:p-8 border-b border-border space-y-6">
+          <label className="block text-sm font-bold text-foreground tracking-tight uppercase">
             User Details
           </label>
           
           <div className="grid gap-6">
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-500 ml-1">Full Name</label>
+              <label className="text-xs font-semibold text-muted-foreground ml-1">Full Name</label>
               <Tooltip content="Enter full display name (min 3 characters)" position="top" className="w-full">
                 <div className="relative">
                   <input
                     type="text"
                     placeholder="e.g. John Doe"
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                    className="w-full pl-11 pr-4 py-3 bg-secondary/50 border-2 border-border rounded-xl focus:outline-none focus:border-accent/40 focus:ring-4 focus:ring-accent/5 transition-all text-foreground"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                   />
-                  <User className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+                  <User className="w-5 h-5 text-muted-foreground absolute left-4 top-3.5" />
                 </div>
               </Tooltip>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-500 ml-1">University Email</label>
+              <label className="text-xs font-semibold text-muted-foreground ml-1">University Email</label>
               <Tooltip content="Must end with @gmail.com or @kfueit.edu.pk" position="top" className="w-full">
                 <div className="relative">
                   <input
                     type="email"
                     placeholder="e.g. user@kfueit.edu.pk"
-                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-xl focus:outline-none focus:border-slate-300 focus:ring-4 focus:ring-slate-100 transition-all text-slate-800"
+                    className="w-full pl-11 pr-4 py-3 bg-secondary/50 border-2 border-border rounded-xl focus:outline-none focus:border-accent/40 focus:ring-4 focus:ring-accent/5 transition-all text-foreground"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                   />
-                  <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
+                  <Mail className="w-5 h-5 text-muted-foreground absolute left-4 top-3.5" />
                 </div>
               </Tooltip>
             </div>
@@ -129,8 +129,8 @@ export default function CreateUserForm() {
         </div>
 
         {/* Role Selection Section */}
-        <div className="p-6 sm:p-8 border-b border-slate-50">
-          <label className="block text-sm font-bold text-slate-900 mb-4 tracking-tight uppercase">
+        <div className="p-6 sm:p-8 border-b border-border">
+          <label className="block text-sm font-bold text-foreground mb-4 tracking-tight uppercase">
             Assign Role
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -157,23 +157,23 @@ export default function CreateUserForm() {
                     disabled={isSuperAdmin && !isOwner}
                     className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 transition-all duration-200 text-left relative group w-full h-full ${
                       isSelected
-                        ? "border-slate-900 bg-slate-50 ring-2 ring-offset-2 ring-slate-100 cursor-pointer"
+                        ? "border-accent bg-accent/5 ring-2 ring-offset-2 ring-accent/10 cursor-pointer"
                         : (isSuperAdmin && !isOwner)
-                        ? "border-slate-50 bg-slate-50/50 opacity-50 cursor-not-allowed"
-                        : "border-slate-100 hover:border-slate-200 hover:bg-slate-50 cursor-pointer"
+                        ? "border-border/50 bg-secondary/50 opacity-50 cursor-not-allowed"
+                        : "border-border hover:border-accent/40 hover:bg-secondary cursor-pointer"
                     }`}
                   >
-                    <div className={`p-2 rounded-lg bg-white shadow-sm ${isSelected ? "text-slate-900" : "text-slate-400 group-hover:text-slate-600"}`}>
+                    <div className={`p-2 rounded-lg bg-card shadow-sm ${isSelected ? "text-accent" : "text-muted-foreground group-hover:text-foreground"}`}>
                       <Icon size={20} />
                     </div>
                     <div>
-                      <span className={`font-bold block text-sm ${isSelected ? "text-slate-900" : "text-slate-500 group-hover:text-slate-700"}`}>
+                      <span className={`font-bold block text-sm ${isSelected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
                         {role.label}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-medium">{role.description}</span>
+                      <span className="text-[10px] text-muted-foreground/60 font-medium">{role.description}</span>
                     </div>
                     {isSelected && (
-                      <CheckCircle2 className="w-4 h-4 text-slate-900 absolute top-4 right-4" />
+                      <CheckCircle2 className="w-4 h-4 text-accent absolute top-4 right-4" />
                     )}
                   </button>
                 </Tooltip>
@@ -183,19 +183,19 @@ export default function CreateUserForm() {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 sm:p-8 flex items-center justify-end gap-4 bg-slate-50/50">
+        <div className="p-6 sm:p-8 flex items-center justify-end gap-4 bg-secondary/30">
           <button
             type="button"
             onClick={() => router.back()}
             disabled={loading}
-            className="px-6 py-3 rounded-xl text-slate-500 font-bold hover:bg-slate-100 hover:text-slate-700 transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-6 py-3 rounded-xl text-muted-foreground font-bold hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer border border-border"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading || !form.name.trim() || !form.email.trim()}
-            className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-slate-900/20 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-accent/20 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
           >
             {loading ? (
               <>

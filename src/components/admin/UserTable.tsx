@@ -276,16 +276,16 @@ export default function UserTable() {
   return (
     <>
       {/* Filter Header */}
-      <div className="p-6 border-b border-slate-100 bg-slate-50/50 space-y-6">
+      <div className="p-6 border-b border-border bg-secondary/50 space-y-6">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Search Field */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
                 <Search className="w-3 h-3" /> Search Directory
               </h3>
               {urlSearch && !loading && (
-                <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
                   Global Search Active
                 </span>
               )}
@@ -296,13 +296,13 @@ export default function UserTable() {
                 placeholder="Search users by name, email or badges..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all text-sm"
+                className="w-full pl-10 pr-10 py-2.5 bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all text-sm text-foreground"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3" />
               {searchInput && (
                 <button
                   onClick={() => setSearchInput("")}
-                  className="absolute right-3 top-2.5 p-1 rounded-md cursor-pointer hover:bg-red-100 text-slate-400 hover:text-red-600 transition-colors"
+                  className="absolute right-3 top-2.5 p-1 rounded-md cursor-pointer hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -312,7 +312,7 @@ export default function UserTable() {
 
           {/* Role Filter */}
           <div>
-            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
               <Shield className="w-3 h-3" /> Filter by Role
             </h3>
             <div className="flex gap-2 flex-wrap">
@@ -322,8 +322,8 @@ export default function UserTable() {
                   onClick={() => handleRoleChange(role)}
                   className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer border ${
                     urlRole === role
-                      ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                      : "bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card border-border text-muted-foreground hover:border-accent hover:text-foreground"
                   }`}
                 >
                   {roleLabels[role] || role}
@@ -336,14 +336,14 @@ export default function UserTable() {
         {/* Bulk Actions Toolbar */}
         {selectedUsers.size > 0 && (
             <div className="animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white border border-slate-200 shadow-sm p-4 rounded-xl">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-card border border-border shadow-sm p-4 rounded-xl">
                    
                    {/* Selection Count */}
                    <div className="flex items-center gap-3 min-w-fit">
-                       <div className="bg-black/5 text-black px-3 py-1 rounded-lg text-sm font-bold border">
+                       <div className="bg-secondary text-foreground px-3 py-1 rounded-lg text-sm font-bold border border-border">
                          {selectedUsers.size} Selected
                        </div>
-                       <span className="text-xs text-slate-400 hidden sm:inline">Apply actions to all selected users</span>
+                       <span className="text-xs text-muted-foreground hidden sm:inline">Apply actions to all selected users</span>
                    </div>
                    
                    {/* Actions Group */}
@@ -353,7 +353,7 @@ export default function UserTable() {
                         <div className="relative">
                             <button 
                                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                                className="flex cursor-pointer items-center gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 text-xs font-medium transition-all shadow-sm w-36 justify-between"
+                                className="flex cursor-pointer items-center gap-2 px-3 py-2 rounded-lg bg-card text-muted-foreground border border-border hover:bg-secondary hover:text-foreground text-xs font-medium transition-all shadow-sm w-36 justify-between"
                             >
                                 <span>Assign Role</span>
                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${roleDropdownOpen ? 'rotate-180' : ''}`} />
@@ -365,8 +365,8 @@ export default function UserTable() {
                                         className="fixed inset-0 z-10" 
                                         onClick={() => setRoleDropdownOpen(false)}
                                     ></div>
-                                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1 z-20 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
-                                        <div className="px-3 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-50 mb-1 bg-slate-50/50">
+                                    <div className="absolute right-0 top-full mt-2 w-48 bg-card rounded-xl shadow-xl border border-border py-1 z-20 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+                                        <div className="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider border-b border-border mb-1 bg-secondary/50">
                                             Select Role
                                         </div>
                                         {["USER", "ADMIN", "MODERATOR", ...(isOwner ? ["SUPER_ADMIN"] : [])].map((role) => (
@@ -376,12 +376,12 @@ export default function UserTable() {
                                                     openBulkModal("UPDATE_ROLE", role);
                                                     setRoleDropdownOpen(false);
                                                 }}
-                                                className="w-full cursor-pointer text-left px-3 py-2.5 text-xs font-medium text-slate-600 hover:bg-indigo-50 hover:text-black transition-colors flex items-center gap-3"
+                                                className="w-full cursor-pointer text-left px-3 py-2.5 text-xs font-medium text-muted-foreground hover:bg-accent/10 hover:text-foreground transition-colors flex items-center gap-3"
                                             >
                                                 <div className={`w-2 h-2 rounded-full ${
-                                                    role === "USER" ? "bg-slate-400" :
+                                                    role === "USER" ? "bg-muted-foreground" :
                                                     role === "ADMIN" ? "bg-blue-500" :
-                                                    role === "MODERATOR" ? "bg-purple-500" : "bg-red-500"
+                                                    role === "MODERATOR" ? "bg-purple-500" : "bg-destructive"
                                                 }`}></div>
                                                 {role === "USER" ? "Student" : 
                                                  role === "ADMIN" ? "Faculty" : 
@@ -397,26 +397,26 @@ export default function UserTable() {
                         {/* Badges */}
                         <button 
                             onClick={() => setBadgeSelectionModal(true)}
-                            className="flex items-center cursor-pointer gap-2 px-3 py-2 rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900 text-xs font-medium transition-all shadow-sm"
+                            className="flex items-center cursor-pointer gap-2 px-3 py-2 rounded-lg bg-card text-muted-foreground border border-border hover:bg-secondary hover:text-foreground text-xs font-medium transition-all shadow-sm"
                         >
                             <Shield className="w-3.5 h-3.5" />
                             <span>Badges</span>
                         </button>
 
-                        <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                        <div className="h-6 w-px bg-border hidden sm:block"></div>
 
                         {/* Status Actions */}
-                        <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-100">
+                        <div className="flex bg-secondary/50 p-1 rounded-lg border border-border">
                             <button 
                                 onClick={() => openBulkModal("UPDATE_STATUS", "ACTIVE")}
-                                className="px-3 cursor-pointer py-1.5 rounded-md text-slate-600 hover:bg-white hover:text-green-600 hover:shadow-sm text-xs font-medium transition-all"
+                                className="px-3 cursor-pointer py-1.5 rounded-md text-muted-foreground hover:bg-card hover:text-green-600 hover:shadow-sm text-xs font-medium transition-all"
                             >
                                 Activate
                             </button>
-                            <div className="w-px bg-slate-200 my-1 mx-1"></div>
+                            <div className="w-px bg-border my-1 mx-1"></div>
                             <button 
                                 onClick={() => openBulkModal("UPDATE_STATUS", "BLOCKED")}
-                                className="px-3 cursor-pointer py-1.5 rounded-md text-slate-600 hover:bg-white hover:text-red-700 hover:shadow-sm text-xs font-medium transition-all"
+                                className="px-3 cursor-pointer py-1.5 rounded-md text-muted-foreground hover:bg-card hover:text-destructive hover:shadow-sm text-xs font-medium transition-all"
                             >
                                 Block
                             </button>
@@ -425,7 +425,7 @@ export default function UserTable() {
                         {/* Delete Action */}
                         <button 
                             onClick={() => openBulkModal("DELETE")}
-                            className="ml-auto cursor-pointer sm:ml-2 px-3 py-2 rounded-lg bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 hover:border-red-200 text-xs font-medium transition-all shadow-sm flex items-center gap-2"
+                            className="ml-auto cursor-pointer sm:ml-2 px-3 py-2 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/20 text-xs font-medium transition-all shadow-sm flex items-center gap-2"
                         >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Delete</span>
@@ -437,16 +437,16 @@ export default function UserTable() {
       </div>
 
       {/* Summary Info */}
-      <div className="px-6 py-3 bg-slate-50 border-b border-slate-50 flex items-center gap-4 text-xs font-medium text-slate-400 min-h-[45px]">
+      <div className="px-6 py-3 bg-secondary/50 border-b border-border flex items-center gap-4 text-xs font-medium text-muted-foreground min-h-[45px]">
         {!loading && (
           <>
             <div className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5" />
-              <span>Total: <span className="text-slate-900">{pagination.totalUsers}</span> users found</span>
+              <span>Total: <span className="text-foreground">{pagination.totalUsers}</span> users found</span>
             </div>
             {urlSearch && (
-              <div className="flex items-center gap-1.5 border-l border-slate-100 pl-4">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+              <div className="flex items-center gap-1.5 border-l border-border pl-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent"></span>
                 <span>Showing results for "{urlSearch}"</span>
               </div>
             )}
@@ -457,46 +457,46 @@ export default function UserTable() {
       {/* Users Table */}
       <div className="overflow-x-auto relative min-h-[400px]">
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/50 backdrop-blur-[2px] z-10 flex items-center justify-center">
              <div className="flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-3 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-                <span className="text-xs font-bold text-slate-500 tracking-wide uppercase">Updating...</span>
+                <div className="w-8 h-8 border-3 border-border border-t-accent rounded-full animate-spin"></div>
+                <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase">Updating...</span>
              </div>
           </div>
         )}
         
         <table className="w-full">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-secondary/50 border-b border-border">
             <tr>
               <th className="px-6 py-4 w-[50px]">
                 <input 
                     type="checkbox"
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 cursor-pointer"
+                    className="rounded border-border text-accent focus:ring-accent w-4 h-4 cursor-pointer"
                     checked={users.length > 0 && selectedUsers.size === users.filter(u => u._id !== session?.user?.id).length}
                     onChange={handleSelectAll}
                     disabled={users.length === 0}
                 />
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">User</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Role</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Created By</th>
-              <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Actions</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">User</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Role</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Status</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Created By</th>
+              <th className="px-6 py-4 text-left text-xs font-bold text-muted-foreground uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {users.length === 0 && !loading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
                   <div className="flex flex-col items-center gap-2">
-                    <div className="p-3 bg-slate-50 rounded-full">
-                      <Search className="w-6 h-6 text-slate-300" />
+                    <div className="p-3 bg-secondary rounded-full">
+                      <Search className="w-6 h-6 text-muted-foreground/30" />
                     </div>
                     <p>No users found matching your criteria</p>
                     {urlSearch && (
                       <button 
                         onClick={() => setSearchInput("")}
-                        className="text-xs font-bold text-slate-900 underline underline-offset-4"
+                        className="text-xs font-bold text-foreground underline underline-offset-4 cursor-pointer hover:text-accent transition-colors"
                       >
                         Clear search
                       </button>
@@ -512,10 +512,10 @@ export default function UserTable() {
                   onUpdate={updateUser}
                   onDelete={deleteUser}
                   renderPrefix={() => (
-                      <td className={`px-6 py-4 ${selectedUsers.has(user._id) ? "bg-indigo-50/30" : ""}`}>
+                      <td className={`px-6 py-4 ${selectedUsers.has(user._id) ? "bg-accent/5" : ""}`}>
                         <input 
                             type="checkbox"
-                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 w-4 h-4 cursor-pointer disabled:opacity-50"
+                            className="rounded border-border text-accent focus:ring-accent w-4 h-4 cursor-pointer disabled:opacity-50"
                             checked={selectedUsers.has(user._id)}
                             onChange={() => handleSelectOne(user._id)}
                             disabled={user._id === session?.user?.id}
@@ -530,27 +530,27 @@ export default function UserTable() {
       </div>
       
       {/* Pagination Controls */}
-      <div className="p-4 border-t border-slate-100 bg-slate-50/30 flex items-center justify-between">
-        <div className="text-sm text-slate-500">
-          Showing <span className="font-bold text-slate-900">{users.length}</span> of <span className="font-bold text-slate-900">{pagination.totalUsers}</span> users
+      <div className="p-4 border-t border-border bg-secondary/30 flex items-center justify-between">
+        <div className="text-sm text-muted-foreground">
+          Showing <span className="font-bold text-foreground">{users.length}</span> of <span className="font-bold text-foreground">{pagination.totalUsers}</span> users
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage <= 1 || loading}
-            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+            className="p-2 cursor-pointer rounded-lg border border-border bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-muted-foreground"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           
-          <span className="text-sm font-medium text-slate-700 px-2">
+          <span className="text-sm font-medium text-foreground px-2">
             Page {currentPage} of {pagination.totalPages}
           </span>
 
           <button
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage >= pagination.totalPages || loading}
-            className="p-2 cursor-pointer rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-slate-600"
+            className="p-2 cursor-pointer rounded-lg border border-border bg-card hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-muted-foreground"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -571,29 +571,29 @@ export default function UserTable() {
       {/* Bulk Action Confirmation Modal */}
       {bulkActionModal && pendingBulkAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200">
-              <h3 className="text-lg font-bold text-slate-900 mb-2">
+           <div className="bg-card rounded-2xl shadow-xl max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200 border border-border">
+              <h3 className="text-lg font-bold text-foreground mb-2">
                   {pendingBulkAction.action === "DELETE" ? "Delete Users?" 
                    : pendingBulkAction.action === "ADD_BADGES" ? "Add Badges?"
                    : pendingBulkAction.action === "REMOVE_BADGES" ? "Remove Badges?"
                    : "Confirm Bulk Update"}
               </h3>
-              <div className="text-slate-600 text-sm mb-6">
+              <div className="text-muted-foreground text-sm mb-6">
                   {pendingBulkAction.action === "DELETE" 
                     ? `Are you sure you want to permanently delete ${selectedUsers.size} users? This action cannot be undone.`
                     : `Are you sure you want to update ${selectedUsers.size} users?`
                   }
                   {pendingBulkAction.value && !Array.isArray(pendingBulkAction.value) && (
-                      <span className="block mt-2 font-medium text-slate-900">
+                      <span className="block mt-2 font-medium text-foreground">
                           New Value: {pendingBulkAction.value}
                       </span>
                   )}
                   {Array.isArray(pendingBulkAction.value) && (
                       <div className="mt-2">
-                          <span className="font-medium text-slate-900 block mb-1">Badges to {pendingBulkAction.action === "ADD_BADGES" ? "Add" : "Remove"}:</span>
+                          <span className="font-medium text-foreground block mb-1">Badges to {pendingBulkAction.action === "ADD_BADGES" ? "Add" : "Remove"}:</span>
                           <div className="flex flex-wrap gap-1">
                               {pendingBulkAction.value.map(b => (
-                                  <span key={b} className="text-[10px] px-1.5 py-0.5 bg-slate-100 rounded text-slate-700 border border-slate-200">
+                                  <span key={b} className="text-[10px] px-1.5 py-0.5 bg-secondary rounded text-foreground border border-border">
                                       {b.replace(/_/g, " ")}
                                   </span>
                               ))}
@@ -605,7 +605,7 @@ export default function UserTable() {
               <div className="flex justify-end gap-3">
                   <button 
                       onClick={() => setBulkActionModal(false)}
-                      className="px-4 cursor-pointer py-2 rounded-xl text-slate-600 font-medium hover:bg-slate-100 transition-colors"
+                      className="px-4 cursor-pointer py-2 rounded-xl text-muted-foreground font-medium hover:bg-secondary transition-colors"
                   >
                       Cancel
                   </button>
@@ -613,7 +613,7 @@ export default function UserTable() {
                       onClick={confirmBulkAction}
                       disabled={bulkLoading}
                       className={`px-4 cursor-pointer py-2 rounded-xl text-white font-medium shadow-sm transition-all flex items-center gap-2 ${
-                          pendingBulkAction.action === "DELETE" || pendingBulkAction.action === "REMOVE_BADGES" ? "bg-red-600 hover:bg-red-700" : "bg-slate-900 hover:bg-slate-800"
+                          pendingBulkAction.action === "DELETE" || pendingBulkAction.action === "REMOVE_BADGES" ? "bg-destructive hover:opacity-90" : "bg-primary text-primary-foreground hover:opacity-90"
                       }`}
                   >
                       {bulkLoading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}

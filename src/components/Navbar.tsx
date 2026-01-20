@@ -17,8 +17,12 @@ import {
   Menu,
   X,
   User,
-  LogIn
+  LogIn,
+  Sun,
+  Moon,
+  Palette
 } from "lucide-react";
+import { useTheme, themes } from "@/components/ThemeProvider";
 
 interface NavItem {
   label: string;
@@ -37,7 +41,10 @@ const navItems: NavItem[] = [
 
 export default function Navbar() {
   const { data: session } = useSession();
+  const { theme, setTheme, accentColor, setAccentColor } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+
   const rawRole = (session?.user as any)?.role || "USER";
   const userRole = 
     rawRole === "USER" ? "Student" :
@@ -74,28 +81,30 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-white border-b border-slate-200 fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300">
+    <nav className="bg-card border-b border-border fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300">
       <div className="max-w-7xl mx-auto px-4 h-full">
-        <div className="flex justify-between items-center h-full">
-          {/* LOGO */}
-          <Link href="/" className="flex items-center gap-2 group relative z-50">
-            <div className="p-1.5 bg-slate-900 rounded-lg text-white group-hover:bg-black transition-colors shadow-sm">
-              <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
-                <path d="M10 8V24M10 16L22 8M10 16L22 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-bold text-lg text-slate-800 leading-tight group-hover:text-black transition-colors">
-                KFUEIT
-              </span>
-              <span className="text-[10px] font-medium text-slate-500 tracking-wider uppercase group-hover:text-black transition-colors">
-                Community
-              </span>
-            </div>
-          </Link>
+        <div className="hidden md:flex items-center justify-between h-full gap-4">
+          {/* LEFT: LOGO */}
+          <div className="flex justify-start items-center shrink-0">
+            <Link href="/" className="flex items-center gap-2 group relative z-50">
+              <div className="p-1.5 bg-foreground rounded-lg text-background transition-colors shadow-sm">
+                <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
+                  <path d="M10 8V24M10 16L22 8M10 16L22 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="font-bold text-lg text-foreground transition-colors">
+                  KFUEIT
+                </span>
+                <span className="text-[11px] font-bold text-muted-foreground tracking-widest uppercase transition-colors">
+                  Community
+                </span>
+              </div>
+            </Link>
+          </div>
 
-          {/* DESKTOP MENU */}
-          <div className="hidden md:flex items-center gap-1">
+          {/* CENTER: DESKTOP MENU */}
+          <div className="hidden md:flex justify-center items-center gap-1 xl:gap-2 flex-1 min-w-0">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -104,35 +113,86 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   className={`
-                    px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-2 border
+                    px-2 lg:px-3 py-2 rounded-full text-xs lg:text-sm font-medium transition-all duration-200 flex items-center gap-1.5 border whitespace-nowrap
                     ${
                       active
-                        ? "bg-slate-100 text-slate-900 border-slate-200 shadow-sm"
-                        : "text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-secondary text-foreground border-border shadow-sm"
+                        : "text-muted-foreground border-transparent hover:bg-secondary/50 hover:text-foreground"
                     }
                   `}
                 >
-                  <Icon className={`w-4 h-4 ${active ? "text-slate-900" : "text-slate-500"}`} />
-                  {item.label}
+                  <Icon className={`w-4 h-4 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+                  <span className="hidden lg:block">{item.label}</span>
                 </Link>
               );
             })}
           </div>
 
-          {/* USER SECTION - DESKTOP */}
-          <div className="hidden md:flex items-center gap-4 pl-4 border-l border-slate-200">
+          {/* RIGHT: ACTIONS & USER */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* UTILITIES (Palette, Theme, Notifications) */}
+            <div className="flex items-center gap-1 sm:gap-2 pr-2 sm:pr-4 border-r border-border">
+               <div className="relative">
+                  <button 
+                  onClick={() => setShowColorPicker(!showColorPicker)}
+                  className="p-2 rounded-xl hover:bg-secondary transition-all cursor-pointer text-muted-foreground hover:text-foreground active:scale-95 border border-transparent hover:border-border"
+                  >
+                    <Palette size={19} style={{ color: accentColor }} />
+                  </button>
+                  
+                  {showColorPicker && (
+                    <div className="absolute top-14 right-0 bg-card/90 backdrop-blur-md border border-border rounded-2xl shadow-2xl p-4 min-w-[200px] z-[60] animate-in fade-in zoom-in-95 duration-200">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3 px-1">
+                        Accent Color
+                      </p>
+                      <div className="grid grid-cols-4 gap-3">
+                        {Object.entries(themes).map(([name, color]) => (
+                          <button
+                            key={name}
+                            onClick={() => {
+                              setAccentColor(color);
+                              setShowColorPicker(false);
+                            }}
+                            className={`w-8 h-8 rounded-full cursor-pointer transition-all hover:scale-110 relative flex items-center justify-center ${
+                              accentColor === color 
+                                ? 'ring-2 ring-accent ring-offset-4 ring-offset-card scale-110 shadow-lg' 
+                                : 'hover:rotate-12'
+                            }`}
+                            style={{ backgroundColor: color }}
+                          >
+                            {accentColor === color && (
+                              <div className="w-2 h-2 rounded-full bg-white shadow-sm" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+               </div>
+
+               <button
+                  onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+                  className="p-2 rounded-xl hover:bg-secondary transition-all cursor-pointer text-muted-foreground hover:text-foreground active:scale-95 border border-transparent hover:border-border"
+                >
+                  {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
+               </button>
+
+               {session && <NotificationBell />}
+            </div>
+
+            {/* USER SECTION */}
+            <div className="flex items-center gap-2 pl-2">
             {session ? (
-              <div className="flex items-center gap-4">
-                <NotificationBell />
-                <Link href="/profile" className="flex items-center gap-3 group">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200 group-hover:border-slate-300 transition-colors">
-                    <User className="w-4 h-4" />
+              <div className="flex items-center gap-2 sm:gap-4">
+                <Link href="/profile" className="flex items-center gap-3 group whitespace-nowrap">
+                  <div className="w-8 h-8 rounded-xl bg-secondary flex items-center justify-center text-foreground border border-border group-hover:border-accent transition-all duration-300 group-hover:shadow-lg group-hover:shadow-accent/5">
+                    <User className="w-4.5 h-4.5 transition-transform group-hover:scale-110" />
                   </div>
-                  <div className="flex flex-col items-start text-sm">
-                    <span className="font-semibold text-slate-800 leading-none group-hover:text-slate-900 transition-colors">
-                      {session.user?.name || "User"}
+                  <div className="hidden lg:flex items-center gap-2">
+                    <span className="font-bold text-sm text-foreground transition-colors">
+                      {session.user?.name?.split(' ')[0] || "User"}
                     </span>
-                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 font-medium mt-1">
+                    <span className="text-[10px] font-bold uppercase tracking-tighter bg-accent/10 text-accent px-1.5 py-0.5 rounded-md border border-accent/20">
                       {userRole}
                     </span>
                   </div>
@@ -140,32 +200,44 @@ export default function Navbar() {
                 <Tooltip content="Logout" position="bottom">
                   <button
                     onClick={handleSignOut}
-                    className="p-2 rounded-full cursor-pointer text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-2 rounded-xl cursor-pointer text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all border border-transparent hover:border-destructive/20 active:scale-95"
                   >
-                    <LogOut className="w-5 h-5" />
+                    <LogOut className="w-4.5 h-4.5" />
                   </button>
                 </Tooltip>
               </div>
             ) : (
               <Link
                 href="/login"
-                className="flex items-center cursor-pointer gap-2 px-5 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-medium transition-all shadow-md shadow-slate-200 hover:shadow-slate-300"
+                className="flex items-center cursor-pointer gap-2 px-4 py-1.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium transition-all shadow-md shadow-black/10 hover:shadow-black/20 text-sm whitespace-nowrap"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Login</span>
               </Link>
             )}
+            </div>
           </div>
+        </div>
 
-          {/* MOBILE MENU & NOTIFICATIONS */}
-          <div className="md:hidden flex items-center">
+        {/* MOBILE & TABLET LAYOUT */}
+        <div className="md:hidden flex justify-between items-center h-full">
+          <Link href="/" className="flex items-center gap-2 group relative z-50">
+             <div className="p-1.5 bg-foreground rounded-lg text-background transition-colors shadow-sm">
+                <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-5 h-5">
+                  <path d="M10 8V24M10 16L22 8M10 16L22 24" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
+              <span className="font-bold text-lg text-foreground">KFUEIT</span>
+          </Link>
+          <div className="flex items-center gap-2">
+
             {session && <NotificationBell />}
             
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors relative z-50"
               aria-label="Toggle menu"
-            >
+              >
               {mobileMenuOpen ? (
                 <X className="w-6 h-6" />
               ) : (
@@ -178,29 +250,64 @@ export default function Navbar() {
 
       {/* MOBILE MENU FULL SCREEN DRAWER */}
       <div
-        className={`fixed inset-0 bg-white transform transition-all duration-300 ease-in-out md:hidden z-40 ${
+        className={`fixed inset-0 bg-background transform transition-all duration-300 ease-in-out md:hidden z-40 overflow-y-auto h-[100dvh] scrollbar-hide ${
           mobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
         }`}
       >
-        <div className="flex flex-col h-full pt-20 px-6">
+        <div className="flex flex-col min-h-full pt-20 px-6">
           {/* USER INFO MOBILE */}
           {session && (
             <Link 
               href="/profile" 
               onClick={handleNavClick}
-              className="mb-8 p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-4 active:scale-95 transition-transform"
+              className="mb-6 p-4 bg-secondary rounded-2xl border border-border flex items-center justify-between active:scale-95 transition-transform"
             >
-              <div className="w-12 h-12 rounded-full bg-black/15 flex items-center justify-center text-black-600 border border-black-200 text-xl font-bold">
-                {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-accent-foreground text-xl font-bold">
+                  {session.user?.name?.charAt(0).toUpperCase() || <User className="w-6 h-6"/>}
+                </div>
+                <div>
+                  <p className="font-bold text-foreground text-lg">{session.user?.name || "User"}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    {userRole}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="font-bold text-slate-900 text-lg">{session.user?.name || "User"}</p>
-                <p className="text-xs font-semibold text-black bg-blackpx-2 py-0.5 rounded-full inline-block mt-1">
-                  {userRole}
-                </p>
+              
+              <div className="flex flex-col gap-2">
+                 <button 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setTheme(theme === "light" ? "dark" : "light");
+                  }}
+                  className="p-2 rounded-full bg-card border border-border text-foreground shadow-sm"
+                 >
+                    {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+                 </button>
               </div>
             </Link>
           )}
+
+          {/* ACCENT COLOR MOBILE */}
+          <div className="mb-8 p-4 bg-secondary rounded-2xl border border-border">
+             <div className="flex items-center justify-between mb-3 text-sm font-bold text-foreground">
+                <div className="flex items-center gap-2">
+                   <Palette size={16} style={{ color: accentColor }} />
+                   Accent Color
+                </div>
+             </div>
+             <div className="flex flex-wrap gap-2">
+                {Object.entries(themes).map(([name, color]) => (
+                  <button
+                    key={name}
+                    onClick={() => setAccentColor(color)}
+                    className={`w-8 h-8 rounded-full border-2 transition-transform active:scale-90 ${accentColor === color ? 'border-foreground' : 'border-transparent'}`}
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+             </div>
+          </div>
 
           {/* NAVIGATION ITEMS */}
           <div className="flex-1 space-y-2">
@@ -216,12 +323,12 @@ export default function Navbar() {
                     flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-200
                     ${
                       active
-                        ? "bg-black text-white shadow-lg shadow-black"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-primary text-primary-foreground shadow-lg shadow-black/10"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }
                   `}
                 >
-                  <Icon className={`w-6 h-6 ${active ? "text-white" : "text-slate-400"}`} />
+                  <Icon className={`w-6 h-6 ${active ? "text-primary-foreground" : "text-muted-foreground"}`} />
                   <span className="font-bold text-lg">{item.label}</span>
                 </Link>
               );
@@ -233,7 +340,7 @@ export default function Navbar() {
             {session ? (
               <button
                 onClick={handleSignOut}
-                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-red-50 text-red-600 font-bold hover:bg-red-100 transition-colors"
+                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-destructive/10 text-destructive font-bold hover:bg-destructive/20 transition-colors"
               >
                 <LogOut className="w-6 h-6" />
                 Sign Out
@@ -242,13 +349,13 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={handleNavClick}
-                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-black text-white font-bold hover:bg-black transition-colors shadow-xl shadow-black"
+                className="flex items-center justify-center gap-3 w-full px-6 py-4 rounded-2xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors shadow-xl shadow-black/5"
               >
                 <LogIn className="w-6 h-6" />
                 Login to Community
               </Link>
             )}
-            <p className="text-center text-slate-400 text-sm font-medium">
+            <p className="text-center text-muted-foreground text-sm font-medium">
               KFUEIT Community v0.1.0
             </p>
           </div>

@@ -5,27 +5,28 @@ import PostCard from "@/components/feed/PostCard";
 import { RefreshCw, Grid, Clock, Search, X, ArrowUp, ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSocket } from "@/components/SocketContext";
+import LoadingScreen from "@/components/LoadingScreen";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
 function PostSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 animate-pulse shadow-sm">
+    <div className="bg-card rounded-2xl border border-border p-6 space-y-4 animate-pulse shadow-sm">
       <div className="flex items-center gap-3">
-         <div className="w-10 h-10 rounded-full bg-slate-200"></div>
+         <div className="w-10 h-10 rounded-full bg-muted"></div>
          <div className="flex-1 space-y-2">
-            <div className="h-4 bg-slate-200 rounded w-1/3"></div>
-            <div className="h-3 bg-slate-200 rounded w-1/4"></div>
+            <div className="h-4 bg-muted rounded w-1/3"></div>
+            <div className="h-3 bg-muted rounded w-1/4"></div>
          </div>
       </div>
       <div className="space-y-2">
-         <div className="h-4 bg-slate-200 rounded w-full"></div>
-         <div className="h-4 bg-slate-200 rounded w-5/6"></div>
-         <div className="h-4 bg-slate-200 rounded w-4/6"></div>
+         <div className="h-4 bg-muted rounded w-full"></div>
+         <div className="h-4 bg-muted rounded w-5/6"></div>
+         <div className="h-4 bg-muted rounded w-4/6"></div>
       </div>
-      <div className="pt-4 flex items-center justify-between border-t border-slate-100">
-         <div className="h-6 bg-slate-200 rounded w-16"></div>
-         <div className="h-6 bg-slate-200 rounded w-20"></div>
+      <div className="pt-4 flex items-center justify-between border-t border-border">
+         <div className="h-6 bg-muted rounded w-16"></div>
+         <div className="h-6 bg-muted rounded w-20"></div>
       </div>
     </div>
   );
@@ -212,11 +213,11 @@ function FeedContent() {
   
 
   return (
-    <div className="bg-slate-50 relative">
+    <div className="bg-background relative">
       {newPostsCount > 0 && (
         <button 
           onClick={handleShowNewPosts}
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-slate-700"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-border"
         >
           <ArrowUp size={20} />
           See {newPostsCount} New Post{newPostsCount > 1 ? 's' : ''}
@@ -225,8 +226,8 @@ function FeedContent() {
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 pt-24 min-h-screen">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-slate-900 tracking-tight">Community Feed</h1>
-          <p className="text-slate-500 mt-2 text-lg">Stay updated with the latest news and discussions.</p>
+          <h1 className="text-2xl sm:text-4xl font-bold sm:font-extrabold text-foreground tracking-tight">Community Feed</h1>
+          <p className="text-muted-foreground mt-2 text-lg">Stay updated with the latest news and discussions.</p>
         </div>
       </div>
 
@@ -235,9 +236,9 @@ function FeedContent() {
         <div className="lg:col-span-1 space-y-4">
           <div className="sticky top-24 space-y-3">
             {/* SEARCH */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-slate-400" />
+            <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Search className="w-3.5 h-3.5 text-muted-foreground" />
                 Search
               </h3>
               <form onSubmit={handleSearchSubmit}>
@@ -247,7 +248,7 @@ function FeedContent() {
                     placeholder="Search posts..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className={`w-full pl-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-xs focus:outline-none focus:ring focus:ring-slate-900 focus:border-transparent transition-all ${
+                    className={`w-full pl-3 py-2 bg-secondary border border-border rounded-md text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${
                       searchInput ? "pr-8" : "pr-8"
                     }`}
                   />
@@ -259,7 +260,7 @@ function FeedContent() {
                         setSearchInput("");
                         updateFilters({ search: "", page: 1 });
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors cursor-pointer"
                     >
                       <X size={14} />
                     </button>
@@ -269,9 +270,9 @@ function FeedContent() {
             </div>
 
             {/* CATEGORY FILTER */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Grid className="w-3.5 h-3.5 text-slate-400" />
+            <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Grid className="w-3.5 h-3.5 text-muted-foreground" />
                 Categories
               </h3>
               <div className="flex flex-col gap-1.5">
@@ -281,8 +282,8 @@ function FeedContent() {
                     onClick={() => updateFilters({ section: s, page: 1 })}
                     className={`text-left px-3 py-2 rounded-md text-xs font-medium transition-all duration-200 cursor-pointer ${
                       section === s
-                        ? "bg-slate-900 text-white shadow-md shadow-slate-200"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        ? "bg-accent text-accent-foreground shadow-md shadow-accent/20"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }`}
                   >
                     {formatLabel(s)}
@@ -290,21 +291,21 @@ function FeedContent() {
                 ))}
 
                 {/* VERIFIED TOGGLE (NESTED) */}
-                <div className="mt-3 pt-3 border-t border-slate-100">
+                <div className="mt-3 pt-3 border-t border-border">
                   <button 
                     onClick={() => updateFilters({ verifiedOnly: !verifiedOnly, page: 1 })}
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-md border transition-all cursor-pointer ${
                       verifiedOnly 
-                      ? "bg-black/10 border-black text-black" 
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                      ? "bg-accent/10 border-accent text-accent" 
+                      : "bg-secondary border-border text-muted-foreground hover:border-accent/40"
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <ShieldCheck size={14} className={verifiedOnly ? "text-black" : "text-slate-400"} />
+                      <ShieldCheck size={14} className={verifiedOnly ? "text-accent" : "text-muted-foreground"} />
                       <span className="text-xs font-bold">Verified Only</span>
                     </div>
-                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${verifiedOnly ? "bg-black border-black" : "bg-white border-slate-300"}`}>
-                       {verifiedOnly && <ShieldCheck size={10} className="text-white" />}
+                    <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${verifiedOnly ? "bg-accent border-accent" : "bg-card border-border"}`}>
+                       {verifiedOnly && <ShieldCheck size={10} className="text-accent-foreground" />}
                     </div>
                   </button>
                 </div>
@@ -312,9 +313,9 @@ function FeedContent() {
             </div>
 
             {/* TIME FILTER */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                 <Clock className="w-3.5 h-3.5 text-slate-400" />
+            <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                 <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                 Time Period
               </h3>
               <div className="flex flex-wrap gap-1.5">
@@ -324,8 +325,8 @@ function FeedContent() {
                     onClick={() => updateFilters({ time: t, page: 1 })}
                     className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all duration-200 border cursor-pointer ${
                       time === t
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900"
+                        ? "bg-accent text-accent-foreground border-accent shadow-sm"
+                        : "bg-card text-muted-foreground border-border hover:border-accent hover:text-foreground"
                     }`}
                   >
                     {t}
@@ -344,12 +345,12 @@ function FeedContent() {
             <>
               {/* EMPTY STATE */}
               {posts.length === 0 ? (
-                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
-                  <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                <div className="text-center py-20 bg-card rounded-3xl border border-dashed border-border">
+                  <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
                     📭
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">No posts found</h3>
-                  <p className="text-slate-500 mt-1 max-w-xs mx-auto">
+                  <h3 className="text-lg font-bold text-foreground">No posts found</h3>
+                  <p className="text-muted-foreground mt-1 max-w-xs mx-auto">
                     Try adjusting your filters or be the first to create a post in this category!
                   </p>
                 </div>
@@ -373,19 +374,19 @@ function FeedContent() {
                   <button
                     onClick={() => updateFilters({ page: Math.max(1, page - 1) })}
                     disabled={page === 1}
-                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                   >
                     &lt;
                   </button>
 
-                  <div className="px-6 py-2 rounded-full bg-white border border-slate-200 text-slate-700 font-semibold shadow-sm text-sm">
+                  <div className="px-6 py-2 rounded-full bg-card border border-border text-foreground font-semibold shadow-sm text-sm">
                     Page {page} of {totalPages}
                   </div>
 
                   <button
                     onClick={() => updateFilters({ page: Math.min(totalPages, page + 1) })}
                     disabled={page === totalPages}
-                    className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-gray-800 hover:border-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                   >
                     &gt;
                   </button>
@@ -411,11 +412,7 @@ function formatLabel(val: string | undefined) {
 
 export default function FeedPage() {
   return (
-    <Suspense fallback={
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <div className="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"></div>
-      </div>
-    }>
+    <Suspense fallback={<LoadingScreen message="Unfolding Community Feed..." />}>
       <FeedContent />
     </Suspense>
   );
