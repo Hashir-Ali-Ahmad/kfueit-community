@@ -362,9 +362,9 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
               <span className="text-[10px] text-muted-foreground ml-1">({members.length})</span>
             </div>
             {showMembers ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-muted-foreground" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-muted-foreground" />
             )}
           </button>
           
@@ -409,17 +409,17 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
 
           {!loading && !error && messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <MessageCircle className="w-12 h-12 text-slate-200 mb-3" />
-              <p className="text-slate-400 font-medium">No messages yet</p>
-              <p className="text-xs text-slate-300">Start the discussion about this case.</p>
+              <MessageCircle className="w-12 h-12 text-muted-foreground/30 mb-3" />
+              <p className="text-muted-foreground font-medium">No messages yet</p>
+              <p className="text-xs text-muted-foreground/70">Start the discussion about this case.</p>
             </div>
           )}
 
           {!loading && !error && searchQuery && filteredMessages.length === 0 && messages.length > 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <Search className="w-12 h-12 text-slate-200 mb-3" />
-              <p className="text-slate-400 font-medium">No messages found</p>
-              <p className="text-xs text-slate-300">Try a different search term.</p>
+              <Search className="w-12 h-12 text-muted-foreground/30 mb-3" />
+              <p className="text-muted-foreground font-medium">No messages found</p>
+              <p className="text-xs text-muted-foreground/70">Try a different search term.</p>
             </div>
           )}
 
@@ -543,7 +543,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                               if (activeSeen.length === 0) return null;
 
                               return (
-                                <div className="mt-3 pt-2 border-t border-white/10 animate-in fade-in slide-in-from-top-2 duration-200">
+                                <div className="mt-3 pt-2 border-t border-primary-foreground/10 animate-in fade-in slide-in-from-top-2 duration-200">
                                   <p className="text-[9px] font-bold text-primary-foreground/40 uppercase tracking-widest mb-2">Seen By</p>
                                   <div className="space-y-1.5 px-0.5">
                                     {activeSeen.map((seen) => {
@@ -551,8 +551,8 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                                       if (!member) return null;
                                       return (
                                         <div key={seen.userId} className="flex items-center justify-between text-[10px]">
-                                          <span className="text-white/80 font-medium">{member.name}</span>
-                                          <span className="text-white/40 text-[9px]">
+                                          <span className="text-primary-foreground/80 font-medium">{member.name}</span>
+                                          <span className="text-primary-foreground/40 text-[9px]">
                                             {new Date(seen.seenAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                           </span>
                                         </div>
