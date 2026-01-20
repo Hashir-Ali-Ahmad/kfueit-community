@@ -4,6 +4,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { PenSquare } from "lucide-react";
 
+// Prevent static pre-rendering for this protected page
+export const dynamic = "force-dynamic";
+
 export default async function CreatePostPage() {
   const session = await getServerSession(authOptions);
   const role = session?.user?.role || "USER";

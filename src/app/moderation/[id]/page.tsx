@@ -1,6 +1,9 @@
 import RoleGuard from "@/components/RoleGuard";
 import PostDetailView from "@/components/posts/PostDetailView";
 
+// Prevent static pre-rendering for this protected page
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{
     id: string;
