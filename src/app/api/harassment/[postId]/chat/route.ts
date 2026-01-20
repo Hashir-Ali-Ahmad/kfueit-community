@@ -60,6 +60,12 @@ export async function GET(
     // Enrich messages with reply content
     const enrichedMessages = chat.messages.map((msg: any) => {
       const msgObj = msg.toObject ? msg.toObject() : msg;
+
+      // Ensure seenBy exists (for older messages)
+      if (!msgObj.seenBy) {
+        msgObj.seenBy = [];
+      }
+
       if (msgObj.replyTo) {
         const repliedMessage = chat!.messages.find(
           (m: any) => m._id.toString() === msgObj.replyTo?.toString(),
@@ -124,6 +130,7 @@ export async function POST(
       sender: senderId,
       content,
       replyTo: replyTo || null,
+      seenBy: [{ userId: senderId, seenAt: new Date() }],
       createdAt: new Date(),
     };
 
@@ -153,11 +160,14 @@ export async function POST(
     // Emit socket event for live update
     const io = (global as any).io;
     if (io) {
+      const messageData = (addedMessage as any).toObject
+        ? (addedMessage as any).toObject()
+        : addedMessage;
       io.to(`harassment_chat_${postId}`).emit("new-harassment-message", {
         chatId: chat._id.toString(),
         postId,
         message: {
-          ...addedMessage.toObject(),
+          ...messageData,
           senderName,
           senderRole: session!.user.role,
           replyToContent, // Include the reply preview
@@ -187,7 +197,9 @@ export async function POST(
     return NextResponse.json({
       success: true,
       message: {
-        ...addedMessage.toObject(),
+        ...((addedMessage as any).toObject
+          ? (addedMessage as any).toObject()
+          : addedMessage),
         senderName,
       },
     });

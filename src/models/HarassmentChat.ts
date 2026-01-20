@@ -8,6 +8,10 @@ interface IChatMessage {
   content: string;
   replyTo?: mongoose.Types.ObjectId; // Reference to another message _id
   replyToContent?: string; // Preview of replied message (populated on read)
+  seenBy: {
+    userId: mongoose.Types.ObjectId;
+    seenAt: Date;
+  }[];
   createdAt: Date;
 }
 
@@ -25,6 +29,12 @@ const ChatMessageSchema = new Schema<IChatMessage>(
     sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
     content: { type: String, required: true, maxlength: 1000 },
     replyTo: { type: Schema.Types.ObjectId, default: null },
+    seenBy: [
+      {
+        userId: { type: Schema.Types.ObjectId, ref: "User" },
+        seenAt: { type: Date, default: Date.now },
+      },
+    ],
     createdAt: { type: Date, default: Date.now },
   },
   { _id: true },
@@ -46,7 +56,11 @@ const HarassmentChatSchema = new Schema<IHarassmentChat>(
 
 // Note: `unique: true` on `post` field already creates the index
 
-// Prevent model recompilation in dev
+// Prevent model recompilation in dev, but allow schema updates
+if (process.env.NODE_ENV === "development") {
+  delete mongoose.models.HarassmentChat;
+}
+
 const HarassmentChat: Model<IHarassmentChat> =
   mongoose.models.HarassmentChat ||
   mongoose.model<IHarassmentChat>("HarassmentChat", HarassmentChatSchema);

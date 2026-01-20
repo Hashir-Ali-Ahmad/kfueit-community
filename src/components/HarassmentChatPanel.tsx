@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useSocket } from "@/components/SocketContext";
 import { useSession } from "next-auth/react";
-import { X, Send, Reply, Users, Loader2, MessageCircle, ChevronDown, ChevronUp, AlertTriangle, Search } from "lucide-react";
+import { X, Send, Reply, Users, Loader2, MessageCircle, ChevronDown, ChevronUp, AlertTriangle, Search, Check, CheckCheck, Info } from "lucide-react";
 
 interface ChatMessage {
   _id: string;
@@ -13,6 +13,7 @@ interface ChatMessage {
   content: string;
   replyTo?: string;
   replyToContent?: string;
+  seenBy?: { userId: string; seenAt: string }[];
   createdAt: string;
 }
 
@@ -44,6 +45,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
   const [showMembers, setShowMembers] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [showSeenDetails, setShowSeenDetails] = useState<string | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -82,7 +84,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
 
   const isOwnMessage = (msg: ChatMessage) => {
     const senderId = typeof msg.sender === "object" ? msg.sender._id : msg.sender;
-    return senderId === session?.user?.id;
+    return String(senderId) === String(session?.user?.id);
   };
 
   // Filter messages based on search query
@@ -126,6 +128,9 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
         if (data.members) {
           setMembers(data.members);
         }
+
+        // Mark messages as seen when chat is loaded
+        markAsSeen();
       } catch (error) {
         console.error("Failed to fetch chat:", error);
       } finally {
@@ -135,6 +140,14 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
     
     fetchChat();
   }, [postId]);
+
+  const markAsSeen = async () => {
+    try {
+      await fetch(`/api/harassment/${postId}/chat/seen`, { method: "POST" });
+    } catch (err) {
+      console.error("Failed to mark as seen:", err);
+    }
+  };
 
   // Socket.IO listeners
   useEffect(() => {
@@ -147,6 +160,27 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
     const handleNewMessage = (data: { postId: string; message: ChatMessage }) => {
       if (data.postId === postId) {
         setMessages(prev => [...prev, data.message]);
+        
+        // Mark as seen if we are actively in the chat
+        if (session?.user?.id !== (typeof data.message.sender === 'object' ? data.message.sender._id : data.message.sender)) {
+          markAsSeen();
+        }
+      }
+    };
+
+    // Listen for seen events
+    const handleSeen = (data: { postId: string; userId: string; seenAt: string }) => {
+      if (data.postId === postId) {
+        setMessages(prev => prev.map(msg => {
+          const currentSeenBy = msg.seenBy || [];
+          // If this user already saw it, skip
+          if (currentSeenBy.some(s => String(s.userId) === String(data.userId))) return msg;
+          
+          return {
+            ...msg,
+            seenBy: [...currentSeenBy, { userId: data.userId, seenAt: data.seenAt }]
+          };
+        }));
       }
     };
 
@@ -159,11 +193,13 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
     };
 
     socket.on("new-harassment-message", handleNewMessage);
+    socket.on("messages-seen", handleSeen);
     socket.on("user-typing", handleTyping);
 
     return () => {
       socket.emit("leave-harassment-chat", postId);
       socket.off("new-harassment-message", handleNewMessage);
+      socket.off("messages-seen", handleSeen);
       socket.off("user-typing", handleTyping);
     };
   }, [socket, postId, session?.user?.id]);
@@ -439,11 +475,55 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                     </p>
                   )}
 
-                  {/* Timestamp & Reply Button */}
+                  {/* Timestamp & Reply Button & Seen Status */}
                   <div className={`flex items-center justify-between mt-1 gap-3`}>
-                    <span className={`text-[10px] ${own ? "text-white/50" : "text-slate-400"}`}>
-                      {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[10px] ${own ? "text-white/50" : "text-slate-400"}`}>
+                        {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      
+                      {own && (
+                        <div className="flex items-center gap-1">
+                          <div className="flex items-center">
+                            {(() => {
+                              const activeSeenCount = (msg.seenBy || []).filter(s => 
+                                members.some(m => String(m._id) === String(s.userId))
+                              ).length;
+                              
+                              if (activeSeenCount >= members.length && members.length > 0) {
+                                return <CheckCheck className="w-3.5 h-3.5 text-blue-400" />;
+                              } else if (activeSeenCount > 1) {
+                                return <CheckCheck className="w-3.5 h-3.5 text-white/40" />;
+                              } else {
+                                return <Check className="w-3.5 h-3.5 text-white/30" />;
+                              }
+                            })()}
+                          </div>
+                          
+                          {(() => {
+                            const activeSeenCount = (msg.seenBy || []).filter(s => 
+                              members.some(m => String(m._id) === String(s.userId))
+                            ).length;
+                            
+                            return activeSeenCount > 0 && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowSeenDetails(showSeenDetails === msg._id ? null : msg._id);
+                                }}
+                                className={`p-0.5 rounded-full transition-colors cursor-pointer ${
+                                  showSeenDetails === msg._id ? "bg-white/20 text-white" : "text-white/30 hover:text-white/60"
+                                }`}
+                                title={`Seen by ${activeSeenCount} active members`}
+                              >
+                                <Info className="w-3 h-3" />
+                              </button>
+                            );
+                          })()}
+                        </div>
+                      )}
+                    </div>
+                    
                     {!own && (
                       <button
                         onClick={() => setReplyingTo(msg)}
@@ -453,6 +533,36 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                       </button>
                     )}
                   </div>
+
+                           {own && showSeenDetails === msg._id && (
+                            (() => {
+                              const activeSeen = (msg.seenBy || []).filter(s => 
+                                members.some(m => String(m._id) === String(s.userId))
+                              );
+                              
+                              if (activeSeen.length === 0) return null;
+
+                              return (
+                                <div className="mt-3 pt-2 border-t border-white/10 animate-in fade-in slide-in-from-top-2 duration-200">
+                                  <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mb-2">Seen By</p>
+                                  <div className="space-y-1.5 px-0.5">
+                                    {activeSeen.map((seen) => {
+                                      const member = members.find(m => String(m._id) === String(seen.userId));
+                                      if (!member) return null;
+                                      return (
+                                        <div key={seen.userId} className="flex items-center justify-between text-[10px]">
+                                          <span className="text-white/80 font-medium">{member.name}</span>
+                                          <span className="text-white/40 text-[9px]">
+                                            {new Date(seen.seenAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })()
+                          )}
                 </div>
               </div>
             );
