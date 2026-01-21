@@ -12,37 +12,62 @@ export interface AISuggestions {
   improvements: string[];
   tone: string;
   fullCorrectedText?: string;
+  isSafe?: boolean;
+  isRelevant?: boolean;
+  validationMessage?: string;
+  generatedContent?: string;
 }
 
-const SYSTEM_PROMPT = `
-You are an AI assistant for a university community platform (KFUEIT Community). 
-Your task is to analyze user posts and provide helpful suggestions for grammar, content improvements, and tone.
+export type AIRequestMode = "IMPROVE" | "VALIDATE" | "GENERATE";
 
-Analyze the provided text and return ONLY a JSON object with this structure:
-{
-  "grammar": ["Fix: 'corrected text'", ...],
-  "improvements": ["Suggestion for context or clarity", ...],
-  "tone": "Brief description of the tone (e.g., Friendly, Professional, Urgent)",
-  "fullCorrectedText": "The entire original text with all grammar and spelling errors fixed."
-}
-
-Keep suggestions concise and helpful for university students. 
-If the text is too short to analyze, provide empty arrays for grammar and improvements.
-Do not include any other text in your response, only the JSON.
-`;
+const SYSTEM_PROMPTS = {
+  IMPROVE: `
+    You are an AI assistant for a university community platform (KFUEIT Community). 
+    Analyze the provided text and return ONLY a JSON object:
+    {
+      "grammar": ["Fix: 'corrected text'", ...],
+      "improvements": ["Suggestion for context or clarity", ...],
+      "tone": "Brief description of the tone",
+      "fullCorrectedText": "Entire text fixed"
+    }
+  `,
+  VALIDATE: `
+    You are a content moderator for KFUEIT Community. 
+    Check if the text is:
+    1. Safe (no hate speech, toxicity, or bullying)
+    2. Relevant (not just "hi", "how are you", or spam; must be meaningful for a university community).
+    Analyze the text and return ONLY a JSON object:
+    {
+      "isSafe": boolean,
+      "isRelevant": boolean,
+      "validationMessage": "Short reason if unsafe or irrelevant, or 'Looks great!' if perfect"
+    }
+  `,
+  GENERATE: `
+    You are an expert post writer for KFUEIT Community. 
+    Based on the user's prompt, write a high-quality, relevant post (MAX 1500 chars).
+    Return ONLY a JSON object:
+    {
+      "generatedContent": "The full post text"
+    }
+  `,
+};
 
 export async function getAISuggestions(
   content: string,
+  mode: AIRequestMode = "IMPROVE",
 ): Promise<AISuggestions> {
-  if (!content || content.length < 10) {
+  if (!content || content.length < 5) {
     return { grammar: [], improvements: [], tone: "Neutral" };
   }
+
+  const systemPrompt = SYSTEM_PROMPTS[mode];
 
   // Try Groq first (Primary)
   try {
     const completion = await groq.chat.completions.create({
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: content },
       ],
       model: "llama-3.3-70b-versatile",
@@ -56,21 +81,26 @@ export async function getAISuggestions(
   } catch (error) {
     console.error("Groq API Error:", error);
     // Fallback to Gemini if Groq fails
-    return await getGeminiSuggestions(content);
+    return await getGeminiSuggestions(content, mode);
   }
 
   return { grammar: [], improvements: [], tone: "Neutral" };
 }
 
-async function getGeminiSuggestions(content: string): Promise<AISuggestions> {
+async function getGeminiSuggestions(
+  content: string,
+  mode: AIRequestMode = "IMPROVE",
+): Promise<AISuggestions> {
   if (!process.env.GEMINI_API_KEY) {
     console.error("Gemini API Key missing for fallback");
     return { grammar: [], improvements: [], tone: "Neutral" };
   }
 
+  const systemPrompt = SYSTEM_PROMPTS[mode];
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-    const prompt = `${SYSTEM_PROMPT}\n\nUser Content: ${content}`;
+    const prompt = `${systemPrompt}\n\nUser Content: ${content}`;
 
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();

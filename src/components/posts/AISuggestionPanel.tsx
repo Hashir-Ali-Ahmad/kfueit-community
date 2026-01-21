@@ -1,174 +1,177 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Sparkles, CheckCircle2, Lightbulb, MessageSquare, Loader2, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
+import { useState, useCallback } from "react";
+import { Sparkles, CheckCircle2, Lightbulb, MessageSquare, Loader2, ChevronDown, ChevronUp, AlertCircle, ShieldAlert, ShieldCheck, Wand2, Wand } from "lucide-react";
 
 interface AISuggestions {
   grammar: string[];
   improvements: string[];
   tone: string;
   fullCorrectedText?: string;
+  isSafe?: boolean;
+  isRelevant?: boolean;
+  validationMessage?: string;
+  generatedContent?: string;
 }
 
 interface Props {
   content: string;
   onApplyFix?: (fixedContent: string) => void;
+  onValidationChange?: (isValid: boolean) => void;
 }
 
-export default function AISuggestionPanel({ content, onApplyFix }: Props) {
+export default function AISuggestionPanel({ content, onApplyFix, onValidationChange }: Props) {
   const [suggestions, setSuggestions] = useState<AISuggestions | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isExpanded, setIsExpanded] = useState(true);
-  const [lastFetchedContent, setLastFetchedContent] = useState("");
+  const [generatorPrompt, setGeneratorPrompt] = useState("");
+  const [isValidating, setIsValidating] = useState(false);
 
-  const fetchSuggestions = useCallback(async (text: string) => {
-    if (!text || text.trim().split(/\s+/).length < 3 || text === lastFetchedContent) {
-      return;
-    }
+  const fetchAI = useCallback(async (text: string, mode: "IMPROVE" | "VALIDATE" | "GENERATE") => {
+    if ((mode === "IMPROVE" || mode === "VALIDATE") && (!text || text.trim().length < 5)) return;
+    if (mode === "GENERATE" && !generatorPrompt.trim()) return;
 
-    setLastFetchedContent(text);
-
-    setLoading(true);
+    setLoading(mode === "IMPROVE" || mode === "GENERATE");
+    setIsValidating(mode === "VALIDATE");
     setError(null);
+
     try {
       const response = await fetch("/api/ai/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text }),
+        body: JSON.stringify({ content: mode === "GENERATE" ? generatorPrompt : text, mode }),
       });
 
       if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error("Rate limit reached. Please wait a moment.");
-        }
-        throw new Error("Failed to get suggestions");
+        throw new Error(response.status === 429 ? "Rate limit reached." : "API error");
       }
 
       const data = await response.json();
-      setSuggestions(data);
+      
+      if (mode === "VALIDATE") {
+        setSuggestions(prev => ({ ...prev, ...data }));
+        onValidationChange?.(data.isSafe && data.isRelevant);
+      } else if (mode === "GENERATE") {
+        if (data.generatedContent) {
+          onApplyFix?.(data.generatedContent);
+          setGeneratorPrompt("");
+          setSuggestions(null); // Clear to show generation worked
+        }
+      } else {
+        setSuggestions(data);
+      }
     } catch (err: any) {
-      console.error("AI Suggestion Error:", err);
       setError(err.message);
     } finally {
       setLoading(false);
+      setIsValidating(false);
     }
-  }, []);
+  }, [generatorPrompt, onApplyFix, onValidationChange]);
 
-  // Removed automatic effect to save API limits as per user request
+  if (!content.trim() && !suggestions) {
+    return (
+        <div className="mt-4 p-4 bg-secondary/30 border border-dashed border-border rounded-2xl">
+            <div className="flex items-center gap-2 mb-3">
+                <Wand size={16} className="text-primary" />
+                <span className="text-sm font-bold text-foreground">AI Post Generator</span>
+            </div>
+            <div className="flex gap-2">
+                <input 
+                    type="text" 
+                    placeholder="E.g. Write a post about a lost key..." 
+                    value={generatorPrompt}
+                    onChange={(e) => setGeneratorPrompt(e.target.value)}
+                    className="flex-1 bg-card border border-border p-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium text-foreground placeholder:text-muted-foreground"
+                />
+                <button 
+                    onClick={() => fetchAI("", "GENERATE")}
+                    disabled={loading || !generatorPrompt.trim()}
+                    className="bg-primary text-primary-foreground px-6 py-2 rounded-xl text-sm font-bold hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-lg shadow-primary/10 transition-all active:scale-95"
+                >
+                    {loading ? <Loader2 size={18} className="animate-spin" /> : "Generate"}
+                </button>
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground font-medium italic">
+              AI will draft a full post based on your prompt (max 1500 chars).
+            </p>
+        </div>
+    );
+  }
 
-  if (!content.trim() || content.length < 10) return null;
+  // If we have content but no suggestions yet, we still want to show the header
+  // so the user can click "Validate" or "Improve".
+  if (content.trim().length === 0 && !suggestions) return null;
 
   return (
-    <div className="mt-4 bg-card border border-border rounded-2xl overflow-hidden transition-all duration-300 shadow-sm">
+    <div className="mt-4 bg-card border border-border rounded-2xl overflow-hidden shadow-sm transition-all duration-300">
       <div 
-        className="p-4 border-b border-border flex items-center justify-between cursor-pointer hover:bg-secondary/30 transition-colors"
+        className="p-4 border-b border-border flex items-center justify-between cursor-pointer hover:bg-secondary/30"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-            <Sparkles size={16} className={loading ? "animate-pulse" : ""} />
-          </div>
+          <Sparkles size={16} className={loading || isValidating ? "animate-pulse text-primary" : "text-primary"} />
           <h4 className="text-sm font-bold text-foreground">AI Writing Assistant</h4>
-          {loading ? (
-            <div className="flex items-center gap-1 ml-2">
-              <Loader2 size={12} className="animate-spin text-muted-foreground" />
-              <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Analyzing...</span>
-            </div>
-          ) : content.length >= 10 && (
-            <button
-               onClick={(e) => {
-                 e.stopPropagation();
-                 fetchSuggestions(content);
-               }}
-               className="ml-2 flex items-center gap-1.5 bg-primary text-primary-foreground text-[10px] font-bold px-2 py-1 rounded-lg hover:opacity-90 transition-all cursor-pointer shadow-sm"
-            >
-              <Sparkles size={10} />
-              Improve with AI
-            </button>
-          )}
         </div>
-        <div className="text-muted-foreground">
-          {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        <div className="flex items-center gap-3">
+            <button
+               onClick={(e) => { e.stopPropagation(); fetchAI(content, "VALIDATE"); }}
+               disabled={isValidating || content.trim().length < 5}
+               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                suggestions?.isSafe && suggestions?.isRelevant 
+                ? "bg-green-500/10 text-green-500 border border-green-500/20" 
+                : "bg-primary text-primary-foreground hover:opacity-90"
+               }`}
+            >
+              {isValidating ? <Loader2 size={10} className="animate-spin" /> : <ShieldCheck size={10} />}
+              {suggestions?.isSafe && suggestions?.isRelevant ? "Validated" : "Validate to Publish"}
+            </button>
+            <button
+               onClick={(e) => { e.stopPropagation(); fetchAI(content, "IMPROVE"); }}
+               disabled={loading || content.trim().length < 5}
+               className="bg-secondary text-foreground text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-secondary/80 transition-all cursor-pointer"
+            >
+              Improve
+            </button>
+            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </div>
       </div>
 
       {isExpanded && (
         <div className="p-4 space-y-4">
-          {error ? (
-            <div className="flex items-center gap-2 text-destructive text-xs font-medium bg-destructive/10 p-3 rounded-xl border border-destructive/20">
-              <AlertCircle size={14} />
-              {error}
+          {error && <div className="text-destructive text-xs p-3 bg-destructive/10 rounded-xl flex items-center gap-2"><AlertCircle size={14}/>{error}</div>}
+
+          {/* Validation Status */}
+          {suggestions && (suggestions.isSafe !== undefined || suggestions.isRelevant !== undefined) && (
+            <div className={`p-3 rounded-xl border ${suggestions.isSafe && suggestions.isRelevant ? "bg-green-500/5 border-green-500/20" : "bg-orange-500/5 border-orange-500/20"}`}>
+                <div className="flex flex-wrap gap-4 mb-2">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-tighter">
+                        {suggestions.isSafe ? <ShieldCheck size={14} className="text-green-500"/> : <ShieldAlert size={14} className="text-red-500"/>}
+                        Safe Content: {suggestions.isSafe ? "YES" : "NO"}
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-tighter">
+                        {suggestions.isRelevant ? <CheckCircle2 size={14} className="text-green-500"/> : <AlertCircle size={14} className="text-orange-500"/>}
+                        Relevant: {suggestions.isRelevant ? "YES" : "NO"}
+                    </div>
+                </div>
+                <p className="text-xs text-muted-foreground font-medium">{suggestions.validationMessage}</p>
             </div>
-          ) : suggestions ? (
-            <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-              {/* Grammar Section */}
-              {suggestions.grammar.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-green-500 uppercase tracking-wider">
-                    <CheckCircle2 size={14} />
-                    Grammar & Spelling
-                    {suggestions.fullCorrectedText && (
-                      <button 
-                        onClick={() => onApplyFix?.(suggestions.fullCorrectedText!)}
-                        className="ml-auto text-[10px] bg-green-500 text-white px-2 py-0.5 rounded-full hover:bg-green-600 transition-colors cursor-pointer"
-                      >
-                        Apply All Fixes
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid gap-2">
-                    {suggestions.grammar.map((item, idx) => (
-                      <div key={idx} className="text-sm bg-green-500/5 text-foreground/90 p-2.5 rounded-xl border border-green-500/10">
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+          )}
 
-              {/* Improvements Section */}
-              {suggestions.improvements.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-blue-500 uppercase tracking-wider">
-                    <Lightbulb size={14} />
-                    Content Suggestions
-                  </div>
-                  <div className="grid gap-2">
-                    {suggestions.improvements.map((item, idx) => (
-                      <div key={idx} className="text-sm bg-blue-500/5 text-foreground/90 p-2.5 rounded-xl border border-blue-500/10">
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Tone Indicator */}
-              <div className="flex items-center justify-between pt-2 border-t border-border mt-2">
-                <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  <MessageSquare size={12} />
-                  Detected Tone
-                </div>
-                <div className="text-xs font-bold bg-secondary px-2.5 py-1 rounded-full text-foreground border border-border">
-                  {suggestions.tone}
-                </div>
+          {suggestions?.grammar && suggestions.grammar.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold text-green-500 uppercase">Grammar Fixes</span>
+                {suggestions.fullCorrectedText && (
+                  <button onClick={() => onApplyFix?.(suggestions.fullCorrectedText!)} className="text-[10px] bg-green-500 text-white px-2 py-0.5 rounded-full cursor-pointer">Apply All</button>
+                )}
               </div>
+              {suggestions.grammar.map((g, i) => <div key={i} className="text-xs bg-secondary p-2 rounded-lg border border-border">{g}</div>)}
             </div>
-          ) : loading ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center space-y-3">
-              <Loader2 size={24} className="animate-spin text-primary/50" />
-              <p className="text-xs text-muted-foreground font-medium">Brewing some smart suggestions for you...</p>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-4 text-center space-y-2">
-              <Sparkles size={20} className="text-muted-foreground/30" />
-              <p className="text-xs text-muted-foreground font-medium italic">
-                {content.trim().split(/\s+/).length < 3 
-                  ? "Type a bit more for AI suggestions..." 
-                  : "Scanning your text for improvements..."}
-              </p>
-            </div>
+          )}
+
+          {loading && (
+            <div className="text-center py-4"><Loader2 size={20} className="animate-spin mx-auto text-primary/50"/><p className="text-[10px] mt-2 text-muted-foreground font-medium">AI is thinking...</p></div>
           )}
         </div>
       )}

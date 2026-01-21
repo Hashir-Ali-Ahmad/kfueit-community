@@ -14,7 +14,8 @@ import {
   Plus,
   Trash2,
   BarChart2,
-  FileText
+  FileText,
+  ShieldAlert
 } from "lucide-react";
 
 import AISuggestionPanel from "./AISuggestionPanel";
@@ -37,6 +38,7 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
   const [loading, setLoading] = useState(false);
   const [postType, setPostType] = useState<"TEXT" | "POLL">("TEXT");
   const [pollOptions, setPollOptions] = useState<string[]>(["", ""]);
+  const [isValidated, setIsValidated] = useState(false);
   const router = useRouter();
   const MAX_LENGTH = 1500;
 
@@ -206,7 +208,10 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
             maxLength={MAX_LENGTH}
             placeholder={postType === "POLL" ? "Ask a question..." : `What's on your mind? Share details about your ${selectedCategory?.label.toLowerCase()}...`}
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) => {
+              setContent(e.target.value);
+              setIsValidated(false);
+            }}
           />
           <div className="absolute bottom-4 right-4 text-xs font-semibold px-2 py-1 rounded-md bg-card/80 backdrop-blur-sm border border-border text-muted-foreground shadow-sm">
             {content.length} / {MAX_LENGTH}
@@ -215,7 +220,14 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
 
         {/* AI Suggestions Panel */}
         {postType === "TEXT" && (
-          <AISuggestionPanel content={content} onApplyFix={(fixed) => setContent(fixed)} />
+          <AISuggestionPanel 
+            content={content} 
+            onApplyFix={(fixed) => {
+              setContent(fixed);
+              setIsValidated(false);
+            }}
+            onValidationChange={setIsValidated}
+          />
         )}
 
         {/* Poll Options */}
@@ -265,11 +277,16 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
             Cancel
           </button>
           <button
-            disabled={loading || !content.trim() || (postType === "POLL" && pollOptions.filter(o => o.trim()).length < 2)}
+            disabled={loading || !content.trim() || (postType === "POLL" && pollOptions.filter(o => o.trim()).length < 2) || (postType === "TEXT" && !isValidated)}
             onClick={submit}
-            className="flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-black/10 hover:shadow-black/20 hover:-translate-y-0.5 cursor-pointer"
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-black/10 hover:shadow-black/20 hover:-translate-y-0.5 cursor-pointer"
           >
-            {loading ? (
+            {!isValidated && postType === "TEXT" && content.trim().length > 0 ? (
+                <>
+                    <ShieldAlert size={18} />
+                    <span>AI Check Required</span>
+                </>
+            ) : loading ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
                 <span>Posting...</span>
