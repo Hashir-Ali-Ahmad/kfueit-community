@@ -472,7 +472,7 @@ export default function ModerationTable() {
                       <button
                          onClick={() => openBatchActionModal("REJECT")}
                          disabled={allSelectedRejected}
-                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium bg-card text-destructive border border-destructive/20 rounded-lg hover:bg-destructive/10 transition-colors shadow-sm flex-1 sm:flex-none cursor-pointer ${allSelectedRejected ? 'opacity-50 cursor-not-allowed' : ''}`}
+                         className={`flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-bold bg-white text-destructive border border-white/20 rounded-lg hover:bg-white/90 transition-all shadow-md shadow-destructive/10 flex-1 sm:flex-none cursor-pointer ${allSelectedRejected ? 'opacity-50 cursor-not-allowed' : 'active:scale-95'}`}
                       >
                          <X className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Reject All</span>
                       </button>
@@ -593,15 +593,15 @@ export default function ModerationTable() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all duration-300 ${
                         post.status === "PENDING"
-                          ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                          ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
                           : post.status === "APPROVED"
-                          ? "bg-green-500/10 text-green-600 border-green-500/20"
-                          : "bg-destructive/10 text-destructive border-destructive/20"
+                          ? "bg-green-500/10 text-green-500 border-green-500/20"
+                          : "bg-destructive/10 text-destructive border-destructive/20 shadow-[0_0_10px_rgba(239,68,68,0.1)]"
                       }`}
                     >
-                      {post.status.charAt(0) + post.status.slice(1).toLowerCase()}
+                      {post.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right">

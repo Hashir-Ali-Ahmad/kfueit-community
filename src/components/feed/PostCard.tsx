@@ -439,7 +439,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
           disabled={isLoading}
           className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${
             liked
-              ? "bg-destructive/10 text-destructive"
+              ? "bg-destructive/10 text-destructive shadow-[0_0_12px_rgba(239,68,68,0.15)]"
               : "text-muted-foreground hover:bg-secondary hover:text-destructive"
           }`}
         >

@@ -235,11 +235,11 @@ export default function UserRow({
         </td>
 
         <td className="px-6 py-4 whitespace-nowrap">
-           <span
-              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border transition-all duration-300 ${
                 user.status === "ACTIVE"
                   ? "bg-green-500/10 text-green-500 border-green-500/20"
-                  : "bg-destructive/10 text-destructive border-destructive/20"
+                  : "bg-destructive/10 text-destructive border-destructive/20 shadow-[0_0_10px_rgba(239,68,68,0.1)]"
               }`}
             >
               {user.status}
