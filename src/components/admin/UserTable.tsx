@@ -322,7 +322,7 @@ export default function UserTable() {
                   onClick={() => handleRoleChange(role)}
                   className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer border ${
                     urlRole === role
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-accent text-accent-foreground border-accent shadow-sm"
                       : "bg-card border-border text-muted-foreground hover:border-accent hover:text-foreground"
                   }`}
                 >

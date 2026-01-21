@@ -21,7 +21,7 @@ export default function SuperAdminPageContent() {
             </div>
             <Link
               href="/admin/create"
-              className="inline-flex items-center gap-2 justify-center bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-medium hover:opacity-90 transition-all shadow-sm hover:shadow-md text-sm cursor-pointer"
+              className="inline-flex items-center gap-2 justify-center bg-accent text-accent-foreground px-5 py-2.5 rounded-xl font-medium hover:opacity-90 transition-all shadow-sm hover:shadow-md text-sm cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Create New User</span>

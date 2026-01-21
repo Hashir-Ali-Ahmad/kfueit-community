@@ -115,8 +115,8 @@ function ProfileHeader({ profile, stats }: { profile: UserProfile; stats: Stats 
   });
 
   return (
-    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden mb-10 relative transition-colors">
-      <div className="h-2 w-full bg-gradient-to-r from-accent/20 via-accent to-accent/20"></div>
+    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden mb-10 relative transition-colors group/header">
+      <div className="h-2 w-full bg-gradient-to-r from-accent/40 via-accent to-accent/40 group-hover/header:h-3 transition-all duration-500"></div>
 
       <div className="px-8 pt-10 pb-8 flex flex-col items-center text-center">
         <div className="space-y-3 max-w-lg mx-auto">
@@ -303,7 +303,7 @@ function ProfileContent() {
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2 border-b border-border">
           <h2 className="flex items-center gap-3 font-bold text-2xl text-foreground tracking-tight">
-            <div className="p-2 bg-primary rounded-lg text-primary-foreground">
+            <div className="p-2 bg-accent rounded-lg text-accent-foreground shadow-lg shadow-accent/20 group-hover:scale-110 transition-transform">
                <Activity size={20} />
             </div>
             My Activity
@@ -316,8 +316,8 @@ function ProfileContent() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-4 w-1/3 cursor-pointer py-2 rounded-lg text-xs font-bold transition-all ${
                   activeTab === tab
-                    ? "bg-accent text-accent-foreground shadow-md"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20 scale-105"
+                    : "text-muted-foreground hover:bg-accent/5 hover:text-accent"
                 }`}
               >
                 {tab === "APPROVED" ? "Approved" : tab === "PENDING" ? "Pending" : "Rejected"}

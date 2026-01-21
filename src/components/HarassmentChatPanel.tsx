@@ -260,7 +260,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
       <div className="w-full max-w-2xl h-[80vh] bg-card rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border">
         {/* Header */}
-        <div className="bg-primary text-primary-foreground p-4 flex items-center justify-between min-h-[72px]">
+        <div className="bg-accent text-accent-foreground p-4 flex items-center justify-between min-h-[72px]">
           {!isSearching ? (
             <>
               <div className="flex items-center gap-3">
@@ -435,7 +435,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${
                     own
-                      ? "bg-primary text-primary-foreground rounded-br-md shadow-lg shadow-black/5"
+                      ? "bg-accent text-accent-foreground rounded-br-md shadow-lg shadow-black/5"
                       : "bg-card border border-border rounded-bl-md shadow-sm"
                   }`}
                 >
@@ -444,7 +444,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
                     <div
                       className={`text-xs mb-2 px-2 py-1 rounded border-l-2 ${
                         own
-                          ? "bg-primary-foreground/10 border-primary-foreground/30 text-primary-foreground/70"
+                          ? "bg-accent-foreground/10 border-accent-foreground/30 text-accent-foreground/70"
                           : "bg-secondary border-border text-muted-foreground"
                       }`}
                     >
@@ -620,7 +620,7 @@ export default function HarassmentChatPanel({ postId, onClose }: HarassmentChatP
             <button
               onClick={handleSend}
               disabled={!newMessage.trim() || sending}
-              className="p-3 cursor-pointer bg-primary text-primary-foreground rounded-xl hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-black/5"
+              className="p-3 cursor-pointer bg-accent text-accent-foreground rounded-xl hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-lg shadow-black/5"
             >
               {sending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

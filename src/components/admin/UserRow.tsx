@@ -220,9 +220,9 @@ export default function UserRow({
                     disabled={isDisabled}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border ${
                       user.role === role
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm cursor-default"
+                        ? "bg-accent text-accent-foreground border-accent shadow-sm cursor-default"
                         : isDisabled
-                        ? "bg-secondary/50 text-muted-foreground/40 border-border cursor-not-allowed opacity-60"
+                        ? "bg-secondary/40 text-muted-foreground/90 border-border cursor-not-allowed opacity-60"
                         : "bg-card text-muted-foreground border-border hover:border-accent hover:text-foreground hover:bg-secondary cursor-pointer"
                     }`}
                   >

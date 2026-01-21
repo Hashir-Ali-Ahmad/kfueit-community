@@ -217,9 +217,9 @@ function FeedContent() {
       {newPostsCount > 0 && (
         <button 
           onClick={handleShowNewPosts}
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-primary text-primary-foreground px-6 py-3 rounded-full shadow-xl flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 transition-transform border border-border"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-accent text-accent-foreground px-6 py-3 rounded-full shadow-lg shadow-accent/20 flex items-center gap-2 font-bold animate-in fade-in slide-in-from-top-4 cursor-pointer hover:scale-105 hover:bg-accent/90 active:scale-95 transition-all border border-accent/20"
         >
-          <ArrowUp size={20} />
+          <ArrowUp size={20} className="animate-bounce" />
           See {newPostsCount} New Post{newPostsCount > 1 ? 's' : ''}
         </button>
       )}
@@ -236,9 +236,9 @@ function FeedContent() {
         <div className="lg:col-span-1 space-y-4">
           <div className="sticky top-24 space-y-3">
             {/* SEARCH */}
-            <div className="bg-card p-4 rounded-xl shadow-sm border border-border">
+            <div className="bg-card p-4 rounded-xl shadow-sm border border-border group/search focus-within:border-accent/40 transition-colors">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-muted-foreground" />
+                <Search className="w-3.5 h-3.5 text-muted-foreground group-focus-within/search:text-accent transition-colors" />
                 Search
               </h3>
               <form onSubmit={handleSearchSubmit}>
@@ -280,10 +280,10 @@ function FeedContent() {
                   <button
                     key={s}
                     onClick={() => updateFilters({ section: s, page: 1 })}
-                    className={`text-left px-3 py-2 rounded-md text-xs font-medium transition-all duration-200 cursor-pointer ${
+                    className={`text-left px-3 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer ${
                       section === s
-                        ? "bg-accent text-accent-foreground shadow-md shadow-accent/20"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20 translate-x-1"
+                        : "text-muted-foreground hover:bg-accent/5 hover:text-accent hover:translate-x-1"
                     }`}
                   >
                     {formatLabel(s)}
@@ -323,10 +323,10 @@ function FeedContent() {
                   <button
                     key={t}
                     onClick={() => updateFilters({ time: t, page: 1 })}
-                    className={`px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wide transition-all duration-200 border cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide transition-all duration-200 border cursor-pointer ${
                       time === t
-                        ? "bg-accent text-accent-foreground border-accent shadow-sm"
-                        : "bg-card text-muted-foreground border-border hover:border-accent hover:text-foreground"
+                        ? "bg-accent text-accent-foreground border-accent shadow-md shadow-accent/10"
+                        : "bg-card text-muted-foreground border-border hover:border-accent/40 hover:text-accent hover:bg-accent/5"
                     }`}
                   >
                     {t}
@@ -374,19 +374,19 @@ function FeedContent() {
                   <button
                     onClick={() => updateFilters({ page: Math.max(1, page - 1) })}
                     disabled={page === 1}
-                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-accent/5 hover:text-accent hover:border-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shadow-sm active:scale-90"
                   >
                     &lt;
                   </button>
 
-                  <div className="px-6 py-2 rounded-full bg-card border border-border text-foreground font-semibold shadow-sm text-sm">
-                    Page {page} of {totalPages}
+                  <div className="px-6 py-2 rounded-full bg-card border border-border text-foreground font-bold shadow-sm text-sm">
+                    Page <span className="text-accent">{page}</span> of {totalPages}
                   </div>
 
                   <button
                     onClick={() => updateFilters({ page: Math.min(totalPages, page + 1) })}
                     disabled={page === totalPages}
-                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-secondary hover:text-foreground hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                    className="w-10 h-10 flex items-center justify-center rounded-full bg-card border border-border text-muted-foreground hover:bg-accent/5 hover:text-accent hover:border-accent/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shadow-sm active:scale-90"
                   >
                     &gt;
                   </button>

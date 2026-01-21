@@ -408,7 +408,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
                     <div className="absolute inset-0 flex items-center justify-between px-4">
                       <span className={`text-sm font-medium z-10 flex items-center gap-2 ${isSelected ? "text-foreground" : "text-muted-foreground"}`}>
                         {option.text}
-                        {isSelected && <CheckCircle2 size={14} className="text-accent" />}
+                        {isSelected && <CheckCircle2 size={14} className="text-accent animate-in zoom-in duration-300" />}
                       </span>
                       <span className="text-sm font-bold text-foreground z-10">{percentage}%</span>
                     </div>
@@ -418,7 +418,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
                   <button
                     onClick={() => handleVote(index)}
                     disabled={isVoting}
-                    className="w-full text-left p-3 rounded-md border border-border hover:border-accent/40 hover:bg-secondary transition-all text-foreground text-sm font-medium cursor-pointer"
+                    className="w-full text-left p-3 rounded-md border border-border hover:border-accent/40 hover:bg-accent/5 hover:translate-x-1 transition-all text-foreground text-sm font-bold cursor-pointer"
                   >
                     {option.text}
                   </button>
@@ -479,7 +479,7 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
         {post.section === "HARASSMENT" && onChat && (
           <button
             onClick={() => onChat(post._id)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-primary text-primary-foreground rounded-full text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-accent text-accent-foreground rounded-full text-xs font-bold hover:bg-accent/90 hover:scale-105 active:scale-95 transition-all shadow-md shadow-accent/10 cursor-pointer"
           >
             <MessageCircle size={14} />
             Discussion
@@ -490,19 +490,19 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
          {session && post.authorEmail && post.authorEmail !== "N/A" && !post.isAnonymous && post.section !== "ANNOUNCEMENT" && post.section !== "POLL" && (
           <a
   href={`mailto:${post.authorEmail}`}
-  className="group flex items-center gap-2.5 px-3 py-1.5 
-             border bg-accent/10 text-accent border-accent/20 rounded
-             text-xs font-semibold
-             shadow-sm transition-all duration-200
-             hover:bg-accent/20 hover:border-accent/30 hover:shadow
-             active:scale-95 active:bg-secondary"
+  className="group flex items-center gap-2.5 px-4 py-2 
+             border bg-accent text-accent-foreground border-accent/20 rounded-full
+             text-xs font-bold
+             shadow-md shadow-accent/10 transition-all duration-200
+             hover:bg-accent/90 hover:scale-105 hover:shadow-lg hover:shadow-accent/20
+             active:scale-95"
 >
   {/* Animated Dot Container */}
   <span className="relative flex h-2 w-2">
     {/* The actual blinking ring */}
-    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
     {/* The solid center dot */}
-    <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
   </span>
 
   Contact Author

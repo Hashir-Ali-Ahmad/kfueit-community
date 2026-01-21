@@ -418,10 +418,10 @@ export default function ModerationTable() {
                   <button
                     key={s}
                     onClick={() => handleStatusChange(s)}
-                    className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                    className={`px-4 py-2 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer ${
                       statusFilter === s
-                        ? "bg-primary text-primary-foreground shadow-md shadow-accent/10"
-                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-foreground hover:bg-secondary"
+                        ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20 scale-105"
+                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-accent hover:bg-accent/5"
                     }`}
                   >
                     {s.charAt(0) + s.slice(1).toLowerCase()}
@@ -439,10 +439,10 @@ export default function ModerationTable() {
                   <button
                     key={c}
                     onClick={() => handleCategoryChange(c)}
-                    className={`px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 cursor-pointer ${
+                    className={`px-4 py-2 rounded-xl font-bold text-sm transition-all duration-200 cursor-pointer ${
                       categoryFilter === c
-                        ? "bg-primary text-primary-foreground shadow-md shadow-accent/10"
-                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-foreground hover:bg-secondary"
+                        ? "bg-accent text-accent-foreground shadow-lg shadow-accent/20 scale-105"
+                        : "bg-card border border-border text-muted-foreground hover:border-accent hover:text-accent hover:bg-accent/5"
                     }`}
                   >
                     {formatLabel(c)}
