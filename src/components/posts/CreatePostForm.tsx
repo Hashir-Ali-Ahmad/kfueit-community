@@ -17,6 +17,8 @@ import {
   FileText
 } from "lucide-react";
 
+import AISuggestionPanel from "./AISuggestionPanel";
+
 interface Props {
   allowAnnouncement?: boolean;
 }
@@ -210,6 +212,11 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
             {content.length} / {MAX_LENGTH}
           </div>
         </div>
+
+        {/* AI Suggestions Panel */}
+        {postType === "TEXT" && (
+          <AISuggestionPanel content={content} onApplyFix={(fixed) => setContent(fixed)} />
+        )}
 
         {/* Poll Options */}
         {postType === "POLL" && (
