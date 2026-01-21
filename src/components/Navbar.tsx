@@ -141,11 +141,11 @@ export default function Navbar() {
                   </button>
                   
                   {showColorPicker && (
-                    <div className="absolute top-14 right-0 bg-card/90 backdrop-blur-md border border-border rounded-2xl shadow-2xl p-4 min-w-[200px] z-[60] animate-in fade-in zoom-in-95 duration-200">
+                    <div className="absolute top-14 right-0 bg-card/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl p-5 w-[280px] z-[60] animate-in fade-in zoom-in-95 duration-200">
                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3 px-1">
                         Accent Color
                       </p>
-                      <div className="grid grid-cols-4 gap-3">
+                      <div className="grid grid-cols-7 gap-3">
                         {Object.entries(themes).map(([name, color]) => (
                           <button
                             key={name}
@@ -153,15 +153,15 @@ export default function Navbar() {
                               setAccentColor(color);
                               setShowColorPicker(false);
                             }}
-                            className={`w-8 h-8 rounded-full cursor-pointer transition-all hover:scale-110 relative flex items-center justify-center ${
+                            className={`w-7 h-7 rounded-full cursor-pointer transition-all duration-300 relative flex items-center justify-center group/color ${
                               accentColor === color 
-                                ? 'ring-2 ring-accent ring-offset-4 ring-offset-card scale-110 shadow-lg' 
-                                : 'hover:rotate-12'
+                                ? 'ring-2 ring-accent ring-offset-2 ring-offset-card scale-110 shadow-lg' 
+                                : 'hover:scale-125'
                             }`}
                             style={{ backgroundColor: color }}
                           >
                             {accentColor === color && (
-                              <div className="w-2 h-2 rounded-full bg-white shadow-sm" />
+                              <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm animate-in zoom-in duration-300" />
                             )}
                           </button>
                         ))}
@@ -251,7 +251,7 @@ export default function Navbar() {
       {/* MOBILE MENU FULL SCREEN DRAWER */}
       <div
         className={`fixed inset-0 bg-background transform transition-all duration-300 ease-in-out md:hidden z-40 overflow-y-auto h-[100dvh] scrollbar-hide ${
-          mobileMenuOpen ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+          mobileMenuOpen ? "translate-y-0 opacity-100 " : "-translate-y-full opacity-0 pointer-events-none"
         }`}
       >
         <div className="flex flex-col min-h-full pt-20 px-6">
@@ -297,14 +297,22 @@ export default function Navbar() {
                    Accent Color
                 </div>
              </div>
-             <div className="flex flex-wrap gap-2">
+             <div className="flex flex-wrap gap-3 justify-center bg-card/50 p-4 rounded-xl border border-border/50">
                 {Object.entries(themes).map(([name, color]) => (
                   <button
                     key={name}
                     onClick={() => setAccentColor(color)}
-                    className={`w-8 h-8 rounded-full border-2 transition-transform active:scale-90 ${accentColor === color ? 'border-foreground' : 'border-transparent'}`}
+                    className={`w-8 h-8 rounded-full cursor-pointer transition-all duration-300 relative flex items-center justify-center active:scale-90 ${
+                      accentColor === color 
+                        ? 'ring-2 ring-accent ring-offset-2 ring-offset-secondary scale-110 shadow-lg' 
+                        : 'hover:scale-110'
+                    }`}
                     style={{ backgroundColor: color }}
-                  />
+                  >
+                    {accentColor === color && (
+                      <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm animate-in zoom-in duration-300" />
+                    )}
+                  </button>
                 ))}
              </div>
           </div>
@@ -356,7 +364,7 @@ export default function Navbar() {
               </Link>
             )}
             <p className="text-center text-muted-foreground text-sm font-medium">
-              KFUEIT Community v0.1.0
+              KFUEIT Community 
             </p>
           </div>
         </div>
