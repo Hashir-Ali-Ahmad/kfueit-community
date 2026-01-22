@@ -34,13 +34,17 @@ const SYSTEM_PROMPTS = {
   VALIDATE: `
     You are a content moderator for KFUEIT Community. 
     Check if the text is:
-    1. Safe (no hate speech, toxicity, or bullying)
-    2. Relevant (not just "hi", "how are you", or spam; must be meaningful for a university community).
+    1. Safe (no hate speech, toxicity, or bullying).
+    2. Relevant (meaningful for a university community; no low-effort spam).
+    3. Matches Category: The content MUST be relevant to the user-selected category.
+    
+    Category to match: {{CATEGORY}}
+
     Analyze the text and return ONLY a JSON object:
     {
       "isSafe": boolean,
       "isRelevant": boolean,
-      "validationMessage": "Short reason if unsafe or irrelevant, or 'Looks great!' if perfect"
+      "validationMessage": "Reason if unsafe, irrelevant, or if it doesn't match the category. Be specific (e.g., 'This post belongs in Lost & Found, not Harassment')."
     }
   `,
   GENERATE: `
@@ -56,12 +60,21 @@ const SYSTEM_PROMPTS = {
 export async function getAISuggestions(
   content: string,
   mode: AIRequestMode = "IMPROVE",
+  category?: string,
 ): Promise<AISuggestions> {
   if (!content || content.length < 5) {
     return { grammar: [], improvements: [], tone: "Neutral" };
   }
 
-  const systemPrompt = SYSTEM_PROMPTS[mode];
+  let systemPrompt = SYSTEM_PROMPTS[mode];
+  if (mode === "VALIDATE" && category) {
+    systemPrompt = systemPrompt.replace("{{CATEGORY}}", category);
+  } else if (mode === "VALIDATE") {
+    systemPrompt = systemPrompt.replace(
+      "{{CATEGORY}}",
+      "General / Not Specified",
+    );
+  }
 
   // Try Groq first (Primary)
   try {
@@ -81,7 +94,7 @@ export async function getAISuggestions(
   } catch (error) {
     console.error("Groq API Error:", error);
     // Fallback to Gemini if Groq fails
-    return await getGeminiSuggestions(content, mode);
+    return await getGeminiSuggestions(content, mode, category);
   }
 
   return { grammar: [], improvements: [], tone: "Neutral" };
@@ -90,13 +103,22 @@ export async function getAISuggestions(
 async function getGeminiSuggestions(
   content: string,
   mode: AIRequestMode = "IMPROVE",
+  category?: string,
 ): Promise<AISuggestions> {
   if (!process.env.GEMINI_API_KEY) {
     console.error("Gemini API Key missing for fallback");
     return { grammar: [], improvements: [], tone: "Neutral" };
   }
 
-  const systemPrompt = SYSTEM_PROMPTS[mode];
+  let systemPrompt = SYSTEM_PROMPTS[mode];
+  if (mode === "VALIDATE" && category) {
+    systemPrompt = systemPrompt.replace("{{CATEGORY}}", category);
+  } else if (mode === "VALIDATE") {
+    systemPrompt = systemPrompt.replace(
+      "{{CATEGORY}}",
+      "General / Not Specified",
+    );
+  }
 
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });

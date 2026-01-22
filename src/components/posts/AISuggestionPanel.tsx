@@ -16,11 +16,12 @@ interface AISuggestions {
 
 interface Props {
   content: string;
+  category?: string;
   onApplyFix?: (fixedContent: string) => void;
   onValidationChange?: (isValid: boolean) => void;
 }
 
-export default function AISuggestionPanel({ content, onApplyFix, onValidationChange }: Props) {
+export default function AISuggestionPanel({ content, category, onApplyFix, onValidationChange }: Props) {
   const [suggestions, setSuggestions] = useState<AISuggestions | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,11 @@ export default function AISuggestionPanel({ content, onApplyFix, onValidationCha
       const response = await fetch("/api/ai/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: mode === "GENERATE" ? generatorPrompt : text, mode }),
+        body: JSON.stringify({ 
+          content: mode === "GENERATE" ? generatorPrompt : text, 
+          mode,
+          category 
+        }),
       });
 
       if (!response.ok) {

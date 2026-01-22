@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const { content, mode } = await req.json();
+    const { content, mode, category } = await req.json();
     if (!content) {
       return NextResponse.json(
         { message: "Content is required" },
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const suggestions = await getAISuggestions(content, mode);
+    const suggestions = await getAISuggestions(content, mode, category);
     return NextResponse.json(suggestions);
   } catch (error) {
     console.error("AI Route Error:", error);

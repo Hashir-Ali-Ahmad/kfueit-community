@@ -221,7 +221,8 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
         {/* AI Suggestions Panel */}
         {postType === "TEXT" && (
           <AISuggestionPanel 
-            content={content} 
+            content={content}
+            category={selectedCategory?.label}
             onApplyFix={(fixed) => {
               setContent(fixed);
               setIsValidated(false);
