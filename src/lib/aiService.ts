@@ -18,7 +18,7 @@ export interface AISuggestions {
   generatedContent?: string;
 }
 
-export type AIRequestMode = "IMPROVE" | "VALIDATE" | "GENERATE";
+export type AIRequestMode = "IMPROVE" | "VALIDATE" | "GENERATE" | "SUMMARIZE";
 
 const SYSTEM_PROMPTS = {
   IMPROVE: `
@@ -61,6 +61,14 @@ const SYSTEM_PROMPTS = {
     Return ONLY a JSON object:
     {
       "generatedContent": "The full post text"
+    }
+  `,
+  SUMMARIZE: `
+    You are an AI post summarizer for KFUEIT Community.
+    Condense the user's post into 4-5 concise, professional bullet points.
+    Return ONLY a JSON object:
+    {
+      "summary": "• Point 1\\n• Point 2\\n• Point 3\\n• Point 4\\n• Point 5"
     }
   `,
 };

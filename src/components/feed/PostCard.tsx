@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Trash2, Pin, CheckCircle2, MessageCircle } from "lucide-react";
+import { Heart, Trash2, Pin, CheckCircle2, MessageCircle, Sparkles, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -30,6 +30,8 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [isSummarizing, setIsSummarizing] = useState(false);
 
   // Poll State
   const [hasVoted, setHasVoted] = useState(!!post.hasVoted);
@@ -238,6 +240,36 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
       setIsPinning(false);
     }
   }
+  
+  async function fetchSummary() {
+    if (isSummarizing || summary) return;
+    
+    setIsSummarizing(true);
+    try {
+      const response = await fetch("/api/ai/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          content: post.content, 
+          mode: "SUMMARIZE" 
+        }),
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch summary");
+      
+      const data = await response.json();
+      if (data.summary) {
+        setSummary(data.summary);
+      } else {
+        toast.error("AI couldn't generate a summary");
+      }
+    } catch (error) {
+      console.error("Summarization error:", error);
+      toast.error("Failed to summarize post");
+    } finally {
+      setIsSummarizing(false);
+    }
+  }
 
   function formatLabel(val: string | undefined) {
     if (!val) return "";
@@ -378,14 +410,43 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
           {displayContent}
         </p>
         {isLongContent && (
-          <button
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="text-foreground font-bold mt-2 hover:opacity-80 transition-opacity cursor-pointer underline decoration-accent/30 underline-offset-4"
-          >
-            {isExpanded ? "Show Less" : "Read More"}
-          </button>
+          <div className="flex items-center gap-3 mt-2">
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="text-accent font-bold hover:opacity-80 transition-opacity cursor-pointer underline decoration-accent/30 underline-offset-4 text-sm"
+            >
+              {isExpanded ? "Show Less" : "Read More"}
+            </button>
+            <button
+              onClick={fetchSummary}
+              disabled={isSummarizing}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer ${
+                summary 
+                  ? "bg-accent/10 text-accent border border-accent/20" 
+                  : "bg-secondary text-muted-foreground hover:bg-accent/10 hover:text-accent border border-transparent hover:border-accent/20"
+              }`}
+            >
+              {isSummarizing ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+              {summary ? "Summarized" : "Summarize with AI"}
+            </button>
+          </div>
         )}
       </div>
+
+      {/* AI Summary Display */}
+      {summary && (
+        <div className="mb-5 p-4 bg-accent/5 border border-accent/10 rounded-xl relative animate-in slide-in-from-left-2 duration-300">
+           <div className="absolute top-2 right-4 flex items-center gap-1.5">
+             <Sparkles size={12} className="text-accent" />
+             <span className="text-[10px] font-bold text-accent uppercase tracking-widest">AI Summary</span>
+           </div>
+           <div className="mt-2 text-sm text-foreground/80 leading-relaxed font-medium">
+              {summary.split('\n').map((line, i) => (
+                <div key={i} className="mb-1">{line}</div>
+              ))}
+           </div>
+        </div>
+      )}
 
       {/* Poll Section */}
       {post.type === "POLL" && (
