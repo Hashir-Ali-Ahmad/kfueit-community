@@ -101,7 +101,7 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
                 <Wand size={16} className="text-primary" />
                 <span className="text-sm font-bold text-foreground">AI Post Generator</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
                 <input 
                     type="text" 
                     placeholder="E.g. Write a post about a lost key..." 
@@ -112,7 +112,7 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
                 <button 
                     onClick={() => fetchAI("", "GENERATE")}
                     disabled={loading || !generatorPrompt.trim()}
-                    className="bg-primary text-primary-foreground px-6 py-2 rounded-xl text-sm font-bold hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-lg shadow-primary/10 transition-all active:scale-95"
+                    className="bg-primary text-primary-foreground px-6 py-2 rounded-xl text-sm font-bold hover:opacity-90 disabled:opacity-50 cursor-pointer shadow-lg shadow-primary/10 transition-all active:scale-95 whitespace-nowrap"
                 >
                     {loading ? <Loader2 size={18} className="animate-spin" /> : "Generate"}
                 </button>
@@ -138,11 +138,11 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
           <Sparkles size={16} className={loading || isValidating ? "animate-pulse text-primary" : "text-primary"} />
           <h4 className="text-sm font-bold text-foreground">AI Writing Assistant</h4>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap justify-end">
             <button
                onClick={(e) => { e.stopPropagation(); fetchAI(content, "VALIDATE"); }}
                disabled={isValidating || content.trim().length < 5}
-               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+               className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-[9px] sm:text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                 suggestions?.isSafe && suggestions?.isRelevant 
                 ? "bg-green-500/10 text-green-500 border border-green-500/20" 
                 : "bg-primary text-primary-foreground hover:opacity-90"
@@ -154,7 +154,7 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
             <button
                onClick={(e) => { e.stopPropagation(); fetchAI(content, "IMPROVE"); }}
                disabled={loading || content.trim().length < 5}
-               className="bg-secondary text-foreground text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-secondary/80 transition-all cursor-pointer"
+               className="bg-secondary text-foreground text-[9px] sm:text-[10px] font-bold px-2 sm:px-3 py-1.5 rounded-lg hover:bg-secondary/80 transition-all cursor-pointer whitespace-nowrap"
             >
               Improve
             </button>

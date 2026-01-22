@@ -272,18 +272,18 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
         )}
 
         {/* Footer Actions */}
-        <div className="mt-8 flex items-center justify-end gap-4">
+        <div className="mt-8 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-4">
            <button
             onClick={() => router.back()}
             disabled={loading}
-            className="px-6 py-3 rounded-xl text-muted-foreground font-bold hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-6 py-3 rounded-xl text-muted-foreground font-bold hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer text-center"
           >
             Cancel
           </button>
           <button
             disabled={loading || !content.trim() || (postType === "POLL" && pollOptions.filter(o => o.trim()).length < 2) || (postType === "TEXT" && !isValidated)}
             onClick={submit}
-            className="flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-black/10 hover:shadow-black/20 hover:-translate-y-0.5 cursor-pointer"
+            className="flex items-center justify-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg shadow-black/10 hover:shadow-black/20 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
           >
             {!isValidated && postType === "TEXT" && content.trim().length > 0 ? (
                 <>
