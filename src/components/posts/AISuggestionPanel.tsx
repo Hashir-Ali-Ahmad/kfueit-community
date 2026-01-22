@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Sparkles, CheckCircle2, Lightbulb, MessageSquare, Loader2, ChevronDown, ChevronUp, AlertCircle, ShieldAlert, ShieldCheck, Wand2, Wand } from "lucide-react";
 
 interface AISuggestions {
@@ -28,6 +28,24 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
   const [isExpanded, setIsExpanded] = useState(true);
   const [generatorPrompt, setGeneratorPrompt] = useState("");
   const [isValidating, setIsValidating] = useState(false);
+  const [lastValidatedContent, setLastValidatedContent] = useState("");
+  const [lastValidatedCategory, setLastValidatedCategory] = useState("");
+
+  // Reset validation results if content or category changes
+  useEffect(() => {
+    if (content !== lastValidatedContent || category !== lastValidatedCategory) {
+      setSuggestions(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          isSafe: undefined,
+          isRelevant: undefined,
+          validationMessage: undefined
+        };
+      });
+      onValidationChange?.(false);
+    }
+  }, [content, category, lastValidatedContent, lastValidatedCategory, onValidationChange]);
 
   const fetchAI = useCallback(async (text: string, mode: "IMPROVE" | "VALIDATE" | "GENERATE") => {
     if ((mode === "IMPROVE" || mode === "VALIDATE") && (!text || text.trim().length < 5)) return;
@@ -56,6 +74,8 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
       
       if (mode === "VALIDATE") {
         setSuggestions(prev => ({ ...prev, ...data }));
+        setLastValidatedContent(text);
+        setLastValidatedCategory(category || "");
         onValidationChange?.(data.isSafe && data.isRelevant);
       } else if (mode === "GENERATE") {
         if (data.generatedContent) {

@@ -177,7 +177,10 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
               return (
                 <button
                   key={cat.id}
-                  onClick={() => setCategory(cat.id)}
+                  onClick={() => {
+                    setCategory(cat.id);
+                    setIsValidated(false);
+                  }}
                   className={`flex items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 text-left group cursor-pointer ${
                     isSelected
                       ? `${cat.border} ${cat.bg} ring-2 ring-offset-2 ring-accent/10`
