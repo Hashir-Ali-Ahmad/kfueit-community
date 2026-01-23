@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Heart, Trash2, Pin, CheckCircle2, MessageCircle, Sparkles, Loader2 } from "lucide-react";
+import { Heart, Trash2, Pin, CheckCircle2, MessageCircle, Sparkles, Loader2, Calendar, MapPin, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -32,6 +32,8 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
   const [isExpanded, setIsExpanded] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
   const [isSummarizing, setIsSummarizing] = useState(false);
+  const [eventData, setEventData] = useState<any>(null);
+  const [isCheckingEvent, setIsCheckingEvent] = useState(false);
 
   // Poll State
   const [hasVoted, setHasVoted] = useState(!!post.hasVoted);
@@ -65,6 +67,41 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
       socket.off("reaction-updated", handleReactionUpdate);
     };
   }, [socket, post._id, post.type]);
+
+  // Automatic Event Detection
+  useEffect(() => {
+    // Only auto-check for specific categories to save API costs
+    const relevantCategories = ["ANNOUNCEMENT", "ACADEMIC", "EVENT", "GENERAL", "POLL"];
+    if (!relevantCategories.includes(post.section)) return;
+    if (!post.content || post.content.length < 30) return;
+
+    const checkEvent = async () => {
+      setIsCheckingEvent(true);
+      try {
+        const response = await fetch("/api/ai/suggest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            content: post.content, 
+            mode: "EXTRACT_EVENT" 
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.isEvent && data.eventDetails) {
+            setEventData(data.eventDetails);
+          }
+        }
+      } catch (error) {
+        console.error("Event extraction error:", error);
+      } finally {
+        setIsCheckingEvent(false);
+      }
+    };
+
+    checkEvent();
+  }, [post._id, post.content, post.section]);
 
   const isSuperAdmin = session?.user?.role === "SUPER_ADMIN" || session?.user?.role === "OWNER";
   const isModerator = session?.user?.role === "MODERATOR";
@@ -271,6 +308,21 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
     }
   }
 
+  function generateGoogleCalendarLink(event: any) {
+    const title = encodeURIComponent(event.title);
+    const details = encodeURIComponent(event.description || "");
+    const location = encodeURIComponent(event.location || "");
+    
+    // Format date for Google Calendar: YYYYMMDD
+    const dateStr = event.date.replace(/-/g, "");
+    // Default to start/end on same day if time is missing
+    const timeStr = event.time ? event.time.replace(/:/g, "") + "00" : "";
+    
+    const dates = timeStr ? `${dateStr}T${timeStr}/${dateStr}T${timeStr}` : `${dateStr}/${dateStr}`;
+    
+    return `https://www.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}&dates=${dates}`;
+  }
+
   function formatLabel(val: string | undefined) {
     if (!val) return "";
     if (val === "HELP_AND_SUPPORT") return "HELP & SUPPORT";
@@ -448,7 +500,50 @@ export default function PostCard({ post, onDelete, onPin, onChat, hidePin }: Pro
         </div>
       )}
 
-      {/* Poll Section */}
+      {/* AI Event Details Display */}
+      {eventData && (
+        <div className="mb-5 p-4 bg-accent/5 border border-accent/10 rounded-xl relative animate-in zoom-in-95 duration-300">
+           <div className="absolute top-2 right-4 flex items-center gap-1.5">
+             <Calendar size={12} className="text-accent" />
+             <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Event Detected</span>
+           </div>
+           
+           <div className="mt-1">
+             <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+               {eventData.title}
+             </h4>
+             
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs text-muted-foreground">
+               <div className="flex items-center gap-2">
+                 <Calendar size={14} className="text-accent/60" />
+                 <span>{eventData.date} {eventData.time && `@ ${eventData.time}`}</span>
+               </div>
+               {eventData.location && (
+                 <div className="flex items-center gap-2">
+                   <MapPin size={14} className="text-accent/60" />
+                   <span className="truncate">{eventData.location}</span>
+                 </div>
+               )}
+             </div>
+
+             {eventData.description && (
+               <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed italic border-l-2 border-accent/20 pl-3">
+                 "{eventData.description}"
+               </p>
+             )}
+
+             <a
+               href={generateGoogleCalendarLink(eventData)}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="mt-4 w-full sm:w-fit flex items-center justify-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-xs font-bold hover:bg-accent/80 transition-all shadow-sm shadow-accent/10 cursor-pointer"
+             >
+               <Calendar size={14} />
+               Add to Google Calendar
+             </a>
+           </div>
+        </div>
+      )}
       {post.type === "POLL" && (
         <div className="mb-5 space-y-2">
           {pollOptions.map((option: any, index: number) => {

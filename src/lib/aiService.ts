@@ -16,9 +16,22 @@ export interface AISuggestions {
   isRelevant?: boolean;
   validationMessage?: string;
   generatedContent?: string;
+  isEvent?: boolean;
+  eventDetails?: {
+    title: string;
+    date: string;
+    time: string;
+    location: string;
+    description: string;
+  };
 }
 
-export type AIRequestMode = "IMPROVE" | "VALIDATE" | "GENERATE" | "SUMMARIZE";
+export type AIRequestMode =
+  | "IMPROVE"
+  | "VALIDATE"
+  | "GENERATE"
+  | "SUMMARIZE"
+  | "EXTRACT_EVENT";
 
 const SYSTEM_PROMPTS = {
   IMPROVE: `
@@ -69,6 +82,27 @@ const SYSTEM_PROMPTS = {
     Return ONLY a JSON object:
     {
       "summary": "• Point 1\\n• Point 2\\n• Point 3\\n• Point 4\\n• Point 5"
+    }
+  `,
+  EXTRACT_EVENT: `
+    You are an AI Academic Event Extractor for KFUEIT Community.
+    Analyze the post and determine if it describes a specific event (seminar, workshop, deadline, meeting, sports, etc.).
+    
+    If it IS a clear event, return a JSON object:
+    {
+      "isEvent": true,
+      "eventDetails": {
+        "title": "Clear event title",
+        "date": "YYYY-MM-DD",
+        "time": "HH:MM",
+        "location": "Specific location mentioned",
+        "description": "Brief summary of the event"
+      }
+    }
+    
+    If it IS NOT a clear event, return:
+    {
+      "isEvent": false
     }
   `,
 };
