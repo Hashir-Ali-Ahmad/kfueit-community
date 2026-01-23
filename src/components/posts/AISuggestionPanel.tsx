@@ -12,6 +12,11 @@ interface AISuggestions {
   isRelevant?: boolean;
   validationMessage?: string;
   generatedContent?: string;
+  polishedVersions?: {
+    professional: string;
+    helpful: string;
+    concise: string;
+  };
 }
 
 interface Props {
@@ -47,11 +52,11 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
     }
   }, [content, category, lastValidatedContent, lastValidatedCategory, onValidationChange]);
 
-  const fetchAI = useCallback(async (text: string, mode: "IMPROVE" | "VALIDATE" | "GENERATE") => {
-    if ((mode === "IMPROVE" || mode === "VALIDATE") && (!text || text.trim().length < 5)) return;
+  const fetchAI = useCallback(async (text: string, mode: "IMPROVE" | "VALIDATE" | "GENERATE" | "POLISH_TONE") => {
+    if ((mode === "IMPROVE" || mode === "VALIDATE" || mode === "POLISH_TONE") && (!text || text.trim().length < 5)) return;
     if (mode === "GENERATE" && !generatorPrompt.trim()) return;
 
-    setLoading(mode === "IMPROVE" || mode === "GENERATE");
+    setLoading(mode === "IMPROVE" || mode === "GENERATE" || mode === "POLISH_TONE");
     setIsValidating(mode === "VALIDATE");
     setError(null);
 
@@ -152,6 +157,13 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
               {suggestions?.isSafe && suggestions?.isRelevant ? "Validated" : "Validate to Publish"}
             </button>
             <button
+               onClick={(e) => { e.stopPropagation(); fetchAI(content, "POLISH_TONE"); }}
+               disabled={loading || content.trim().length < 5}
+               className="bg-accent/40 text-foreground text-[9px] sm:text-[10px] font-bold px-2 sm:px-3 py-1.5 rounded-lg hover:bg-accent/20 transition-all cursor-pointer whitespace-nowrap border border-accent/20"
+            >
+              Polish Tone
+            </button>
+            <button
                onClick={(e) => { e.stopPropagation(); fetchAI(content, "IMPROVE"); }}
                disabled={loading || content.trim().length < 5}
                className="bg-secondary text-foreground text-[9px] sm:text-[10px] font-bold px-2 sm:px-3 py-1.5 rounded-lg hover:bg-secondary/80 transition-all cursor-pointer whitespace-nowrap"
@@ -180,6 +192,42 @@ export default function AISuggestionPanel({ content, category, onApplyFix, onVal
                     </div>
                 </div>
                 <p className="text-xs text-muted-foreground font-medium">{suggestions.validationMessage}</p>
+            </div>
+          )}
+
+          {suggestions?.polishedVersions && (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Wand2 size={12} className="text-accent" />
+                <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Tone Polisher</span>
+              </div>
+              
+              <div className="grid grid-cols-1 gap-3">
+                {[
+                  { id: 'professional', label: 'Professional', color: 'blue', desc: 'Formal & Academic' },
+                  { id: 'helpful', label: 'Helpful', color: 'green', desc: 'Friendly & Social' },
+                  { id: 'concise', label: 'Concise', color: 'red', desc: 'Brief & Punchy' }
+                ].map((tone) => (
+                  <div key={tone.id} className="bg-secondary/50 border border-border rounded-xl p-3 hover:border-accent/30 transition-all group">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full bg-${tone.color}-500`}></span>
+                        <span className="text-[10px] font-bold text-foreground">{tone.label}</span>
+                        <span className="text-[8px] text-muted-foreground font-medium uppercase">{tone.desc}</span>
+                      </div>
+                      <button 
+                        onClick={() => onApplyFix?.(suggestions.polishedVersions![tone.id as keyof typeof suggestions.polishedVersions])}
+                        className="text-[9px] bg-accent text-white px-3 py-1 rounded-full font-bold opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      >
+                        Apply Tone
+                      </button>
+                    </div>
+                    <p className="text-xs text-foreground/80 leading-relaxed italic line-clamp-3">
+                      "{suggestions.polishedVersions![tone.id as keyof typeof suggestions.polishedVersions]}"
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

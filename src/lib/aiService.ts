@@ -24,6 +24,11 @@ export interface AISuggestions {
     location: string;
     description: string;
   };
+  polishedVersions?: {
+    professional: string;
+    helpful: string;
+    concise: string;
+  };
 }
 
 export type AIRequestMode =
@@ -31,7 +36,8 @@ export type AIRequestMode =
   | "VALIDATE"
   | "GENERATE"
   | "SUMMARIZE"
-  | "EXTRACT_EVENT";
+  | "EXTRACT_EVENT"
+  | "POLISH_TONE";
 
 const SYSTEM_PROMPTS = {
   IMPROVE: `
@@ -103,6 +109,28 @@ const SYSTEM_PROMPTS = {
     If it IS NOT a clear event, return:
     {
       "isEvent": false
+    }
+  `,
+  POLISH_TONE: `
+    You are the USER rewriting their own post.
+    Your goal is to take the user's rough draft and provide three distinct ways THEY could have written it.
+    
+    CRITICAL RULES:
+    1. Do NOT respond to the user. (e.g., do NOT say "I am doing well" or "Thank you for asking").
+    2. If the user's draft includes a question like "How are you?", you may polish it to "I hope you are well", but DO NOT answer it yourself.
+    3. You must act as the USER. The output should be a direct post ready to be published.
+    
+    1. **Professional**: Formal, academic, and respectful. (e.g., "I hope this message finds you well. I would like to propose a collaborative study session...")
+    2. **Helpful**: Friendly, warm, and community-oriented. (e.g., "Hey everyone! Hope you're all doing great. Anyone want to grab a coffee and study together?")
+    3. **Concise**: Short, direct, and informative. (e.g., "Looking for study partners. Let's collaborate. When are you free?")
+    
+    Return ONLY a JSON object:
+    {
+      "polishedVersions": {
+        "professional": "...",
+        "helpful": "...",
+        "concise": "..."
+      }
     }
   `,
 };
