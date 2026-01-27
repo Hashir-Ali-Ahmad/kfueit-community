@@ -3,6 +3,9 @@ import "./globals.css";
 import ClientProvider from "./components/ClientProvider";
 import Navbar from "@/components/Navbar";
 import ServiceWorkerRegistration from "@/components/sw-register";
+import PushNotificationSetup from "@/components/pwa/PushNotificationSetup";
+import OfflineIndicator from "@/components/pwa/OfflineIndicator";
+import InstallPrompt from "@/components/pwa/InstallPrompt";
 
 export const metadata: Metadata = {
   title: "KFUEIT Community | Connect & Share",
@@ -28,9 +31,12 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <ClientProvider>
+          <OfflineIndicator />
           <Navbar />
           {children}
           <ServiceWorkerRegistration />
+          <PushNotificationSetup />
+          <InstallPrompt />
         </ClientProvider>
       </body>
     </html>

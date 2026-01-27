@@ -70,3 +70,63 @@ self.addEventListener("fetch", (event) => {
       }),
   );
 });
+
+// Push notification handler
+self.addEventListener("push", (event) => {
+  if (!event.data) {
+    console.log("[SW] Push event without data");
+    return;
+  }
+
+  try {
+    const data = event.data.json();
+    const { title, message, link, type } = data;
+
+    const options = {
+      body: message,
+      icon: "/icon.svg",
+      badge: "/icon.svg",
+      vibrate: [200, 100, 200],
+      tag: type || "notification",
+      data: { url: link || "/" },
+      requireInteraction: false,
+      actions: link
+        ? [
+            {
+              action: "open",
+              title: "View",
+            },
+          ]
+        : [],
+    };
+
+    event.waitUntil(self.registration.showNotification(title, options));
+    console.log(`[SW] Push notification displayed: ${title}`);
+  } catch (error) {
+    console.error("[SW] Error handling push event:", error);
+  }
+});
+
+// Notification click handler
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const urlToOpen = event.notification.data?.url || "/";
+
+  event.waitUntil(
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        // Check if there's already a window open
+        for (const client of clientList) {
+          if (client.url === urlToOpen && "focus" in client) {
+            return client.focus();
+          }
+        }
+        // If no window is open, open a new one
+        if (clients.openWindow) {
+          return clients.openWindow(urlToOpen);
+        }
+      }),
+  );
+});

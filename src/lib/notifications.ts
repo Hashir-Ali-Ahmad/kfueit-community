@@ -51,11 +51,34 @@ export async function sendNotification(
     );
 
     const io = getIO();
+    let socketSent = false;
+
+    // Try Socket.IO first (for online users)
     if (io) {
-      // Emit to the specific user room
-      io.to(`user_${recipientId}`).emit("notification", newNotification);
-    } else {
-      console.warn("Socket.IO instance not found on global object.");
+      // Check if user is connected (has active socket in their room)
+      const room = io.sockets.adapter.rooms.get(`user_${recipientId}`);
+      const isOnline = room && room.size > 0;
+
+      if (isOnline) {
+        // User is online - emit to the specific user room
+        io.to(`user_${recipientId}`).emit("notification", newNotification);
+        socketSent = true;
+        console.log(`[Notification] Sent via Socket.IO to user ${recipientId}`);
+      }
+    }
+
+    // If Socket.IO failed or user is offline, send push notification
+    if (!socketSent) {
+      console.log(`[Notification] User ${recipientId} offline, sending push`);
+
+      // Import dynamically to avoid circular dependencies
+      const { sendPushNotification } = await import("@/lib/push-notifications");
+      await sendPushNotification(recipientId, {
+        title,
+        message,
+        link,
+        type,
+      });
     }
 
     return newNotification;
