@@ -1,0 +1,15 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" rx="128" fill="#0a0a0a"/>
+  
+  <!-- KFUEIT Logo (K symbol) -->
+  <g transform="translate(128, 128)">
+    <path 
+      d="M40 32V352M40 192L312 32M40 192L312 352" 
+      stroke="#ffffff" 
+      stroke-width="32" 
+      stroke-linecap="round" 
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

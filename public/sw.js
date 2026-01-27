@@ -1,0 +1,72 @@
+// Service Worker for KFUEIT Community PWA
+const CACHE_NAME = "kfueit-community-v1";
+const STATIC_ASSETS = ["/", "/manifest.json", "/icon.svg"];
+
+// Install event - cache essential files
+self.addEventListener("install", (event) => {
+  console.log("[Service Worker] Installing...");
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      console.log("[Service Worker] Caching static assets");
+      return cache.addAll(STATIC_ASSETS);
+    }),
+  );
+  // Force the waiting service worker to become the active service worker
+  self.skipWaiting();
+});
+
+// Activate event - clean up old caches
+self.addEventListener("activate", (event) => {
+  console.log("[Service Worker] Activating...");
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            console.log("[Service Worker] Deleting old cache:", cacheName);
+            return caches.delete(cacheName);
+          }
+        }),
+      );
+    }),
+  );
+  // Take control of all clients immediately
+  self.clients.claim();
+});
+
+// Fetch event - network-first strategy with offline fallback
+self.addEventListener("fetch", (event) => {
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        // Clone the response before caching
+        const responseClone = response.clone();
+
+        // Cache successful responses
+        if (response.status === 200) {
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+
+        return response;
+      })
+      .catch(() => {
+        // If network fails, try to serve from cache
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+
+          // If not in cache, return a basic offline response
+          return new Response("Offline - Content not available", {
+            status: 503,
+            statusText: "Service Unavailable",
+            headers: new Headers({
+              "Content-Type": "text/plain",
+            }),
+          });
+        });
+      }),
+  );
+});

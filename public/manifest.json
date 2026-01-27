@@ -1,0 +1,21 @@
+{
+  "name": "KFUEIT Community",
+  "short_name": "KFUEIT",
+  "description": "The official community platform for KFUEIT students and faculty.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "social"],
+  "lang": "en",
+  "dir": "ltr"
+}
