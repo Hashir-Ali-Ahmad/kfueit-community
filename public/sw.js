@@ -1,6 +1,6 @@
 // Service Worker for KFUEIT Community PWA
-const CACHE_NAME = "kfueit-community-v1";
-const STATIC_ASSETS = ["/", "/manifest.json", "/icon.svg"];
+const CACHE_NAME = "kfueit-community-v2";
+const STATIC_ASSETS = ["/", "/manifest.json", "/icon.svg", "/offline.html"];
 
 // Install event - cache essential files
 self.addEventListener("install", (event) => {
@@ -36,6 +36,11 @@ self.addEventListener("activate", (event) => {
 
 // Fetch event - network-first strategy with offline fallback
 self.addEventListener("fetch", (event) => {
+  // Only handle GET requests
+  if (event.request.method !== "GET") {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -58,14 +63,22 @@ self.addEventListener("fetch", (event) => {
             return cachedResponse;
           }
 
-          // If not in cache, return a basic offline response
-          return new Response("Offline - Content not available", {
-            status: 503,
-            statusText: "Service Unavailable",
-            headers: new Headers({
-              "Content-Type": "text/plain",
-            }),
-          });
+          // For navigation requests (HTML pages), show the offline page
+          if (event.request.mode === "navigate") {
+            return caches.match("/offline.html");
+          }
+
+          // For other requests (API, images, etc.), return a proper error response
+          return new Response(
+            JSON.stringify({ error: "Offline - Content not available" }),
+            {
+              status: 503,
+              statusText: "Service Unavailable",
+              headers: new Headers({
+                "Content-Type": "application/json",
+              }),
+            },
+          );
         });
       }),
   );
