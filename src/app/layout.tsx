@@ -6,6 +6,8 @@ import ServiceWorkerRegistration from "@/components/sw-register";
 import PushNotificationSetup from "@/components/pwa/PushNotificationSetup";
 import OfflineIndicator from "@/components/pwa/OfflineIndicator";
 import InstallPrompt from "@/components/pwa/InstallPrompt";
+import SyncManager from "@/components/pwa/SyncManager";
+import SyncStatusIndicator from "@/components/pwa/SyncStatusIndicator";
 
 export const metadata: Metadata = {
   title: "KFUEIT Community | Connect & Share",
@@ -37,8 +39,11 @@ export default function RootLayout({
           <ServiceWorkerRegistration />
           <PushNotificationSetup />
           <InstallPrompt />
+          <SyncManager />
+          <SyncStatusIndicator />
         </ClientProvider>
       </body>
     </html>
   );
 }
+
