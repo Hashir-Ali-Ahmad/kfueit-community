@@ -7,6 +7,7 @@ import { Toaster } from 'sonner'
 import React from 'react'
 
 import { ThemeProvider } from '@/components/ThemeProvider'
+import PullToRefreshWrapper from '@/components/pwa/PullToRefreshWrapper'
 
 const ClientProvider = ({children}:{children:React.ReactNode}) => {
   return (
@@ -20,7 +21,9 @@ const ClientProvider = ({children}:{children:React.ReactNode}) => {
               richColors
               closeButton
             />
-            {children}
+            <PullToRefreshWrapper>
+              {children}
+            </PullToRefreshWrapper>
           </SocketProvider>
         </SessionProvider>
     </ThemeProvider>

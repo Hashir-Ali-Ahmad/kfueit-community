@@ -2,10 +2,11 @@
 
 import { useEffect, useState, Suspense } from "react";
 import PostCard from "@/components/feed/PostCard";
-import { RefreshCw, Grid, Clock, Search, X, ArrowUp, ShieldCheck } from "lucide-react";
+import { RefreshCw, Grid, Clock, Search, X, ArrowUp, ShieldCheck, CloudOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSocket } from "@/components/SocketContext";
 import LoadingScreen from "@/components/LoadingScreen";
+import { savePost, getAllPosts } from "@/lib/pwa/idb";
 
 const sections = ["ALL", "ANNOUNCEMENT", "LOST_FOUND", "HELP_AND_SUPPORT", "POLL"];
 const times = ["ALL", "TODAY", "WEEK", "MONTH"];
@@ -59,6 +60,7 @@ function FeedContent() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [searchInput, setSearchInput] = useState(search);
   const [newPostsCount, setNewPostsCount] = useState(0);
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
   const { socket } = useSocket();
 
   // Listen for new posts
@@ -163,7 +165,8 @@ function FeedContent() {
     async function fetchPosts() {
       try {
         setLoading(true);
-        // ... (rest of the fetch logic)
+        setIsOfflineMode(false);
+        
         const params = new URLSearchParams();
         params.set("page", String(page));
         params.set("time", time);
@@ -194,6 +197,15 @@ function FeedContent() {
         if (data.posts && Array.isArray(data.posts)) {
           setPosts(data.posts);
           console.log(`[FeedPage] Set ${data.posts.length} posts`);
+          
+          // Cache posts to IndexedDB for offline access
+          for (const post of data.posts) {
+            try {
+              await savePost(post);
+            } catch (cacheError) {
+              console.warn("[FeedPage] Failed to cache post:", cacheError);
+            }
+          }
         } else {
           console.log("No posts in data or not array");
           setPosts([]);
@@ -201,7 +213,37 @@ function FeedContent() {
         setTotalPages(data.totalPages || 1);
       } catch (error) {
         console.error("Failed to fetch posts:", error);
-        setPosts([]);
+        
+        // Offline fallback: Try to load from IndexedDB
+        try {
+          console.log("[FeedPage] Attempting to load cached posts...");
+          const cachedPosts = await getAllPosts();
+          
+          if (cachedPosts.length > 0) {
+            // Filter by section if not ALL
+            let filteredPosts = cachedPosts;
+            if (section && section !== "ALL") {
+              filteredPosts = cachedPosts.filter((p) => p.section === section);
+            } else {
+              // Exclude harassment from ALL view
+              filteredPosts = cachedPosts.filter((p) => p.section !== "HARASSMENT");
+            }
+            
+            // Sort by createdAt descending
+            filteredPosts.sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+            
+            setPosts(filteredPosts);
+            setIsOfflineMode(true);
+            console.log(`[FeedPage] Loaded ${filteredPosts.length} cached posts`);
+          } else {
+            setPosts([]);
+          }
+        } catch (cacheError) {
+          console.error("[FeedPage] Failed to load cached posts:", cacheError);
+          setPosts([]);
+        }
       } finally {
         setLoading(false);
       }
@@ -230,6 +272,17 @@ function FeedContent() {
           <p className="text-muted-foreground mt-2 text-lg">Stay updated with the latest news and discussions.</p>
         </div>
       </div>
+
+      {/* Offline Mode Banner */}
+      {isOfflineMode && (
+        <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center gap-3">
+          <CloudOff size={20} className="text-amber-500 flex-shrink-0" />
+          <div>
+            <p className="font-semibold text-amber-600 dark:text-amber-400">Viewing Cached Content</p>
+            <p className="text-sm text-muted-foreground">You&apos;re offline. Showing previously loaded posts.</p>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* SIDEBAR FILTERS - Sticky on Desktop */}

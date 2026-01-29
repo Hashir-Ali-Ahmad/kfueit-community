@@ -19,7 +19,7 @@ export async function GET(req: Request) {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const query: any = {};
-    
+
     // Support both legacy 'pending' param and new 'status' param
     if (pending === "true") {
       query.status = "PENDING";
@@ -54,19 +54,22 @@ export async function GET(req: Request) {
       authorBadges: post.author?.badges || [],
     }));
 
-    return NextResponse.json({ 
-      data: mappedPosts, 
+    return NextResponse.json({
+      data: mappedPosts,
       success: true,
       pagination: {
         totalPosts,
         totalPages,
         currentPage: page,
-        limit
-      }
+        limit,
+      },
     });
   } catch (error) {
     console.error("Post fetch error:", error);
-    return NextResponse.json({ message: "Server error", data: [] }, { status: 500 });
+    return NextResponse.json(
+      { message: "Server error", data: [] },
+      { status: 500 },
+    );
   }
 }
 
@@ -78,20 +81,34 @@ export async function POST(req: Request) {
     const { content, category, type, pollOptions } = await req.json();
 
     if (!content || content.length > 1500) {
-      return NextResponse.json({ message: "Max Length 1500 Characters" }, { status: 400 });
+      return NextResponse.json(
+        { message: "Max Length 1500 Characters" },
+        { status: 400 },
+      );
     }
 
     const user = await User.findById(session.user.id);
 
     // Only Faculty, Admins, Owner or users with academic badges can create announcement posts
-    const academicBadges = ["TEACHING_ASSISTANT", "VISITING_FACULTY", "LECTURER", "ASSISTANT_PROFESSOR", "PROFESSOR", "HOD"];
-    const hasAcademicBadge = session.user.badges?.some((b: string) => academicBadges.includes(b));
-    const canCreateAnnouncement = ["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!) || hasAcademicBadge;
+    const academicBadges = [
+      "TEACHING_ASSISTANT",
+      "VISITING_FACULTY",
+      "LECTURER",
+      "ASSISTANT_PROFESSOR",
+      "PROFESSOR",
+      "HOD",
+    ];
+    const hasAcademicBadge = session.user.badges?.some((b: string) =>
+      academicBadges.includes(b),
+    );
+    const canCreateAnnouncement =
+      ["ADMIN", "SUPER_ADMIN", "OWNER"].includes(session.user.role!) ||
+      hasAcademicBadge;
 
     if (category === "ANNOUNCEMENT" && !canCreateAnnouncement) {
       return NextResponse.json(
         { message: "Only Faculty and Admins can create announcement posts" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -99,17 +116,30 @@ export async function POST(req: Request) {
     let formattedPollOptions: { text: string; voteCount: number }[] = [];
     if (type === "POLL") {
       // 🔒 POLL RESTRICTION: Only SUPER_ADMIN and OWNER can create polls
-      if (session.user.role !== "SUPER_ADMIN" && session.user.role !== "OWNER") {
+      if (
+        session.user.role !== "SUPER_ADMIN" &&
+        session.user.role !== "OWNER"
+      ) {
         return NextResponse.json(
           { message: "Only Super Admins can create polls" },
-          { status: 403 }
+          { status: 403 },
         );
       }
 
-      if (!pollOptions || !Array.isArray(pollOptions) || pollOptions.length < 2) {
-        return NextResponse.json({ message: "Poll must have at least 2 options" }, { status: 400 });
+      if (
+        !pollOptions ||
+        !Array.isArray(pollOptions) ||
+        pollOptions.length < 2
+      ) {
+        return NextResponse.json(
+          { message: "Poll must have at least 2 options" },
+          { status: 400 },
+        );
       }
-      formattedPollOptions = pollOptions.map((text: string) => ({ text, voteCount: 0 }));
+      formattedPollOptions = pollOptions.map((text: string) => ({
+        text,
+        voteCount: 0,
+      }));
     }
 
     const now = new Date();
@@ -124,8 +154,8 @@ export async function POST(req: Request) {
       author: user._id,
       isAnonymous: false,
       type: type || "TEXT",
-      status: (isPoll || isPrivileged) ? "APPROVED" : "PENDING", // Auto-approve polls and Faculty/Admin posts
-      approvedAt: (isPoll || isPrivileged) ? now : null, // Auto-timestamp
+      status: isPoll || isPrivileged ? "APPROVED" : "PENDING", // Auto-approve polls and Faculty/Admin posts
+      approvedAt: isPoll || isPrivileged ? now : null, // Auto-timestamp
       createdAt: now,
       pollOptions: formattedPollOptions,
     });
@@ -133,7 +163,7 @@ export async function POST(req: Request) {
     // --- NOTIFICATIONS START ---
     try {
       const io = (global as any).io;
-      
+
       // Silent update for Feed
       // SECURITY: Do not emit 'new-post' globally for Harassment to prevent leaking report existence
       if (post.status === "APPROVED" && io && post.section !== "HARASSMENT") {
@@ -144,18 +174,20 @@ export async function POST(req: Request) {
         // Notify ONLY Super Admins and Owners for Pending Reports
         if (post.status === "PENDING") {
           const recipients = await User.find({
-            role: { $in: ["SUPER_ADMIN", "OWNER"] }
+            role: { $in: ["SUPER_ADMIN", "OWNER"] },
           }).select("_id");
 
-          console.log(`[Harassment Notification] Found ${recipients.length} recipients.`);
-          
+          console.log(
+            `[Harassment Notification] Found ${recipients.length} recipients.`,
+          );
+
           for (const recipient of recipients) {
             await sendNotification(
               recipient._id.toString(),
               "HARASSMENT_REPORT",
               "New Harassment Report",
               "A new harassment report is pending for approval.",
-              "/moderation?section=HARASSMENT"
+              "/moderation?section=HARASSMENT",
             );
           }
         }
@@ -165,13 +197,13 @@ export async function POST(req: Request) {
           post.author.toString(),
           "HARASSMENT_REPORT",
           "Complaint Received",
-          "We received your harassment complaint. Harassment Committee will contact You after approval of your complaint."
+          "We received your harassment complaint. Harassment Committee will contact You after approval of your complaint.",
           // No link provided, so no "View" button
         );
       } else if (post.status === "PENDING") {
         // Notify Moderators and above
         const recipients = await User.find({
-          role: { $in: ["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"] }
+          role: { $in: ["MODERATOR", "ADMIN", "SUPER_ADMIN", "OWNER"] },
         }).select("_id");
 
         for (const recipient of recipients) {
@@ -180,7 +212,7 @@ export async function POST(req: Request) {
             "NEW_POST",
             "New Pending Post",
             "A new post is waiting for review.",
-            "/moderation"
+            "/moderation",
           );
         }
 
@@ -192,18 +224,39 @@ export async function POST(req: Request) {
           "Your post is pending approval.",
           // No link or link to feed (it won't show up yet though)
         );
-      } else if ((post.section === "ANNOUNCEMENT" || post.section === "POLL") && post.status === "APPROVED") {
+      } else if (
+        (post.section === "ANNOUNCEMENT" || post.section === "POLL") &&
+        post.status === "APPROVED"
+      ) {
         // Broadcast to all online users (Toast only)
+        const title =
+          post.section === "POLL" ? "📊 New Poll" : "📢 New Announcement";
+        const message =
+          post.section === "POLL"
+            ? "A new poll has been started. Cast your vote!"
+            : "A new announcement has been posted.";
+
         if (io) {
-          const title = post.section === "POLL" ? "📊 New Poll" : "📢 New Announcement";
-          const message = post.section === "POLL" ? "A new poll has been started. Cast your vote!" : "A new announcement has been posted.";
-          
           io.emit("notification", {
             title,
             message,
             link: "/", // Link to feed
             createdAt: new Date(),
           });
+        }
+
+        // Send push notification to offline users
+        try {
+          const { broadcastPushNotification } =
+            await import("@/lib/push-notifications");
+          await broadcastPushNotification({
+            title,
+            message,
+            link: "/",
+            type: post.section,
+          });
+        } catch (pushError) {
+          console.error("Push broadcast error:", pushError);
         }
       }
     } catch (notifError) {

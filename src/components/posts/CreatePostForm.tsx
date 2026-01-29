@@ -15,10 +15,12 @@ import {
   Trash2,
   BarChart2,
   FileText,
-  ShieldAlert
+  ShieldAlert,
+  CloudOff
 } from "lucide-react";
 
 import AISuggestionPanel from "./AISuggestionPanel";
+import { addToQueue } from "@/lib/pwa/sync-queue";
 
 interface Props {
   allowAnnouncement?: boolean;
@@ -126,6 +128,32 @@ export default function CreatePostForm({ allowAnnouncement = true }: Props) {
       }, 1000);
     } catch (error) {
       console.error(error);
+      
+      // Check if offline - queue the post for later sync
+      if (!navigator.onLine) {
+        const body: any = { content, category, type: postType };
+        if (postType === "POLL") {
+          body.pollOptions = pollOptions.filter(opt => opt.trim());
+        }
+        
+        addToQueue("create-post", body);
+        
+        setContent("");
+        setCategory("LOST_FOUND");
+        setPollOptions(["", ""]);
+        setPostType("TEXT");
+        
+        toast.success("Post saved for sync!", {
+          description: "Your post will be published when you're back online.",
+          icon: <CloudOff size={18} />,
+        });
+        
+        setTimeout(() => {
+          router.push("/");
+        }, 1000);
+        return;
+      }
+      
       toast.error("An error occurred. Please try again.");
       setLoading(false);
     }
